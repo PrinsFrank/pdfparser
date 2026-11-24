@@ -32,6 +32,16 @@ class FlateDecodeTest extends TestCase {
         );
     }
 
+    public function testDecodeBinaryWithInvalidChecksum(): void {
+        $compressedData = gzcompress('foobar');
+        static::assertNotFalse($compressedData);
+
+        static::assertSame(
+            'foobar',
+            FlateDecode::decodeBinary(substr($compressedData, 0, -4) . "\0\0\0\0", LZWFlatePredictorValue::None),
+        );
+    }
+
     public function testDecodeBinaryWithMissingEnd(): void {
         $compressedValue = gzcompress('abcdefghijklmnopqrstuvwxyz');
         static::assertNotFalse($compressedValue);

@@ -13,6 +13,7 @@ class FlateDecode {
     public const MAX_DECODED_SIZE_IN_MEGABYTES = 64;
     private const BYTES_IN_MEGABYTE = 1024 ** 2;
     public const MAX_DECODED_SIZE_IN_BYTES = self::MAX_DECODED_SIZE_IN_MEGABYTES * self::BYTES_IN_MEGABYTE;
+    private const CHUNK_SIZE = 8192;
 
     /**
      * @throws PdfParserException
@@ -121,28 +122,28 @@ class FlateDecode {
     }
 
     protected static function decode(string $value): string {
-        $decodedValue = @gzuncompress($value, self::MAX_DECODED_SIZE_IN_BYTES);
-        if ($decodedValue === false) {
-            if (($tmpFile = tempnam(sys_get_temp_dir(), 'gz')) === false) {
-                throw new RuntimeException('Unable to create temporary file');
+        if (($context = inflate_init(ZLIB_ENCODING_DEFLATE)) === false) {
+            throw new RuntimeException('Unable to initialize inflate context');
+        }
+
+        $decodedValue = '';
+        foreach ([...str_split(substr($value, 0, -4), self::CHUNK_SIZE), substr($value, -4)] as $chunk) {
+            if (($decodedChunk = @inflate_add($context, $chunk)) === false) {
+                break;
             }
 
-            try {
-                if (file_put_contents($tmpFile, "\x1f\x8b\x08\x00\x00\x00\x00\x00" . $value) === false) {
-                    throw new RuntimeException('Unable to write data to be uncompressed to temporary file');
-                }
+            $decodedValue .= $decodedChunk;
+            if (strlen($decodedValue) > self::MAX_DECODED_SIZE_IN_BYTES) {
+                throw new ParseFailureException(sprintf('Unable to gzuncompress value as the resulting decoded value was larger than %d megabytes', self::MAX_DECODED_SIZE_IN_MEGABYTES));
+            }
 
-                $decodedValue = file_get_contents('compress.zlib://' . $tmpFile, length: self::MAX_DECODED_SIZE_IN_BYTES + 1);
-                if (in_array($decodedValue, ['', false], true)) {
-                    throw new ParseFailureException('Unable to gzuncompress value');
-                }
-            } finally {
-                is_file($tmpFile) && unlink($tmpFile);
+            if (inflate_get_status($context) === ZLIB_STREAM_END) {
+                break;
             }
         }
 
-        if (strlen($decodedValue) > self::MAX_DECODED_SIZE_IN_BYTES) {
-            throw new ParseFailureException(sprintf('Unable to gzuncompress value as the resulting decoded value was larger than %d megabytes', self::MAX_DECODED_SIZE_IN_MEGABYTES));
+        if ($decodedValue === '' && inflate_get_status($context) !== ZLIB_STREAM_END) {
+            throw new ParseFailureException('Unable to gzuncompress value');
         }
 
         return $decodedValue;
