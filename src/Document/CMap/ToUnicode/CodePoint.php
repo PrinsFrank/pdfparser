@@ -9,7 +9,7 @@ class CodePoint {
     /** $codepoint cannot be an int as multiple concatenated single bytes can be more than PHP_INT_MAX */
     public static function toString(string $hexString): string {
         if (!ctype_xdigit($hexString)) {
-            throw new InvalidArgumentException(sprintf('Expected hex string, got "%s"', $hexString));
+            throw new InvalidArgumentException('Only hex string codepoints can be converted to string');
         }
 
         $chars = [];

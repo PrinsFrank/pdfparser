@@ -20,7 +20,7 @@ class DifferenceRange {
 
     public function getGlyph(int $index): ?AGlyphList {
         if (!$this->contains($index)) {
-            throw new InvalidArgumentException('This difference range does not contain index ' . $index);
+            throw new InvalidArgumentException(sprintf('This difference range does not contain index %d', $index));
         }
 
         if (!array_key_exists($index - $this->firstIndex, $this->characters)) {

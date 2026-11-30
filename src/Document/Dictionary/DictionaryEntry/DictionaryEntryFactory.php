@@ -98,6 +98,6 @@ class DictionaryEntryFactory {
             return $nameObjectStringValue;
         }
 
-        throw new ParseFailureException(sprintf('Value "%s" for dictionary key %s could not be parsed to a valid value type', is_array($value) ? 'array()' : $value, $dictionaryKey->value));
+        throw new ParseFailureException('Value for dictionary key could not be parsed to a valid value type');
     }
 }

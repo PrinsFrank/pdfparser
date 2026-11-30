@@ -85,10 +85,10 @@ readonly class XObject extends DecoratedDictionary {
         if ($filterValueType === ArrayValue::class) {
             foreach ($this->getValueForKey(DictionaryKey::FILTER, ArrayValue::class)->value ?? throw new RuntimeException() as $filterValue) {
                 if (!is_string($filterValue)) {
-                    throw new ParseFailureException(sprintf('Expected a string for filter value, got "%s"', ($jsonEncoded = json_encode($filterValue)) !== false ? $jsonEncoded : 'Unknown'));
+                    throw new ParseFailureException(sprintf('Expected a string for filter value, got "%s"', gettype($filterValue)));
                 }
 
-                $filterValue = FilterNameValue::tryFrom(ltrim($filterValue, '/')) ?? throw new ParseFailureException(sprintf('Unsupported filter value "%s"', $filterValue));
+                $filterValue = FilterNameValue::tryFrom(ltrim($filterValue, '/')) ?? throw new ParseFailureException('Unsupported filter value');
                 if ($filterValue->getImageType() !== null) {
                     return $filterValue->getImageType();
                 }

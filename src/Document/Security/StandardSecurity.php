@@ -77,7 +77,7 @@ readonly class StandardSecurity {
         }
 
         if ($fileEncryptionKeyLengthInBits % 8 !== 0 || !is_int($fileEncryptionKeyLengthInBytes = $fileEncryptionKeyLengthInBits / 8)) {
-            throw new ParseFailureException('Unsupported file encryption key length in bits: ' . $fileEncryptionKeyLengthInBits);
+            throw new ParseFailureException(sprintf('Unsupported file encryption key length in bits: %d', $fileEncryptionKeyLengthInBits));
         }
 
         $md5Hash = md5($this->getPaddedOwnerPassword(), true);
@@ -124,7 +124,7 @@ readonly class StandardSecurity {
         }
 
         if ($fileEncryptionKeyLengthInBits % 8 !== 0 || !is_int($fileEncryptionKeyLengthInBytes = $fileEncryptionKeyLengthInBits / 8)) {
-            throw new ParseFailureException('Unsupported file encryption key length in bits: ' . $fileEncryptionKeyLengthInBits);
+            throw new ParseFailureException(sprintf('Unsupported file encryption key length in bits: %d', $fileEncryptionKeyLengthInBits));
         }
 
         $hashedString

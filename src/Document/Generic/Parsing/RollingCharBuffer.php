@@ -45,7 +45,7 @@ class RollingCharBuffer {
     /** @throws InvalidArgumentException */
     public function getPreviousCharacter(int $nAgo = 1): ?string {
         if ($nAgo >= $this->length) {
-            throw new InvalidArgumentException('Buffer length of "' . $this->length . '" configured, but character "-' . $nAgo . '" requested');
+            throw new InvalidArgumentException(sprintf('Buffer length of "%d" configured, but character "-%d" requested', $this->length, $nAgo));
         }
 
         return $this->buffer[($this->currentIndex - $nAgo) % $this->length] ?? null;

@@ -63,13 +63,13 @@ readonly class Dictionary {
                     $value = DictionaryParser::parse($this->object, null, $content, 0, $content->getSizeInBytes());
                 } elseif (is_a($expectedValueType, NameValue::class, true)) {
                     $value = $expectedValueType::tryFrom($content->toString())
-                        ?? throw new ParseFailureException(sprintf('Unable to parse content "%s" of referenced object %d as %s', $content->toString(), $value->objectNumber, $expectedValueType));
+                        ?? throw new ParseFailureException(sprintf('Unable to parse content of referenced object %d as %s', $value->objectNumber, $expectedValueType));
                 } elseif (is_a($expectedValueType, DocumentAwareDictionaryValue::class, true)) {
                     $value = $expectedValueType::fromValue($content->toString(), $this->object)
-                        ?? throw new ParseFailureException(sprintf('Unable to parse content "%s" of referenced object %d as %s', $content->toString(), $value->objectNumber, $expectedValueType));
+                        ?? throw new ParseFailureException(sprintf('Unable to parse content of referenced object %d as %s', $value->objectNumber, $expectedValueType));
                 } elseif (is_a($expectedValueType, DictionaryValue::class, true)) {
                     $value = $expectedValueType::fromValue($content->toString())
-                        ?? throw new ParseFailureException(sprintf('Unable to parse content "%s" of referenced object %d as %s', $content->toString(), $value->objectNumber, $expectedValueType));
+                        ?? throw new ParseFailureException(sprintf('Unable to parse content of referenced object %d as %s', $value->objectNumber, $expectedValueType));
                 }
             }
 
@@ -86,7 +86,7 @@ readonly class Dictionary {
                     $value = DictionaryParser::parse($this->object, null, $content, 0, $content->getSizeInBytes());
                 } elseif (is_a($expectedValueType, NameValue::class, true)) {
                     $value = $expectedValueType::tryFrom($content->toString())
-                        ?? throw new ParseFailureException(sprintf('Unable to parse content "%s" of referenced value array', $content->toString()));
+                        ?? throw new ParseFailureException('Unable to parse content of referenced value array');
                 } elseif (is_a($expectedValueType, DictionaryValue::class, true)) {
                     if (in_array($expectedValueType, [Rectangle::class, ArrayValue::class], true)) {
                         $content = new InMemoryStream('[' . $content->toString() . ']');
@@ -96,12 +96,12 @@ readonly class Dictionary {
                         is_a($expectedValueType, DocumentAwareDictionaryValue::class, true)
                         ? $expectedValueType::fromValue($content->toString(), $this->object)
                         : $expectedValueType::fromValue($content->toString())
-                    ) ?? throw new ParseFailureException(sprintf('Unable to parse content "%s" of referenced value array', $content->toString()));
+                    ) ?? throw new ParseFailureException('Unable to parse content of referenced value array');
                 }
             }
 
             if (is_a($value, $expectedValueType) === false) {
-                throw new InvalidArgumentException(sprintf('Expected value with value %s to be of type %s, got %s', $dictionaryKey->value, $expectedValueType, get_class($value)));
+                throw new InvalidArgumentException(sprintf('Expected value to be of type %s, got %s', $expectedValueType, get_class($value)));
             }
 
             return $value;
@@ -161,7 +161,7 @@ readonly class Dictionary {
                 ->dictionary;
         }
 
-        throw new ParseFailureException(sprintf('Invalid type "%s" for subDictionary with key %s', $subDictionaryType, $dictionaryKey->name));
+        throw new ParseFailureException(sprintf('Invalid type "%s" for subDictionary', $subDictionaryType));
     }
 
     /**
@@ -212,7 +212,7 @@ readonly class Dictionary {
             return array_values(array_filter($dictionaries));
         }
 
-        throw new ParseFailureException(sprintf('Invalid type "%s" for subDictionary with key %s', $subDictionaryType, $dictionaryKey->name));
+        throw new ParseFailureException(sprintf('Invalid type "%s" for subDictionary', $subDictionaryType));
     }
 
     public function getObjectForReference(DictionaryKey|NameObjectStringValue $dictionaryKey): CompressedObject|UncompressedObject|null {

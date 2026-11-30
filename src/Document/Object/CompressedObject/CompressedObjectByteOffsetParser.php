@@ -43,7 +43,7 @@ class CompressedObjectByteOffsetParser {
                 }
 
                 if ($buffer !== (string) $numberInBuffer = (int) $buffer) {
-                    throw new ParseFailureException(sprintf('Number "%s" in buffer is not a valid number', $buffer));
+                    throw new ParseFailureException('Number in buffer is not valid');
                 }
 
                 if ($previousObjectNumber !== null) {
