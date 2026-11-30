@@ -58,7 +58,7 @@ enum FilterNameValue: string implements NameValue {
             ),
             self::ASCII_85_DECODE => ASCII85Decode::decodeBinary($content),
             self::ASCII_HEX_DECODE => ASCIIHexDecode::decodeBinary($content),
-            default => throw new ParseFailureException(sprintf('Content "%.100s..." cannot be decoded for filter "%s"', $content, $this->name)),
+            default => throw new ParseFailureException(sprintf('Content cannot be decoded for filter "%s"', $this->name)),
         };
     }
 

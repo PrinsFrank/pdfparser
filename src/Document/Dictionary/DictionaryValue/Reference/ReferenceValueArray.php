@@ -50,7 +50,7 @@ readonly class ReferenceValueArray implements DictionaryValue {
 
             $string = $referenceParts[$i] . ' ' . $referenceParts[$i + 1] . ' ' . $referenceParts[$i + 2];
             $referenceValues[] = ReferenceValue::fromValue($string)
-                ?? throw new ParseFailureException(sprintf('Could not parse reference value "%s" at index %d in "%s"', $string, $i, $valueString));
+                ?? throw new ParseFailureException(sprintf('Could not parse reference value at index %d', $i));
         }
 
         return new self(... $referenceValues);

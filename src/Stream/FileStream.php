@@ -28,7 +28,7 @@ class FileStream extends AbstractStream {
     public static function openFile(string $path): self {
         $handle = fopen($path, 'rb');
         if ($handle === false) {
-            throw new InvalidArgumentException(sprintf('Failed to open file at path "%s"', $path));
+            throw new InvalidArgumentException('Failed to open file');
         }
 
         return new self($handle);

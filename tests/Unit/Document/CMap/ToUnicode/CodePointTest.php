@@ -19,7 +19,7 @@ class CodePointTest extends TestCase {
 
     public function testToStringThrowsExceptionOnNonHexString(): void {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected hex string, got "Z"');
+        $this->expectExceptionMessage('Only hex string codepoints can be converted to string');
         CodePoint::toString('Z');
     }
 }

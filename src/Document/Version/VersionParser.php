@@ -18,7 +18,7 @@ class VersionParser {
         $versionString = $stream->read(strlen(Marker::VERSION->value), Version::length());
         $version = Version::tryFrom($versionString);
         if ($version === null) {
-            throw new ParseFailureException(sprintf('Unsupported PDF version "%s"', $versionString));
+            throw new ParseFailureException(sprintf('Unsupported PDF version "%f"', (float) $versionString));
         }
 
         return $version;

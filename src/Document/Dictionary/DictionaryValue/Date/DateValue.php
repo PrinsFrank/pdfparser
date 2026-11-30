@@ -30,7 +30,7 @@ readonly class DateValue implements DictionaryValue {
             }
 
             if (!ctype_xdigit($valueString) || strlen($valueString) % 2 !== 0) {
-                throw new InvalidArgumentException(sprintf('String "%s" is not hexadecimal', substr($valueString, 0, 10)));
+                throw new InvalidArgumentException('String is not hexadecimal');
             }
 
             $valueString = hex2bin($valueString);

@@ -31,7 +31,7 @@ class CrossReferenceSourceParser {
 
         $byteOffsetLastCrossReferenceSection = trim($stream->read($startByteOffset, $endByteOffset - $startByteOffset));
         if ($byteOffsetLastCrossReferenceSection !== (string) (int) $byteOffsetLastCrossReferenceSection) {
-            throw new ParseFailureException(sprintf('Invalid byte offset last crossReference section "%s", "%s"', $byteOffsetLastCrossReferenceSection, $stream->read($startXrefMarkerPos, $stream->getSizeInBytes() - $startXrefMarkerPos)));
+            throw new ParseFailureException('Invalid byte offset last crossReference section');
         }
 
         $byteOffsetLastCrossReferenceSection = (int) $byteOffsetLastCrossReferenceSection;
@@ -47,14 +47,14 @@ class CrossReferenceSourceParser {
             $lastPosXrefSection = $stream->lastPos(Marker::XREF, $stream->getSizeInBytes() - $startXrefMarkerPos);
             $lastPosObject = $stream->lastPos(Marker::OBJ, $stream->getSizeInBytes() - $startXrefMarkerPos);
             if ($lastPosXrefSection === null && $lastPosObject === null) {
-                throw new ParseFailureException(sprintf('Unable to determine cross reference type for start line "%s" of crossReference source, and no other crossReference table or stream was found.', $stream->read($byteOffsetLastCrossReferenceSection, $eolPosByteOffset - $byteOffsetLastCrossReferenceSection)));
+                throw new ParseFailureException('Unable to determine cross reference type for start line of crossReference source, and no other crossReference table or stream was found.');
             }
 
             $lastPossibleXrefSectionPos = $lastPosObject === null ? $lastPosXrefSection : ($lastPosXrefSection === null ? $lastPosObject : max($lastPosXrefSection, $lastPosObject));
             $eolStartXrefSectionPos = $stream->getEndOfCurrentLine($lastPossibleXrefSectionPos, $stream->getSizeInBytes())
-                ?? throw new ParseFailureException(sprintf('Unable to determine cross reference type for start line "%s" of crossReference source, and no other crossReference table or stream was found.', $stream->read($startByteOffset, $endByteOffset - $startByteOffset)));
+                ?? throw new ParseFailureException('Unable to determine cross reference type for start line of crossReference source, and no other crossReference table or stream was found.');
             $crossReferenceType = self::getCrossReferenceType($stream, $lastPossibleXrefSectionPos, $eolStartXrefSectionPos)
-                ?? throw new ParseFailureException(sprintf('Unable to determine cross reference type for start line "%s" of crossReference source, and no other crossReference table or stream was found.', $stream->read($startByteOffset, $endByteOffset - $startByteOffset)));
+                ?? throw new ParseFailureException('Unable to determine cross reference type for start line of crossReference source, and no other crossReference table or stream was found.');
         }
 
         $currentCrossReferenceSection = self::parseSection($stream, $crossReferenceType, $byteOffsetLastCrossReferenceSection, $eolPosByteOffset);

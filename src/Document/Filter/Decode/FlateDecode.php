@@ -38,7 +38,7 @@ class FlateDecode {
             }
 
             if (!is_int($algorithmNumber = hexdec($row[0]))) {
-                throw new ParseFailureException(sprintf('Expected algorithm number to be an integer, got %s', $algorithmNumber));
+                throw new ParseFailureException(sprintf('Expected algorithm number to be an integer, got %s', gettype($algorithmNumber)));
             }
 
             $rowAlgorithm = PNGPredictorAlgorithm::tryFrom($algorithmNumber)
@@ -112,7 +112,7 @@ class FlateDecode {
         }
 
         if (($decodedValue = hex2bin($decodedValue)) === false) {
-            throw new ParseFailureException('Unable to hex2bin value "' . substr(trim($value), 0, 30) . '..."');
+            throw new ParseFailureException('Unable to hex2bin value');
         }
 
         return $decodedValue;
@@ -133,7 +133,7 @@ class FlateDecode {
 
                 $decodedValue = file_get_contents('compress.zlib://' . $tmpFile, length: $maxBytes + 1);
                 if (in_array($decodedValue, ['', false], true)) {
-                    throw new ParseFailureException('Unable to gzuncompress value "' . substr(trim($value), 0, 30) . '..."');
+                    throw new ParseFailureException('Unable to gzuncompress value');
                 }
             } finally {
                 is_file($tmpFile) && unlink($tmpFile);

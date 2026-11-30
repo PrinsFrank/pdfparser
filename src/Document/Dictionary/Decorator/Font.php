@@ -272,7 +272,7 @@ readonly class Font extends DecoratedDictionary {
                 ?? throw new ParseFailureException(sprintf('Width dictionary with number %d could not be found', $widthsReference->objectNumber));
             $arrayValue = ArrayValue::fromValue(preg_replace('/%.+/', '', $object->getContent()->toString()) ?? $object->getContent()->toString());
             if ($arrayValue instanceof ArrayValue === false) {
-                throw new ParseFailureException(sprintf('Width dictionary with number %d does not contain a valid array, "%s"', $widthsReference->objectNumber, $object->getContent()->read(0, 100) . '...'));
+                throw new ParseFailureException(sprintf('Width dictionary with number %d does not contain a valid array', $widthsReference->objectNumber));
             }
 
             $widthsArray = $arrayValue->value;
@@ -295,7 +295,7 @@ readonly class Font extends DecoratedDictionary {
             $firstChar,
             array_values(
                 array_map(
-                    fn(mixed $width): float => is_numeric($width) ? (float) $width : throw new InvalidArgumentException(sprintf('"%s" is not a valid width', ($jsonEncoded = json_encode($width)) !== false ? $jsonEncoded : 'value')),
+                    fn(mixed $width): float => is_numeric($width) ? (float) $width : throw new InvalidArgumentException('value is not a valid width'),
                     array_filter(
                         $widthsArray,
                         fn(mixed $item) => $item !== '',
