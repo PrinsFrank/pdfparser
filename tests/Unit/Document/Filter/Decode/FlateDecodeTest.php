@@ -28,18 +28,18 @@ class FlateDecodeTest extends TestCase {
 
         static::assertSame(
             '',
-            FlateDecode::decodeBinary($emptyCompressedData, LZWFlatePredictorValue::None)
+            FlateDecode::decodeBinary($emptyCompressedData, LZWFlatePredictorValue::None),
         );
     }
 
     public function testDecodeBinaryWithMissingEnd(): void {
-        $value = implode(' ', range(1, 20000));
-        $compressedValue = gzcompress($value);
+        $compressedValue = gzcompress('abcdefghijklmnopqrstuvwxyz');
         static::assertNotFalse($compressedValue);
 
-        $decodedValue = FlateDecode::decodeBinary(substr($compressedValue, 0, intdiv(strlen($compressedValue), 2)), LZWFlatePredictorValue::None);
-        static::assertNotSame('', $decodedValue);
-        static::assertStringStartsWith($decodedValue, $value);
+        static::assertSame(
+            'abcdefghijklmn',
+            FlateDecode::decodeBinary(substr($compressedValue, 0, 17), LZWFlatePredictorValue::None),
+        );
     }
 
     public function testDecodeBinaryThrowsExceptionForInvalidData(): void {
