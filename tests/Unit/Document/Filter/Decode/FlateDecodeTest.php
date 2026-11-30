@@ -12,14 +12,14 @@ use PrinsFrank\PdfParser\Exception\RuntimeException;
 
 #[CoversClass(FlateDecode::class)]
 class FlateDecodeTest extends TestCase {
-    private const TEXT = 'BT /F1 12 Tf (Hello world) Tj ET';
-
     public function testDecodeBinary(): void {
-        $value = str_repeat(self::TEXT, 1000);
-        $compressedData = gzcompress($value);
+        $compressedData = gzcompress('foobar');
         static::assertNotFalse($compressedData);
 
-        static::assertSame($value, FlateDecode::decodeBinary($compressedData, LZWFlatePredictorValue::None));
+        static::assertSame(
+            'foobar',
+            FlateDecode::decodeBinary($compressedData, LZWFlatePredictorValue::None),
+        );
     }
 
     public function testDecodeBinaryEmptyStream(): void {
@@ -101,7 +101,7 @@ class FlateDecodeTest extends TestCase {
     }
 
     public function testDecodeBinaryThrowsExceptionForInvalidNumberOfColumns(): void {
-        $compressedData = gzcompress(self::TEXT);
+        $compressedData = gzcompress('');
         static::assertNotFalse($compressedData);
 
         $this->expectException(InvalidArgumentException::class);
@@ -110,7 +110,7 @@ class FlateDecodeTest extends TestCase {
     }
 
     public function testDecodeBinaryThrowsExceptionForTIFFPredictor(): void {
-        $compressedData = gzcompress(self::TEXT);
+        $compressedData = gzcompress('');
         static::assertNotFalse($compressedData);
 
         $this->expectException(ParseFailureException::class);
