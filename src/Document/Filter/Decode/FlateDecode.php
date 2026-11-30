@@ -12,7 +12,6 @@ use PrinsFrank\PdfParser\Exception\RuntimeException;
 class FlateDecode {
     public const MAX_DECODED_SIZE_IN_MEGABYTES = 64;
     public const BYTES_IN_MEGABYTE = 1024 ** 2;
-
     private const CHUNK_SIZE = 8192;
 
     /**
@@ -24,7 +23,7 @@ class FlateDecode {
             throw new InvalidArgumentException(sprintf('Nr of columns should be equal to or bigger than 1, %d given', $columns));
         }
 
-        $decodedValue = self::decode($value, self::MAX_DECODED_SIZE_IN_MEGABYTES * self::BYTES_IN_MEGABYTE);
+        $decodedValue = self::decode($value);
         if ($predictor === LZWFlatePredictorValue::None) {
             return $decodedValue;
         }
@@ -121,8 +120,7 @@ class FlateDecode {
         return $decodedValue;
     }
 
-    /** @param int<0, max> $maxBytes */
-    protected static function decode(string $value, int $maxBytes): string {
+    protected static function decode(string $value): string {
         if (($context = inflate_init(ZLIB_ENCODING_DEFLATE)) === false) {
             throw new RuntimeException('Unable to initialize inflate context');
         }
@@ -134,8 +132,8 @@ class FlateDecode {
             }
 
             $decodedValue .= $decodedChunk;
-            if (strlen($decodedValue) > $maxBytes) {
-                throw new ParseFailureException(sprintf('Unable to gzuncompress value as the resulting decoded value was larger than %d bytes', $maxBytes));
+            if (strlen($decodedValue) > self::MAX_DECODED_SIZE_IN_MEGABYTES * self::BYTES_IN_MEGABYTE) {
+                throw new ParseFailureException(sprintf('Unable to gzuncompress value as the resulting decoded value was larger than %d megabytes', self::MAX_DECODED_SIZE_IN_MEGABYTES));
             }
 
             if (inflate_get_status($context) === ZLIB_STREAM_END) {
