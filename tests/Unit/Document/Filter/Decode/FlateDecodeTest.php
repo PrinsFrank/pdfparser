@@ -55,35 +55,35 @@ class FlateDecodeTest extends TestCase {
     }
 
     public function testDecodeBinaryWithPNGPredictor(): void {
-        $compressedData = gzcompress((string) hex2bin('00010203' . '01010101' . '02010101' . '03020202' . '04010101' . '01ff02'));
+        $compressedData = gzcompress("\x00\x01\x02\x03" . "\x01\x01\x01\x01" . "\x02\x01\x01\x01" . "\x03\x02\x02\x02" . "\x04\x01\x01\x01" . "\x01\xff\x02");
         static::assertNotFalse($compressedData);
 
         static::assertSame(
-            '010203' . '010203' . '020304' . '030506' . '040607' . 'ff01',
-            bin2hex(FlateDecode::decodeBinary(
+            "\x01\x02\x03" . "\x01\x02\x03" . "\x02\x03\x04" . "\x03\x05\x06" . "\x04\x06\x07" . "\xff\x01",
+            FlateDecode::decodeBinary(
                 $compressedData,
                 LZWFlatePredictorValue::PngOptimum,
                 3,
-            )),
+            ),
         );
     }
 
     public function testDecodeBinaryWithPNGPredictorInFirstRow(): void {
-        $compressedData = gzcompress((string) hex2bin('02010203'));
+        $compressedData = gzcompress("\x02\x01\x02\x03");
         static::assertNotFalse($compressedData);
-        static::assertSame('010203', bin2hex(FlateDecode::decodeBinary($compressedData, LZWFlatePredictorValue::PngOptimum, 3)));
+        static::assertSame("\x01\x02\x03", FlateDecode::decodeBinary($compressedData, LZWFlatePredictorValue::PngOptimum, 3));
 
-        $compressedData = gzcompress((string) hex2bin('03020406'));
+        $compressedData = gzcompress("\x03\x02\x04\x06");
         static::assertNotFalse($compressedData);
-        static::assertSame('020508', bin2hex(FlateDecode::decodeBinary($compressedData, LZWFlatePredictorValue::PngOptimum, 3)));
+        static::assertSame("\x02\x05\x08", FlateDecode::decodeBinary($compressedData, LZWFlatePredictorValue::PngOptimum, 3));
 
-        $compressedData = gzcompress((string) hex2bin('04010101'));
+        $compressedData = gzcompress("\x04\x01\x01\x01");
         static::assertNotFalse($compressedData);
-        static::assertSame('010203', bin2hex(FlateDecode::decodeBinary($compressedData, LZWFlatePredictorValue::PngOptimum, 3)));
+        static::assertSame("\x01\x02\x03", FlateDecode::decodeBinary($compressedData, LZWFlatePredictorValue::PngOptimum, 3));
     }
 
     public function testDecodeBinaryThrowsExceptionForUnrecognizedRowAlgorithm(): void {
-        $compressedData = gzcompress((string) hex2bin('05010203'));
+        $compressedData = gzcompress("\x05\x01\x02\x03");
         static::assertNotFalse($compressedData);
 
         $this->expectException(ParseFailureException::class);
@@ -92,7 +92,7 @@ class FlateDecodeTest extends TestCase {
     }
 
     public function testDecodeBinaryThrowsExceptionForRowWithoutData(): void {
-        $compressedData = gzcompress((string) hex2bin('0001020300'));
+        $compressedData = gzcompress("\x00\x01\x02\x03\x00");
         static::assertNotFalse($compressedData);
 
         $this->expectException(RuntimeException::class);
