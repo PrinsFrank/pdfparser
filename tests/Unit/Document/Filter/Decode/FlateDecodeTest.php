@@ -26,7 +26,10 @@ class FlateDecodeTest extends TestCase {
         $emptyCompressedData = gzcompress('');
         static::assertNotFalse($emptyCompressedData);
 
-        static::assertSame('', FlateDecode::decodeBinary($emptyCompressedData, LZWFlatePredictorValue::None));
+        static::assertSame(
+            '',
+            FlateDecode::decodeBinary($emptyCompressedData, LZWFlatePredictorValue::None)
+        );
     }
 
     public function testDecodeBinaryWithMissingEnd(): void {
