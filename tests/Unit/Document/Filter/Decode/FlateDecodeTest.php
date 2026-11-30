@@ -49,11 +49,11 @@ class FlateDecodeTest extends TestCase {
     }
 
     public function testDecodeBinaryThrowsExceptionWhenDecodedValueIsTooLarge(): void {
-        $compressedData = gzcompress(str_repeat("\0", FlateDecode::MAX_DECODED_SIZE_IN_MEGABYTES * FlateDecode::BYTES_IN_MEGABYTE + 1));
+        $compressedData = gzcompress(str_repeat("\0", FlateDecode::MAX_DECODED_SIZE_IN_BYTES + 1));
         static::assertNotFalse($compressedData);
 
         $this->expectException(ParseFailureException::class);
-        $this->expectExceptionMessage('Unable to gzuncompress value as the resulting decoded value was larger than a gigabyte');
+        $this->expectExceptionMessage(sprintf('Unable to gzuncompress value as the resulting decoded value was larger than %d megabytes', FlateDecode::MAX_DECODED_SIZE_IN_MEGABYTES));
         FlateDecode::decodeBinary($compressedData, LZWFlatePredictorValue::None);
     }
 

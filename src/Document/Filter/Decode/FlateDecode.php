@@ -11,7 +11,8 @@ use PrinsFrank\PdfParser\Exception\RuntimeException;
 /** @internal */
 class FlateDecode {
     public const MAX_DECODED_SIZE_IN_MEGABYTES = 64;
-    public const BYTES_IN_MEGABYTE = 1024 ** 2;
+    private const BYTES_IN_MEGABYTE = 1024 ** 2;
+    public const MAX_DECODED_SIZE_IN_BYTES = self::MAX_DECODED_SIZE_IN_MEGABYTES * self::BYTES_IN_MEGABYTE;
 
     /**
      * @throws PdfParserException
@@ -22,7 +23,7 @@ class FlateDecode {
             throw new InvalidArgumentException(sprintf('Nr of columns should be equal to or bigger than 1, %d given', $columns));
         }
 
-        $decodedValue = self::decode($value, self::MAX_DECODED_SIZE_IN_MEGABYTES * self::BYTES_IN_MEGABYTE);
+        $decodedValue = self::decode($value);
         if ($predictor === LZWFlatePredictorValue::None) {
             return $decodedValue;
         }
@@ -119,9 +120,8 @@ class FlateDecode {
         return $decodedValue;
     }
 
-    /** @param int<0, max> $maxBytes */
-    protected static function decode(string $value, int $maxBytes): string {
-        $decodedValue = @gzuncompress($value, $maxBytes);
+    protected static function decode(string $value): string {
+        $decodedValue = @gzuncompress($value, self::MAX_DECODED_SIZE_IN_BYTES);
         if ($decodedValue === false) {
             if (($tmpFile = tempnam(sys_get_temp_dir(), 'gz')) === false) {
                 throw new RuntimeException('Unable to create temporary file');
@@ -132,7 +132,7 @@ class FlateDecode {
                     throw new RuntimeException('Unable to write data to be uncompressed to temporary file');
                 }
 
-                $decodedValue = file_get_contents('compress.zlib://' . $tmpFile, length: $maxBytes + 1);
+                $decodedValue = file_get_contents('compress.zlib://' . $tmpFile, length: self::MAX_DECODED_SIZE_IN_BYTES + 1);
                 if (in_array($decodedValue, ['', false], true)) {
                     throw new ParseFailureException('Unable to gzuncompress value');
                 }
@@ -141,8 +141,8 @@ class FlateDecode {
             }
         }
 
-        if (strlen($decodedValue) > $maxBytes) {
-            throw new ParseFailureException('Unable to gzuncompress value as the resulting decoded value was larger than a gigabyte');
+        if (strlen($decodedValue) > self::MAX_DECODED_SIZE_IN_BYTES) {
+            throw new ParseFailureException(sprintf('Unable to gzuncompress value as the resulting decoded value was larger than %d megabytes', self::MAX_DECODED_SIZE_IN_MEGABYTES));
         }
 
         return $decodedValue;
