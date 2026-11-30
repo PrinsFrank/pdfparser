@@ -10,7 +10,8 @@ use PrinsFrank\PdfParser\Exception\RuntimeException;
 
 /** @internal */
 class FlateDecode {
-    private const BYTES_IN_MEGABYTE = 1024 ** 2;
+    public const MAX_DECODED_SIZE_IN_MEGABYTES = 64;
+    public const BYTES_IN_MEGABYTE = 1024 ** 2;
 
     /**
      * @throws PdfParserException
@@ -21,7 +22,7 @@ class FlateDecode {
             throw new InvalidArgumentException(sprintf('Nr of columns should be equal to or bigger than 1, %d given', $columns));
         }
 
-        $decodedValue = self::decode($value, 64 * self::BYTES_IN_MEGABYTE);
+        $decodedValue = self::decode($value, self::MAX_DECODED_SIZE_IN_MEGABYTES * self::BYTES_IN_MEGABYTE);
         if ($predictor === LZWFlatePredictorValue::None) {
             return $decodedValue;
         }

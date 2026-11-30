@@ -46,7 +46,7 @@ class FlateDecodeTest extends TestCase {
     }
 
     public function testDecodeBinaryThrowsExceptionWhenDecodedValueIsTooLarge(): void {
-        $compressedData = gzcompress(str_repeat("\0", 64 * 1024 ** 2 + 1));
+        $compressedData = gzcompress(str_repeat("\0", FlateDecode::MAX_DECODED_SIZE_IN_MEGABYTES * FlateDecode::BYTES_IN_MEGABYTE + 1));
         static::assertNotFalse($compressedData);
 
         $this->expectException(ParseFailureException::class);
