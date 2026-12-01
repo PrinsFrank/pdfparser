@@ -9,6 +9,8 @@ use PrinsFrank\PdfParser\Stream\InMemoryStream;
 use PrinsFrank\PdfParser\Stream\Stream;
 
 class RasterizedImage {
+    private const MAX_PIXELS = 25_000_000;
+
     /**
      * @internal
      *
@@ -28,6 +30,10 @@ class RasterizedImage {
 
         if ($streamLength < $expectedStreamLength) {
             throw new ParseFailureException('Stream content is smaller than expected');
+        }
+
+        if (!is_int($nrOfPixels = $width * $height) || $nrOfPixels > self::MAX_PIXELS) {
+            throw new ParseFailureException(sprintf('Image contains more than max %d pixels which would result in too much memory consumption', self::MAX_PIXELS));
         }
 
         $image = imagecreatetruecolor($width, $height);
