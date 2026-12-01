@@ -86,12 +86,17 @@ class CompressedObject implements ObjectItem {
     }
 
     #[Override]
-    public function getContent(): Stream {
+    public function getContent(array $recursionObjectNrsStack = []): Stream {
+        if (in_array($this->objectNumber, $recursionObjectNrsStack, true)) {
+            throw new ParseFailureException('The content of this object resolves to itself');
+        }
+        $recursionObjectNrsStack[] = $this->objectNumber;
+
         $first = $this->storedInObject->getDictionary()->getValueForKey(DictionaryKey::FIRST, IntegerValue::class)
             ?? throw new RuntimeException('Expected a dictionary entry for "First", none found');
 
         $content = substr(
-            $this->storedInObject->getContent()->toString(),
+            $this->storedInObject->getContent($recursionObjectNrsStack)->toString(),
             $first->value + $this->startByteOffsetInDecodedStream,
             $this->endByteOffsetInDecodedStream !== null ? $this->endByteOffsetInDecodedStream - $this->startByteOffsetInDecodedStream : null,
         );
@@ -101,7 +106,7 @@ class CompressedObject implements ObjectItem {
                 '',
                 array_map(
                     fn(ReferenceValue $referenceValue) => ($this->document->getObject($referenceValue->objectNumber) ?? throw new ParseFailureException())
-                        ->getContent()
+                        ->getContent($recursionObjectNrsStack)
                         ->toString(),
                     $referenceValueArray->referenceValues,
                 ),

@@ -115,7 +115,7 @@ class UncompressedObject implements ObjectItem {
     }
 
     #[Override]
-    public function getContent(): Stream {
+    public function getContent(array $recursionObjectNrsStack = []): Stream {
         if (($startStreamPos = $this->document->stream->getStartNextLineAfter(Marker::STREAM, $this->startOffset, $this->endOffset)) !== null
             && ($endStreamPos = $this->document->stream->lastPos(Marker::END_STREAM, $this->document->stream->getSizeInBytes() - $this->endOffset)) !== null) {
             if ($startStreamPos !== $endStreamPos
