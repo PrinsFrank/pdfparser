@@ -18,7 +18,7 @@ readonly class Pages extends DecoratedDictionary {
      * @throws PdfParserException
      * @return list<Page>
      */
-    public function getPageItems(array $visitedObjectNrs = []): array {
+    public function getPageItems(array &$visitedObjectNrs = []): array {
         $kids = [];
         foreach ($this->getValueForKey(DictionaryKey::KIDS, ReferenceValueArray::class)->referenceValues ?? [] as $referenceValue) {
             if (in_array($referenceValue->objectNumber, $visitedObjectNrs, true)) {
