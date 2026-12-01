@@ -2,6 +2,11 @@
 
 To report a security vulnerability, please do so using [Private vulnerability reporting](https://github.com/PrinsFrank/pdfparser/security/advisories/new)
 
+Make sure to keep your reports brief, someone has to read it. Don't use AI to generate reports for you. Please type out your understanding of the issue.
+If you can't explain the issue you found in one or two sentences you don't properly understand what you're reporting and the issues should probably not be reported.
+Don't add information that is already known by someone maintaining the codebase. Don't explain the code or CVSS scores to the maintainer.
+Keep in mind that the maintainer of this library also has access to LLMs, and can generate text as well if needed.
+
 ## Supported versions
 
 Security updates are provided for recent major versions that still represent significant downloads.
