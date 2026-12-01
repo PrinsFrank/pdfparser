@@ -86,6 +86,21 @@ $document->getMarkdown();
 
 If you depend on this package and want to support its maintenance, please consider sponsoring me. I'll continue maintaining and releasing updates regardless, but [sponsorships](https://github.com/sponsors/PrinsFrank) help cover the time it takes to review changes and keep everything accurate.
 
+## Safely parsing untrusted PDFs
+
+PDFs can be complex, and parsing them is usually more resource intensive than parsing simple text-based documents.
+Even though this library is heavily optimized, it still can use significant CPU and/or memory.
+
+Furthermore, because of the complexity of the PDF specification, malicious users can craft specific PDF content to trick
+a reader into consuming even more resources. This library puts every effort into preventing these scenarios by catching them early.
+
+When implementing this library, please consider the following to do so safely:
+
+- Don't parse PDFs on user upload directly. Performing any extra work during the request lifecycle makes Denial Of Service attacks easier. Instead, store the document, and extract the information you want in a background process.
+- Always set a sensible maximum execution time and a memory limit for each process that parses PDF files. `5MB` (plus the footprint of your framework of choice if applicable) and `5 seconds` should be enough for most PDFs. If you're parsing pages with a lot of graphics you might need to adjust this upwards based on experimentation.
+- Treat extracted text, Markdown, images, metadata or any other information as untrusted. Escape or sanitize it based on the appropriate context.
+- Keep this library and your PHP version up to date so you receive parser hardening and security fixes.
+
 ## Opening a PDF
 
 To open a PDF file, you'll first need to load it and retrieve a `Document` object. That can be done by either parsing a file directly, or parsing a PDF from a string variable.
