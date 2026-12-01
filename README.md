@@ -15,6 +15,8 @@
 
 > :owl: This library is written by a human who understands all of its code. As such, it is small enough for a person to have a mental image of it, and no cognitive offloading is needed. AI-generated PRs are not rejected outright, but they should be [small and focused](CONTRIBUTING.md).
 
+> :warning: As with any PDF parsing library, **processing uploaded files during the request lifecycle is unsafe**, as it can lead to denial-of-service attacks. Make sure you [parse untrusted files in a background process, and set appropriate limits](#safely-parsing-untrusted-pdfs).
+
 ## Why this library?
 
 Previously, there wasn't a PDF library that allows parsing of PDFs that was open source, MIT licensed and under active development. The PDFParser by smalot, while having been very useful over the years isn't under active development anymore. The parser of Setasign is not MIT licensed and not open source. And several other packages rely on java/js/python dependencies being installed that are called by PHP behind the scenes, losing any type information and underlying structure.
