@@ -9,11 +9,7 @@ Keep in mind that the maintainer of this library also has access to LLMs, and ca
 
 ## Supported versions
 
-Security updates are provided for recent major versions that still represent significant downloads.
-
-As a guideline, as long as [more than 5% of downloads](https://packagist.org/packages/prinsfrank/pdfparser/stats) are for a major version it is considered supported.
-
-In practice that means that currently v2, v3 and v4 get security updates. Supported versions are reviewed periodically and will be updated here as usage patterns change.
+Only the most recent version gets security updates.
 
 ## Untrusted PDFs
 
