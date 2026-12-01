@@ -17,17 +17,25 @@ class RasterizedImage {
      * @throws ParseFailureException
      */
     public static function toPNG(ColorSpace $colorSpace, int $width, int $height, int $bitsPerComponent, Stream $content): Stream {
+        $streamLength = $content->getSizeInBytes();
+        if ($bitsPerComponent === 1) {
+            $expectedStreamLength = (int) ceil($width / 8) * $height;
+        } elseif ($bitsPerComponent === 8) {
+            $expectedStreamLength = $width * $height * ($colorSpace->isIndexed && $colorSpace->LUTObj !== null ? 1 : $colorSpace->getComponents()->value);
+        } else {
+            throw new ParseFailureException(sprintf('Unsupported bits per component %d', $bitsPerComponent));
+        }
+
+        if ($streamLength < $expectedStreamLength) {
+            throw new ParseFailureException('Stream content is smaller than expected');
+        }
+
         $image = imagecreatetruecolor($width, $height);
         if ($image === false) {
             throw new ParseFailureException('Unable to create image');
         }
 
         if ($bitsPerComponent === 1) {
-            $streamLength = $content->getSizeInBytes();
-            if ($streamLength < ceil($width * $height * $bitsPerComponent / 8)) {
-                throw new ParseFailureException('Stream content is smaller than expected');
-            }
-
             $byteIndex = $bitsRemaining = 0;
             $currentByte = null;
             for ($y = 0; $y < $height; $y++) {
@@ -94,8 +102,6 @@ class RasterizedImage {
                     imagesetpixel($image, $x, $y, $color);
                 }
             }
-        } else {
-            throw new ParseFailureException(sprintf('Unsupported BitsPerComponent %d', $bitsPerComponent));
         }
 
         ob_start();
