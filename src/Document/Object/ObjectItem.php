@@ -16,5 +16,6 @@ interface ObjectItem {
      */
     public function getDictionary(string $decoratorFQN = GenericDictionary::class): DecoratedDictionary;
 
-    public function getContent(): Stream;
+    /** @param list<int> $recursionObjectNrsStack */
+    public function getContent(array $recursionObjectNrsStack = []): Stream;
 }
