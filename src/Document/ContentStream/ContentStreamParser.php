@@ -162,44 +162,44 @@ class ContentStreamParser {
                         $inArrayLevel--;
                     }
                 } elseif (isset(self::OPERATOR_CHARS[$char])) {
-                    if ($char === 'T' && $previousChar === 'B') { // TextObjectOperator::BEGIN
-                        $startCurrentOperandIndex = $index + 1;
-                        $textObject = new TextObject();
-                    } elseif ($char === 'T' && $previousChar === 'E') { // TextObjectOperator::END
-                        $startCurrentOperandIndex = $index + 1;
-                        if ($textObject !== null) {
-                            $content[] = $textObject;
-                            $textObject = null;
-                        }
-                    } elseif ($char === 'D' && $previousChar === 'I' && ($secondToLastChar !== '\\' || ($thirdToLastChar === '\\' && $fourthToLastChar !== '\\'))) {
-                        $inInlineImage = true;
-                    } elseif (($operator = self::getOperator($char, $previousChar, $secondToLastChar, $thirdToLastChar)) !== null
+                    if (($operator = self::getOperator($char, $previousChar, $secondToLastChar, $thirdToLastChar)) !== null
                         && (($nextChar = $rawStream[$index + 1] ?? '') === '' || self::getOperator($nextChar, $char, $previousChar, $secondToLastChar) === null)) { // Skip the current hit if the next iteration is also a valid operator
-                        $operands = '';
-                        if ($previousContentStream !== null && $startPreviousOperandIndex !== null && $startPreviousOperandIndex < $previousContentStream->getSizeInBytes()) {
-                            $operands .= $previousContentStream->read($startPreviousOperandIndex, $previousContentStream->getSizeInBytes() - $startPreviousOperandIndex);
-                            $startPreviousOperandIndex = null;
-                        }
-                        $operatorLength = strlen($operator->value);
-                        $operandLength = $index + 1 - $startCurrentOperandIndex - $operatorLength;
-                        if ($operandLength > 0) {
-                            $operandEndOffset = $index + 1 - $operatorLength;
-                            if ($endCommentOffset !== null
-                                && $endCommentOffset < $operandEndOffset
-                                && $startOfCommentOffset !== null
-                                && $startOfCommentOffset > $startCurrentOperandIndex) {
-                                $operands .= substr($rawStream, $startCurrentOperandIndex, $startOfCommentOffset - $startCurrentOperandIndex);
-                                $operands .= substr($rawStream, $endCommentOffset, $operandEndOffset - $endCommentOffset);
-                            } else {
-                                $operands .= substr($rawStream, $startCurrentOperandIndex, $operandLength);
+                        if ($operator === TextObjectOperator::BEGIN) {
+                            $textObject = new TextObject();
+                        } elseif ($operator === TextObjectOperator::END) {
+                            if ($textObject !== null) {
+                                $content[] = $textObject;
+                                $textObject = null;
                             }
-                        }
-
-                        $command = new ContentStreamCommand($operator, trim($operands));
-                        if ($textObject !== null) {
-                            $textObject->addContentStreamCommand($command);
+                        } elseif ($operator === InlineImageOperator::BeginImageData) {
+                            $inInlineImage = true;
                         } else {
-                            $content[] = $command;
+                            $operands = '';
+                            if ($previousContentStream !== null && $startPreviousOperandIndex !== null && $startPreviousOperandIndex < $previousContentStream->getSizeInBytes()) {
+                                $operands .= $previousContentStream->read($startPreviousOperandIndex, $previousContentStream->getSizeInBytes() - $startPreviousOperandIndex);
+                                $startPreviousOperandIndex = null;
+                            }
+                            $operatorLength = strlen($operator->value);
+                            $operandLength = $index + 1 - $startCurrentOperandIndex - $operatorLength;
+                            if ($operandLength > 0) {
+                                $operandEndOffset = $index + 1 - $operatorLength;
+                                if ($endCommentOffset !== null
+                                    && $endCommentOffset < $operandEndOffset
+                                    && $startOfCommentOffset !== null
+                                    && $startOfCommentOffset > $startCurrentOperandIndex) {
+                                    $operands .= substr($rawStream, $startCurrentOperandIndex, $startOfCommentOffset - $startCurrentOperandIndex);
+                                    $operands .= substr($rawStream, $endCommentOffset, $operandEndOffset - $endCommentOffset);
+                                } else {
+                                    $operands .= substr($rawStream, $startCurrentOperandIndex, $operandLength);
+                                }
+                            }
+
+                            $command = new ContentStreamCommand($operator, trim($operands));
+                            if ($textObject !== null) {
+                                $textObject->addContentStreamCommand($command);
+                            } else {
+                                $content[] = $command;
+                            }
                         }
 
                         $startCurrentOperandIndex = $index + 1;
