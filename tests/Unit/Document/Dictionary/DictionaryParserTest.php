@@ -27,6 +27,7 @@ use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\TypeNameValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Rectangle\Rectangle;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\ReferenceValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\ReferenceValueArray;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\HexadecimalStringValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\LiteralStringValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\NameObjectStringValue;
 use PrinsFrank\PdfParser\Document\Version\Version;
@@ -689,6 +690,17 @@ class DictionaryParserTest extends TestCase {
             new Dictionary(
                 null,
                 new DictionaryEntry(DictionaryKey::ROOT, new ReferenceValue(3, 0)),
+            ),
+            DictionaryParser::parse(null, null, $stream, 0, $stream->getSizeInBytes()),
+        );
+    }
+
+    public function testParsesHexStringDirectlyPrecedingDictionaryEnd(): void {
+        $stream = new InMemoryStream('<</Alternate<FF00FF>>>');
+        static::assertEquals(
+            new Dictionary(
+                null,
+                new DictionaryEntry(DictionaryKey::ALTERNATE, new HexadecimalStringValue('FF00FF')),
             ),
             DictionaryParser::parse(null, null, $stream, 0, $stream->getSizeInBytes()),
         );
