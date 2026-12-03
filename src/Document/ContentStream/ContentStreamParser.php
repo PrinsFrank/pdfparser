@@ -178,9 +178,9 @@ class ContentStreamParser {
                         if ($operandLength > 0) {
                             $operandEndOffset = $index + 1 - $operatorLength;
                             if ($endCommentOffset !== null
-                                && $endCommentOffset < $operandEndOffset
+                                && $endCommentOffset <= $operandEndOffset
                                 && $startOfCommentOffset !== null
-                                && $startOfCommentOffset > $startCurrentOperandIndex) {
+                                && $startOfCommentOffset >= $startCurrentOperandIndex) {
                                 $operands .= substr($rawStream, $startCurrentOperandIndex, $startOfCommentOffset - $startCurrentOperandIndex);
                                 $operands .= substr($rawStream, $endCommentOffset, $operandEndOffset - $endCommentOffset);
                             } else {
