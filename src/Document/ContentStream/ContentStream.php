@@ -7,10 +7,12 @@ use PrinsFrank\PdfParser\Document\ContentStream\Command\Operator\Object\TextObje
 use PrinsFrank\PdfParser\Document\ContentStream\Command\Operator\State\GraphicsStateOperator;
 use PrinsFrank\PdfParser\Document\ContentStream\Command\Operator\State\Interaction\IncludesXObjects;
 use PrinsFrank\PdfParser\Document\ContentStream\Command\Operator\State\Interaction\InteractsWithColorState;
+use PrinsFrank\PdfParser\Document\ContentStream\Command\Operator\State\Interaction\InteractsWithMarkedContentStack;
 use PrinsFrank\PdfParser\Document\ContentStream\Command\Operator\State\Interaction\InteractsWithTextState;
 use PrinsFrank\PdfParser\Document\ContentStream\Command\Operator\State\Interaction\InteractsWithTransformationMatrix;
 use PrinsFrank\PdfParser\Document\ContentStream\Command\Operator\State\Interaction\ProducesPositionedTextElements;
 use PrinsFrank\PdfParser\Document\ContentStream\PositionedText\ColorState;
+use PrinsFrank\PdfParser\Document\ContentStream\PositionedText\MarkedContent;
 use PrinsFrank\PdfParser\Document\ContentStream\PositionedText\PositionedTextElement;
 use PrinsFrank\PdfParser\Document\ContentStream\PositionedText\TextState;
 use PrinsFrank\PdfParser\Document\ContentStream\PositionedText\TransformationMatrix;
@@ -37,7 +39,7 @@ readonly class ContentStream {
      * @return list<PositionedTextElement>
      */
     public function getPositionedTextElements(Page|XObject $context, ?Page $parent, TransformationMatrix $transformationMatrix, array $visitedObjectIds): array {
-        $positionedTextElements = $transformationStateStack = $textStateStack = [];
+        $positionedTextElements = $transformationStateStack = $textStateStack = $markedContentStack = [];
         $textState = new TextState(null, null); // See table 103, Tf operator for initial value
         $colorState = new ColorState();
         $textMatrix = $identityMatrix = new TransformationMatrix(1, 0, 0, 1, 0, 0); // Identity matrix, See Table 106, Tm operator for initial value in text object
@@ -60,6 +62,10 @@ readonly class ContentStream {
                 $textState = array_pop($textStateStack)
                     ?? throw new ParseFailureException();
             } else {
+                if ($operator instanceof InteractsWithMarkedContentStack) {
+                    $markedContentStack = $operator->applyToMarkedContentStack($operands, $markedContentStack);
+                }
+
                 if ($operator instanceof InteractsWithColorState) {
                     $colorState = $operator->applyToColorState($operands, $colorState);
                 }
@@ -81,7 +87,20 @@ readonly class ContentStream {
                 }
 
                 if ($operator instanceof ProducesPositionedTextElements && $textState !== null) {
-                    $positionedTextElements[] = $operator->getPositionedTextElement($operands, $textMatrix, $transformationMatrix, $textState, $colorState);
+                    $positionedTextElement = $operator->getPositionedTextElement($operands, $textMatrix, $transformationMatrix, $textState, $colorState);
+                    foreach ($markedContentStack as $stackIndex => $markedContent) {
+                        if ($markedContent->actualText !== null && $markedContent->actualText !== '') {
+                            if ($markedContent->applied === true) {
+                                continue 2;
+                            }
+
+                            $markedContentStack[$stackIndex] = new MarkedContent($markedContent->actualText, true);
+                            $positionedTextElement = new PositionedTextElement($positionedTextElement->textSegments, $positionedTextElement->absoluteMatrix, $positionedTextElement->textState, $markedContent->actualText);
+                            break;
+                        }
+                    }
+
+                    $positionedTextElements[] = $positionedTextElement;
                 }
             }
         }
