@@ -30,7 +30,10 @@ class CrossReferenceStreamParser {
      * @throws PdfParserException
      */
     public static function parse(Stream $stream, int $startPos, int $nrOfBytes): CrossReferenceSection {
-        $dictionary = DictionaryParser::parse(null, null, $stream, $startPos, $nrOfBytes);
+        $streamMarkerPos = $stream->firstPos(Marker::STREAM, $startPos, $startPos + $nrOfBytes)
+            ?? throw new ParseFailureException('Unable to locate operator "stream"');
+
+        $dictionary = DictionaryParser::parse(null, null, $stream, $startPos, $streamMarkerPos - $startPos);
         if ($dictionary->getType() !== TypeNameValue::X_REF) {
             throw new ParseFailureException('Expected stream of type xref');
         }
