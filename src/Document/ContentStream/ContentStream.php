@@ -51,17 +51,15 @@ readonly class ContentStream {
                 $inTextObject = true;
             } elseif ($operator === TextObjectOperator::END) {
                 $inTextObject = false;
+            } elseif ($operator === GraphicsStateOperator::SaveCurrentStateToStack) {
+                $transformationStateStack[] = $transformationMatrix;
+                $textStateStack[] = $textState;
+            } elseif ($operator === GraphicsStateOperator::RestoreMostRecentStateFromStack) {
+                $transformationMatrix = array_pop($transformationStateStack)
+                    ?? throw new ParseFailureException();
+                $textState = array_pop($textStateStack)
+                    ?? throw new ParseFailureException();
             } else {
-                if ($operator === GraphicsStateOperator::SaveCurrentStateToStack) {
-                    $transformationStateStack[] = $transformationMatrix;
-                    $textStateStack[] = $textState;
-                } elseif ($operator === GraphicsStateOperator::RestoreMostRecentStateFromStack) {
-                    $transformationMatrix = array_pop($transformationStateStack)
-                        ?? throw new ParseFailureException();
-                    $textState = array_pop($textStateStack)
-                        ?? throw new ParseFailureException();
-                }
-
                 if ($operator instanceof InteractsWithColorState) {
                     $colorState = $operator->applyToColorState($operands, $colorState);
                 }
