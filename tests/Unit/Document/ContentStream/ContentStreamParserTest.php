@@ -367,7 +367,7 @@ class ContentStreamParserTest extends TestCase {
                 new ContentStreamCommand(TextObjectOperator::BEGIN, ''),
                 new ContentStreamCommand(TextShowingOperator::SHOW, '(Hello)'),
                 new ContentStreamCommand(TextShowingOperator::SHOW, '(World)'),
-                new ContentStreamCommand(TextObjectOperator::END, '% comment 3'),
+                new ContentStreamCommand(TextObjectOperator::END, ''),
             ],
             iterator_to_array(ContentStreamParser::parse([$object])),
         );
@@ -388,7 +388,7 @@ class ContentStreamParserTest extends TestCase {
         $object->expects(self::once())->method('getContent')->willReturn($contentStream);
         static::assertEquals(
             [
-                new ContentStreamCommand(TextObjectOperator::BEGIN, '% Comment before text object'),
+                new ContentStreamCommand(TextObjectOperator::BEGIN, ''),
                 new ContentStreamCommand(ColorOperator::SetColorDeviceRGB, '0 0 1'),
                 new ContentStreamCommand(ColorOperator::SetStrokingColorDeviceRGB, '1 0 0'),
                 new ContentStreamCommand(TextObjectOperator::END, ''),
