@@ -43,52 +43,55 @@ readonly class ContentStream {
         $textMatrix = $identityMatrix = new TransformationMatrix(1, 0, 0, 1, 0, 0); // Identity matrix, See Table 106, Tm operator for initial value in text object
         $inTextObject = false;
         foreach (ContentStreamParser::parse($this->content) as $content) {
-            if ($content->operator === TextObjectOperator::BEGIN) {
+            $operator = $content->operator;
+            $operands = $content->operands;
+
+            if ($operator === TextObjectOperator::BEGIN) {
                 $textMatrix = $identityMatrix;
                 $inTextObject = true;
-            } elseif ($content->operator === TextObjectOperator::END) {
+            } elseif ($operator === TextObjectOperator::END) {
                 $inTextObject = false;
             } elseif ($inTextObject === false) {
-                if ($content->operator === GraphicsStateOperator::SaveCurrentStateToStack) {
+                if ($operator === GraphicsStateOperator::SaveCurrentStateToStack) {
                     $transformationStateStack[] = $transformationMatrix;
                     $textStateStack[] = $textState;
-                } elseif ($content->operator === GraphicsStateOperator::RestoreMostRecentStateFromStack) {
+                } elseif ($operator === GraphicsStateOperator::RestoreMostRecentStateFromStack) {
                     $transformationMatrix = array_pop($transformationStateStack)
                         ?? throw new ParseFailureException();
                     $textState = array_pop($textStateStack)
                         ?? throw new ParseFailureException();
                 }
 
-                if ($content->operator instanceof InteractsWithColorState) {
-                    $colorState = $content->operator->applyToColorState($content->operands, $colorState);
+                if ($operator instanceof InteractsWithColorState) {
+                    $colorState = $operator->applyToColorState($operands, $colorState);
                 }
 
-                if ($content->operator instanceof InteractsWithTextState) {
-                    $textState = $content->operator->applyToTextState($content->operands, $textState, $context, $parent);
+                if ($operator instanceof InteractsWithTextState) {
+                    $textState = $operator->applyToTextState($operands, $textState, $context, $parent);
                 }
 
-                if ($content->operator instanceof InteractsWithTransformationMatrix) {
-                    $transformationMatrix = $content->operator->applyToTransformationMatrix($content->operands, $transformationMatrix, $textState);
+                if ($operator instanceof InteractsWithTransformationMatrix) {
+                    $transformationMatrix = $operator->applyToTransformationMatrix($operands, $transformationMatrix, $textState);
                 }
 
-                if ($content->operator instanceof IncludesXObjects) {
-                    $positionedTextElements = [...$positionedTextElements, ...$content->operator->getPositionedTextElements($content->operands, $transformationMatrix, $context, $visitedObjectIds)];
+                if ($operator instanceof IncludesXObjects) {
+                    $positionedTextElements = [...$positionedTextElements, ...$operator->getPositionedTextElements($operands, $transformationMatrix, $context, $visitedObjectIds)];
                 }
             } else {
-                if ($content->operator instanceof InteractsWithColorState) {
-                    $colorState = $content->operator->applyToColorState($content->operands, $colorState);
+                if ($operator instanceof InteractsWithColorState) {
+                    $colorState = $operator->applyToColorState($operands, $colorState);
                 }
 
-                if ($content->operator instanceof InteractsWithTextState) {
-                    $textState = $content->operator->applyToTextState($content->operands, $textState, $context, $parent);
+                if ($operator instanceof InteractsWithTextState) {
+                    $textState = $operator->applyToTextState($operands, $textState, $context, $parent);
                 }
 
-                if ($content->operator instanceof InteractsWithTransformationMatrix) {
-                    $textMatrix = $content->operator->applyToTransformationMatrix($content->operands, $textMatrix, $textState);
+                if ($operator instanceof InteractsWithTransformationMatrix) {
+                    $textMatrix = $operator->applyToTransformationMatrix($operands, $textMatrix, $textState);
                 }
 
-                if ($content->operator instanceof ProducesPositionedTextElements && $textState !== null) {
-                    $positionedTextElements[] = $content->operator->getPositionedTextElement($content->operands, $textMatrix, $transformationMatrix, $textState, $colorState);
+                if ($operator instanceof ProducesPositionedTextElements && $textState !== null) {
+                    $positionedTextElements[] = $operator->getPositionedTextElement($operands, $textMatrix, $transformationMatrix, $textState, $colorState);
                 }
             }
         }
