@@ -40,13 +40,18 @@ class DictionaryParser {
                 $previousIndexLevelIncrease = $index;
                 $nestingContext->setContext(DictionaryParseContext::DICTIONARY)->incrementNesting()->setContext(DictionaryParseContext::DICTIONARY);
                 $currentContext = DictionaryParseContext::DICTIONARY;
-            } elseif ($char === DelimiterCharacter::LESS_THAN_SIGN->value && $currentContext === DictionaryParseContext::KEY) {
+            } elseif ($char === DelimiterCharacter::LESS_THAN_SIGN->value && ($currentContext === DictionaryParseContext::KEY || $currentContext === DictionaryParseContext::KEY_VALUE_SEPARATOR || $currentContext === DictionaryParseContext::VALUE)) {
+                $nestingContext->setContext(DictionaryParseContext::VALUE_IN_ANGLE_BRACKETS);
+                $currentContext = DictionaryParseContext::VALUE_IN_ANGLE_BRACKETS;
+            } elseif ($char === DelimiterCharacter::GREATER_THAN_SIGN->value && $previousChar !== LiteralStringEscapeCharacter::REVERSE_SOLIDUS->value && $currentContext === DictionaryParseContext::VALUE_IN_ANGLE_BRACKETS) {
                 $nestingContext->setContext(DictionaryParseContext::VALUE);
                 $currentContext = DictionaryParseContext::VALUE;
+                $previousIndexLevelDecrease = $index;
             } elseif ($char === DelimiterCharacter::GREATER_THAN_SIGN->value
                 && $previousChar === DelimiterCharacter::GREATER_THAN_SIGN->value
                 && $secondToLastChar !== LiteralStringEscapeCharacter::REVERSE_SOLIDUS->value
                 && $currentContext !== DictionaryParseContext::VALUE_IN_SQUARE_BRACKETS
+                && $currentContext !== DictionaryParseContext::VALUE_IN_ANGLE_BRACKETS
                 && $previousIndexLevelDecrease !== $index - 1) {
                 $nestingContext->removeCharFromValueBuffer();
                 self::flush($dictionaryArray, $nestingContext);
@@ -59,7 +64,8 @@ class DictionaryParser {
                 }
             } elseif ($char === DelimiterCharacter::SOLIDUS->value
                 && $previousChar !== LiteralStringEscapeCharacter::REVERSE_SOLIDUS->value
-                && $currentContext !== DictionaryParseContext::VALUE_IN_SQUARE_BRACKETS) {
+                && $currentContext !== DictionaryParseContext::VALUE_IN_SQUARE_BRACKETS
+                && $currentContext !== DictionaryParseContext::VALUE_IN_ANGLE_BRACKETS) {
                 if ($currentContext === DictionaryParseContext::DICTIONARY) {
                     $nestingContext->setContext(DictionaryParseContext::KEY);
                     $currentContext = DictionaryParseContext::KEY;
@@ -71,7 +77,7 @@ class DictionaryParser {
                     $nestingContext->setContext(DictionaryParseContext::VALUE);
                     $currentContext = DictionaryParseContext::VALUE;
                 }
-            } elseif ($char === WhitespaceCharacter::LINE_FEED->value && $currentContext !== DictionaryParseContext::VALUE_IN_SQUARE_BRACKETS) {
+            } elseif ($char === WhitespaceCharacter::LINE_FEED->value && $currentContext !== DictionaryParseContext::VALUE_IN_SQUARE_BRACKETS && $currentContext !== DictionaryParseContext::VALUE_IN_ANGLE_BRACKETS) {
                 if ($currentContext === DictionaryParseContext::KEY) {
                     $nestingContext->setContext(DictionaryParseContext::KEY_VALUE_SEPARATOR);
                     $currentContext = DictionaryParseContext::KEY_VALUE_SEPARATOR;
@@ -80,7 +86,7 @@ class DictionaryParser {
                     $currentContext = $contextBeforeComment ?? DictionaryParseContext::DICTIONARY;
                     $contextBeforeComment = null;
                 }
-            } elseif ($char === DelimiterCharacter::PERCENT_SIGN->value && $previousChar !== LiteralStringEscapeCharacter::REVERSE_SOLIDUS->value && $currentContext !== DictionaryParseContext::VALUE_IN_PARENTHESES) {
+            } elseif ($char === DelimiterCharacter::PERCENT_SIGN->value && $previousChar !== LiteralStringEscapeCharacter::REVERSE_SOLIDUS->value && $currentContext !== DictionaryParseContext::VALUE_IN_PARENTHESES && $currentContext !== DictionaryParseContext::VALUE_IN_ANGLE_BRACKETS) {
                 if ($currentContext === DictionaryParseContext::VALUE) {
                     self::flush($dictionaryArray, $nestingContext);
                     $contextBeforeComment = DictionaryParseContext::DICTIONARY;
@@ -119,6 +125,7 @@ class DictionaryParser {
                 $nestingContext->addToKeyBuffer($char);
             } elseif ($currentContext === DictionaryParseContext::VALUE_IN_PARENTHESES
                 || $currentContext === DictionaryParseContext::VALUE_IN_SQUARE_BRACKETS
+                || $currentContext === DictionaryParseContext::VALUE_IN_ANGLE_BRACKETS
                 || $currentContext === DictionaryParseContext::VALUE) {
                 $nestingContext->addToValueBuffer($char);
             }
