@@ -3,7 +3,7 @@
 namespace PrinsFrank\PdfParser\Document\Dictionary\Decorator;
 
 use Override;
-use PrinsFrank\PdfParser\Document\ContentStream\ContentStreamParser;
+use PrinsFrank\PdfParser\Document\ContentStream\ContentStream;
 use PrinsFrank\PdfParser\Document\ContentStream\PositionedText\PositionedTextElement;
 use PrinsFrank\PdfParser\Document\ContentStream\PositionedText\TransformationMatrix;
 use PrinsFrank\PdfParser\Document\Dictionary\Dictionary;
@@ -164,7 +164,7 @@ readonly class XObject extends DecoratedDictionary {
             return [];
         }
 
-        return ContentStreamParser::parse([$this->dictionary->object])
+        return (new ContentStream($this->dictionary->object))
             ->getPositionedTextElements($this, $parent, $transformationMatrix, $visitedObjectIds);
     }
 

@@ -4,7 +4,6 @@ namespace PrinsFrank\PdfParser\Document\Dictionary\Decorator;
 
 use PrinsFrank\MarkDownDom\Renderer\MarkdownRenderer;
 use PrinsFrank\PdfParser\Document\ContentStream\ContentStream;
-use PrinsFrank\PdfParser\Document\ContentStream\ContentStreamParser;
 use PrinsFrank\PdfParser\Document\ContentStream\PositionedText\PositionedTextElement;
 use PrinsFrank\PdfParser\Document\ContentStream\PositionedText\TransformationMatrix;
 use PrinsFrank\PdfParser\Document\Dictionary\Dictionary;
@@ -45,8 +44,8 @@ readonly class Page extends DecoratedDictionary {
             return null;
         }
 
-        return ContentStreamParser::parse(
-            $this->dictionary->object?->document->getObjectsByDictionaryKey($this->dictionary, DictionaryKey::CONTENTS) ?? throw new ParseFailureException(),
+        return new ContentStream(
+            ...$this->dictionary->object?->document->getObjectsByDictionaryKey($this->dictionary, DictionaryKey::CONTENTS) ?? throw new ParseFailureException(),
         );
     }
 

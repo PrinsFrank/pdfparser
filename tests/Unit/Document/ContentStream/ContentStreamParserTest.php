@@ -21,9 +21,7 @@ use PrinsFrank\PdfParser\Document\ContentStream\Command\Operator\State\TextShowi
 use PrinsFrank\PdfParser\Document\ContentStream\Command\Operator\State\TextStateOperator;
 use PrinsFrank\PdfParser\Document\ContentStream\Command\Operator\State\Type3FontOperator;
 use PrinsFrank\PdfParser\Document\ContentStream\Command\Operator\State\XObjectOperator;
-use PrinsFrank\PdfParser\Document\ContentStream\ContentStream;
 use PrinsFrank\PdfParser\Document\ContentStream\ContentStreamParser;
-use PrinsFrank\PdfParser\Document\ContentStream\Object\TextObject;
 use PrinsFrank\PdfParser\Document\Object\CompressedObject\CompressedObject;
 use PrinsFrank\PdfParser\Document\Object\UncompressedObject\UncompressedObject;
 use PrinsFrank\PdfParser\Exception\RuntimeException;
@@ -44,15 +42,14 @@ class ContentStreamParserTest extends TestCase {
         $object = $this->createMock(CompressedObject::class);
         $object->expects(self::once())->method('getContent')->willReturn($contentStream);
         static::assertEquals(
-            new ContentStream(
-                (new TextObject())
-                    ->addContentStreamCommand(new ContentStreamCommand(TextStateOperator::FONT_SIZE, '/F1 24'))
-                    ->addContentStreamCommand(new ContentStreamCommand(TextPositioningOperator::MOVE_OFFSET, '100 100'))
-                    ->addContentStreamCommand(new ContentStreamCommand(TextShowingOperator::SHOW, '( Hello World )')),
-            ),
-            ContentStreamParser::parse(
-                [$object],
-            ),
+            [
+                new ContentStreamCommand(TextObjectOperator::BEGIN, ''),
+                new ContentStreamCommand(TextStateOperator::FONT_SIZE, '/F1 24'),
+                new ContentStreamCommand(TextPositioningOperator::MOVE_OFFSET, '100 100'),
+                new ContentStreamCommand(TextShowingOperator::SHOW, '( Hello World )'),
+                new ContentStreamCommand(TextObjectOperator::END, ''),
+            ],
+            iterator_to_array(ContentStreamParser::parse([$object])),
         );
     }
 
@@ -70,15 +67,14 @@ class ContentStreamParserTest extends TestCase {
         $object = $this->createMock(CompressedObject::class);
         $object->expects(self::once())->method('getContent')->willReturn($contentStream);
         static::assertEquals(
-            new ContentStream(
-                (new TextObject())
-                    ->addContentStreamCommand(new ContentStreamCommand(TextStateOperator::FONT_SIZE, '/F1 24'))
-                    ->addContentStreamCommand(new ContentStreamCommand(TextPositioningOperator::MOVE_OFFSET, '100 100'))
-                    ->addContentStreamCommand(new ContentStreamCommand(TextShowingOperator::SHOW, '( Hello World )')),
-            ),
-            ContentStreamParser::parse(
-                [$object],
-            ),
+            [
+                new ContentStreamCommand(TextObjectOperator::BEGIN, '/Artifact <</Attached [/Bottom]>>'),
+                new ContentStreamCommand(TextStateOperator::FONT_SIZE, '/F1 24'),
+                new ContentStreamCommand(TextPositioningOperator::MOVE_OFFSET, '100 100'),
+                new ContentStreamCommand(TextShowingOperator::SHOW, '( Hello World )'),
+                new ContentStreamCommand(TextObjectOperator::END, ''),
+            ],
+            iterator_to_array(ContentStreamParser::parse([$object])),
         );
     }
 
@@ -98,13 +94,14 @@ class ContentStreamParserTest extends TestCase {
         $object = $this->createMock(CompressedObject::class);
         $object->expects(self::once())->method('getContent')->willReturn($contentStream);
         static::assertEquals(
-            new ContentStream(
-                (new TextObject())
-                    ->addContentStreamCommand(new ContentStreamCommand(TextStateOperator::FONT_SIZE, '/F1 24'))
-                    ->addContentStreamCommand(new ContentStreamCommand(TextPositioningOperator::MOVE_OFFSET, '100 100'))
-                    ->addContentStreamCommand(new ContentStreamCommand(TextShowingOperator::SHOW, '( Hello World )')),
-            ),
-            ContentStreamParser::parse([$object]),
+            [
+                new ContentStreamCommand(TextObjectOperator::BEGIN, ''),
+                new ContentStreamCommand(TextStateOperator::FONT_SIZE, '/F1 24'),
+                new ContentStreamCommand(TextPositioningOperator::MOVE_OFFSET, '100 100'),
+                new ContentStreamCommand(TextShowingOperator::SHOW, '( Hello World )'),
+                new ContentStreamCommand(TextObjectOperator::END, ''),
+            ],
+            iterator_to_array(ContentStreamParser::parse([$object])),
         );
     }
 
@@ -120,12 +117,13 @@ class ContentStreamParserTest extends TestCase {
         $object = $this->createMock(UncompressedObject::class);
         $object->expects(self::once())->method('getContent')->willReturn($contentStream);
         static::assertEquals(
-            new ContentStream(
-                (new TextObject())
-                    ->addContentStreamCommand(new ContentStreamCommand(TextShowingOperator::SHOW, '([Hello)'))
-                    ->addContentStreamCommand(new ContentStreamCommand(TextShowingOperator::SHOW, '(World])')),
-            ),
-            ContentStreamParser::parse([$object]),
+            [
+                new ContentStreamCommand(TextObjectOperator::BEGIN, ''),
+                new ContentStreamCommand(TextShowingOperator::SHOW, '([Hello)'),
+                new ContentStreamCommand(TextShowingOperator::SHOW, '(World])'),
+                new ContentStreamCommand(TextObjectOperator::END, ''),
+            ],
+            iterator_to_array(ContentStreamParser::parse([$object])),
         );
     }
 
@@ -140,11 +138,12 @@ class ContentStreamParserTest extends TestCase {
         $object = $this->createMock(UncompressedObject::class);
         $object->expects(self::once())->method('getContent')->willReturn($contentStream);
         static::assertEquals(
-            new ContentStream(
-                (new TextObject())
-                    ->addContentStreamCommand(new ContentStreamCommand(TextShowingOperator::SHOW, '(Hel\)lo)')),
-            ),
-            ContentStreamParser::parse([$object]),
+            [
+                new ContentStreamCommand(TextObjectOperator::BEGIN, ''),
+                new ContentStreamCommand(TextShowingOperator::SHOW, '(Hel\)lo)'),
+                new ContentStreamCommand(TextObjectOperator::END, ''),
+            ],
+            iterator_to_array(ContentStreamParser::parse([$object])),
         );
     }
 
@@ -159,11 +158,12 @@ class ContentStreamParserTest extends TestCase {
         $object = $this->createMock(UncompressedObject::class);
         $object->expects(self::once())->method('getContent')->willReturn($contentStream);
         static::assertEquals(
-            new ContentStream(
-                (new TextObject())
-                    ->addContentStreamCommand(new ContentStreamCommand(TextShowingOperator::SHOW, '(Hello\\\\)')),
-            ),
-            ContentStreamParser::parse([$object]),
+            [
+                new ContentStreamCommand(TextObjectOperator::BEGIN, ''),
+                new ContentStreamCommand(TextShowingOperator::SHOW, '(Hello\\\\)'),
+                new ContentStreamCommand(TextObjectOperator::END, ''),
+            ],
+            iterator_to_array(ContentStreamParser::parse([$object])),
         );
     }
 
@@ -178,11 +178,12 @@ class ContentStreamParserTest extends TestCase {
         $object = $this->createMock(UncompressedObject::class);
         $object->expects(self::once())->method('getContent')->willReturn($contentStream);
         static::assertEquals(
-            new ContentStream(
-                (new TextObject())
-                    ->addContentStreamCommand(new ContentStreamCommand(TextShowingOperator::SHOW, '(a\\\\\\)b\\)c)')),
-            ),
-            ContentStreamParser::parse([$object]),
+            [
+                new ContentStreamCommand(TextObjectOperator::BEGIN, ''),
+                new ContentStreamCommand(TextShowingOperator::SHOW, '(a\\\\\\)b\\)c)'),
+                new ContentStreamCommand(TextObjectOperator::END, ''),
+            ],
+            iterator_to_array(ContentStreamParser::parse([$object])),
         );
     }
 
@@ -197,11 +198,12 @@ class ContentStreamParserTest extends TestCase {
         $object = $this->createMock(CompressedObject::class);
         $object->expects(self::once())->method('getContent')->willReturn($contentStream);
         static::assertEquals(
-            new ContentStream(
-                (new TextObject())
-                    ->addContentStreamCommand(new ContentStreamCommand(TextShowingOperator::SHOW_ARRAY, '[(F)-1(O)32(O)]')),
-            ),
-            ContentStreamParser::parse([$object]),
+            [
+                new ContentStreamCommand(TextObjectOperator::BEGIN, ''),
+                new ContentStreamCommand(TextShowingOperator::SHOW_ARRAY, '[(F)-1(O)32(O)]'),
+                new ContentStreamCommand(TextObjectOperator::END, ''),
+            ],
+            iterator_to_array(ContentStreamParser::parse([$object])),
         );
     }
 
@@ -216,11 +218,12 @@ class ContentStreamParserTest extends TestCase {
         $object = $this->createMock(CompressedObject::class);
         $object->expects(self::once())->method('getContent')->willReturn($contentStream);
         static::assertEquals(
-            new ContentStream(
-                (new TextObject())
-                    ->addContentStreamCommand(new ContentStreamCommand(TextShowingOperator::SHOW_ARRAY, '[(F)-1([O)32(O])]')),
-            ),
-            ContentStreamParser::parse([$object]),
+            [
+                new ContentStreamCommand(TextObjectOperator::BEGIN, ''),
+                new ContentStreamCommand(TextShowingOperator::SHOW_ARRAY, '[(F)-1([O)32(O])]'),
+                new ContentStreamCommand(TextObjectOperator::END, ''),
+            ],
+            iterator_to_array(ContentStreamParser::parse([$object])),
         );
     }
 
@@ -235,11 +238,12 @@ class ContentStreamParserTest extends TestCase {
         $object = $this->createMock(UncompressedObject::class);
         $object->expects(self::once())->method('getContent')->willReturn($contentStream);
         static::assertEquals(
-            new ContentStream(
-                (new TextObject())
-                    ->addContentStreamCommand(new ContentStreamCommand(TextStateOperator::FONT_SIZE, '/Tc1.0 1')),
-            ),
-            ContentStreamParser::parse([$object]),
+            [
+                new ContentStreamCommand(TextObjectOperator::BEGIN, ''),
+                new ContentStreamCommand(TextStateOperator::FONT_SIZE, '/Tc1.0 1'),
+                new ContentStreamCommand(TextObjectOperator::END, ''),
+            ],
+            iterator_to_array(ContentStreamParser::parse([$object])),
         );
     }
 
@@ -257,14 +261,15 @@ class ContentStreamParserTest extends TestCase {
         $object = $this->createMock(CompressedObject::class);
         $object->expects(self::once())->method('getContent')->willReturn($contentStream);
         static::assertEquals(
-            new ContentStream(
+            [
                 new ContentStreamCommand(GraphicsStateOperator::SetLineCap, '0'),
                 new ContentStreamCommand(TextStateOperator::FONT_SIZE, '/F1 7'),
-                (new TextObject())
-                    ->addContentStreamCommand(new ContentStreamCommand(TextShowingOperator::SHOW, '(Hello)'))
-                    ->addContentStreamCommand(new ContentStreamCommand(TextShowingOperator::SHOW, '(World)')),
-            ),
-            ContentStreamParser::parse([$object]),
+                new ContentStreamCommand(TextObjectOperator::BEGIN, ''),
+                new ContentStreamCommand(TextShowingOperator::SHOW, '(Hello)'),
+                new ContentStreamCommand(TextShowingOperator::SHOW, '(World)'),
+                new ContentStreamCommand(TextObjectOperator::END, ''),
+            ],
+            iterator_to_array(ContentStreamParser::parse([$object])),
         );
     }
 
@@ -273,33 +278,36 @@ class ContentStreamParserTest extends TestCase {
         $object = $this->createMock(CompressedObject::class);
         $object->expects(self::once())->method('getContent')->willReturn($contentStream);
         static::assertEquals(
-            new ContentStream(
-                (new TextObject())
-                    ->addContentStreamCommand(new ContentStreamCommand(TextShowingOperator::SHOW, '(Hel' . chr(233) . '\)lo)')),
-            ),
-            ContentStreamParser::parse([$object]),
+            [
+                new ContentStreamCommand(TextObjectOperator::BEGIN, ''),
+                new ContentStreamCommand(TextShowingOperator::SHOW, '(Hel' . chr(233) . '\)lo)'),
+                new ContentStreamCommand(TextObjectOperator::END, ''),
+            ],
+            iterator_to_array(ContentStreamParser::parse([$object])),
         );
 
         $contentStream = FileStream::fromString('BT (Hel' . chr(233) . chr(108) . '\)lo) Tj ET');
         $object = $this->createMock(UncompressedObject::class);
         $object->expects(self::once())->method('getContent')->willReturn($contentStream);
         static::assertEquals(
-            new ContentStream(
-                (new TextObject())
-                    ->addContentStreamCommand(new ContentStreamCommand(TextShowingOperator::SHOW, '(Hel' . chr(233) . chr(108) . '\)lo)')),
-            ),
-            ContentStreamParser::parse([$object]),
+            [
+                new ContentStreamCommand(TextObjectOperator::BEGIN, ''),
+                new ContentStreamCommand(TextShowingOperator::SHOW, '(Hel' . chr(233) . chr(108) . '\)lo)'),
+                new ContentStreamCommand(TextObjectOperator::END, ''),
+            ],
+            iterator_to_array(ContentStreamParser::parse([$object])),
         );
 
         $contentStream = FileStream::fromString('BT (Hel' . chr(233) . chr(108) . chr(58) . '\)lo) Tj ET');
         $object = $this->createMock(CompressedObject::class);
         $object->expects(self::once())->method('getContent')->willReturn($contentStream);
         static::assertEquals(
-            new ContentStream(
-                (new TextObject())
-                    ->addContentStreamCommand(new ContentStreamCommand(TextShowingOperator::SHOW, '(Hel' . chr(233) . chr(108) . chr(58) . '\)lo)')),
-            ),
-            ContentStreamParser::parse([$object]),
+            [
+                new ContentStreamCommand(TextObjectOperator::BEGIN, ''),
+                new ContentStreamCommand(TextShowingOperator::SHOW, '(Hel' . chr(233) . chr(108) . chr(58) . '\)lo)'),
+                new ContentStreamCommand(TextObjectOperator::END, ''),
+            ],
+            iterator_to_array(ContentStreamParser::parse([$object])),
         );
     }
 
@@ -314,11 +322,12 @@ class ContentStreamParserTest extends TestCase {
         $object = $this->createMock(CompressedObject::class);
         $object->expects(self::once())->method('getContent')->willReturn($contentStream);
         static::assertEquals(
-            new ContentStream(
-                (new TextObject())
-                    ->addContentStreamCommand(new ContentStreamCommand(TextStateOperator::FONT_SIZE, '/Helvetica-2000805986 24')),
-            ),
-            ContentStreamParser::parse([$object]),
+            [
+                new ContentStreamCommand(TextObjectOperator::BEGIN, ''),
+                new ContentStreamCommand(TextStateOperator::FONT_SIZE, '/Helvetica-2000805986 24'),
+                new ContentStreamCommand(TextObjectOperator::END, ''),
+            ],
+            iterator_to_array(ContentStreamParser::parse([$object])),
         );
     }
 
@@ -333,10 +342,11 @@ class ContentStreamParserTest extends TestCase {
         $object = $this->createMock(CompressedObject::class);
         $object->expects(self::once())->method('getContent')->willReturn($contentStream);
         static::assertEquals(
-            new ContentStream(
-                (new TextObject()),
-            ),
-            ContentStreamParser::parse([$object]),
+            [
+                new ContentStreamCommand(TextObjectOperator::BEGIN, ''),
+                new ContentStreamCommand(TextObjectOperator::END, '/Artifact'),
+            ],
+            iterator_to_array(ContentStreamParser::parse([$object])),
         );
     }
 
@@ -353,12 +363,13 @@ class ContentStreamParserTest extends TestCase {
         $object = $this->createMock(CompressedObject::class);
         $object->expects(self::once())->method('getContent')->willReturn($contentStream);
         static::assertEquals(
-            new ContentStream(
-                (new TextObject())
-                    ->addContentStreamCommand(new ContentStreamCommand(TextShowingOperator::SHOW, '(Hello)'))
-                    ->addContentStreamCommand(new ContentStreamCommand(TextShowingOperator::SHOW, '(World)')),
-            ),
-            ContentStreamParser::parse([$object]),
+            [
+                new ContentStreamCommand(TextObjectOperator::BEGIN, ''),
+                new ContentStreamCommand(TextShowingOperator::SHOW, '(Hello)'),
+                new ContentStreamCommand(TextShowingOperator::SHOW, '(World)'),
+                new ContentStreamCommand(TextObjectOperator::END, '% comment 3'),
+            ],
+            iterator_to_array(ContentStreamParser::parse([$object])),
         );
     }
 
@@ -376,12 +387,13 @@ class ContentStreamParserTest extends TestCase {
         $object = $this->createMock(UncompressedObject::class);
         $object->expects(self::once())->method('getContent')->willReturn($contentStream);
         static::assertEquals(
-            new ContentStream(
-                (new TextObject())
-                    ->addContentStreamCommand(new ContentStreamCommand(ColorOperator::SetColorDeviceRGB, '0 0 1'))
-                    ->addContentStreamCommand(new ContentStreamCommand(ColorOperator::SetStrokingColorDeviceRGB, '1 0 0')),
-            ),
-            ContentStreamParser::parse([$object]),
+            [
+                new ContentStreamCommand(TextObjectOperator::BEGIN, '% Comment before text object'),
+                new ContentStreamCommand(ColorOperator::SetColorDeviceRGB, '0 0 1'),
+                new ContentStreamCommand(ColorOperator::SetStrokingColorDeviceRGB, '1 0 0'),
+                new ContentStreamCommand(TextObjectOperator::END, ''),
+            ],
+            iterator_to_array(ContentStreamParser::parse([$object])),
         );
     }
 
