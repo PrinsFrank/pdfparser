@@ -162,7 +162,8 @@ class ContentStreamParser {
                     }
                 } elseif (isset(self::OPERATOR_CHARS[$char])) {
                     if (($operator = self::getOperator($char, $previousChar, $secondToLastChar, $thirdToLastChar)) !== null
-                        && (($nextChar = $rawStream[$index + 1] ?? '') === '' || self::getOperator($nextChar, $char, $previousChar, $secondToLastChar) === null)) { // Skip the current hit if the next iteration is also a valid operator
+                        && ((($nextChar = $rawStream[$index + 1] ?? '') === '' || ($nextOperator = self::getOperator($nextChar, $char, $previousChar, $secondToLastChar)) === null || $nextOperator->value !== $char . $nextChar))
+                        && ((($charAfterNextChar = $rawStream[$index + 2] ?? '') === '') || ($afterNextOperator = self::getOperator($charAfterNextChar, $nextChar, $char, $previousChar)) === null || $afterNextOperator->value !== $char . $nextChar . $charAfterNextChar)) { // Skip the current hit if the next iteration is also a valid operator
                         if ($operator === InlineImageOperator::BeginImageData) {
                             $inInlineImage = true;
                         }
