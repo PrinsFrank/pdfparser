@@ -696,11 +696,11 @@ class DictionaryParserTest extends TestCase {
     }
 
     public function testParsesHexStringDirectlyPrecedingDictionaryEnd(): void {
-        $stream = new InMemoryStream('<</Alternate<FF00FF>>>');
+        $stream = new InMemoryStream('<</ActualText<FF00FF>>>');
         static::assertEquals(
             new Dictionary(
                 null,
-                new DictionaryEntry(DictionaryKey::ALTERNATE, new HexadecimalStringValue('FF00FF')),
+                new DictionaryEntry(DictionaryKey::ACTUAL_TEXT, new HexadecimalStringValue('FF00FF')),
             ),
             DictionaryParser::parse(null, null, $stream, 0, $stream->getSizeInBytes()),
         );
