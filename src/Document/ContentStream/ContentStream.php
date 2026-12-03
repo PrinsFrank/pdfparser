@@ -51,7 +51,7 @@ readonly class ContentStream {
                 $inTextObject = true;
             } elseif ($operator === TextObjectOperator::END) {
                 $inTextObject = false;
-            } elseif ($inTextObject === false) {
+            } else {
                 if ($operator === GraphicsStateOperator::SaveCurrentStateToStack) {
                     $transformationStateStack[] = $transformationMatrix;
                     $textStateStack[] = $textState;
@@ -71,23 +71,15 @@ readonly class ContentStream {
                 }
 
                 if ($operator instanceof InteractsWithTransformationMatrix) {
-                    $transformationMatrix = $operator->applyToTransformationMatrix($operands, $transformationMatrix, $textState);
+                    if ($inTextObject) {
+                        $textMatrix = $operator->applyToTransformationMatrix($operands, $textMatrix, $textState);
+                    } else {
+                        $transformationMatrix = $operator->applyToTransformationMatrix($operands, $transformationMatrix, $textState);
+                    }
                 }
 
                 if ($operator instanceof IncludesXObjects) {
                     $positionedTextElements = [...$positionedTextElements, ...$operator->getPositionedTextElements($operands, $transformationMatrix, $context, $visitedObjectIds)];
-                }
-            } else {
-                if ($operator instanceof InteractsWithColorState) {
-                    $colorState = $operator->applyToColorState($operands, $colorState);
-                }
-
-                if ($operator instanceof InteractsWithTextState) {
-                    $textState = $operator->applyToTextState($operands, $textState, $context, $parent);
-                }
-
-                if ($operator instanceof InteractsWithTransformationMatrix) {
-                    $textMatrix = $operator->applyToTransformationMatrix($operands, $textMatrix, $textState);
                 }
 
                 if ($operator instanceof ProducesPositionedTextElements && $textState !== null) {
