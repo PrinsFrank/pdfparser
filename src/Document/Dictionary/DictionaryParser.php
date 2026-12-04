@@ -5,7 +5,6 @@ namespace PrinsFrank\PdfParser\Document\Dictionary;
 
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryParseContext\DictionaryParseContext;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryParseContext\NestingContext;
-use PrinsFrank\PdfParser\Document\Generic\Character\WhitespaceCharacter;
 use PrinsFrank\PdfParser\Document\Object\CompressedObject\CompressedObject;
 use PrinsFrank\PdfParser\Document\Object\UncompressedObject\UncompressedObject;
 use PrinsFrank\PdfParser\Document\Security\EncryptionContext;
@@ -14,6 +13,8 @@ use PrinsFrank\PdfParser\Stream\Stream;
 
 /** @internal */
 class DictionaryParser {
+    private const WHITESPACE_CHARS = [' ' => true, "\n" => true, "\r" => true, "\t" => true, "\f" => true, "\0" => true];
+
     /**
      * @phpstan-assert int<0, max> $startPos
      * @phpstan-assert int<1, max> $nrOfBytes
@@ -97,7 +98,7 @@ class DictionaryParser {
                 }
                 $nestingContext->setContext(DictionaryParseContext::COMMENT);
                 $currentContext = DictionaryParseContext::COMMENT;
-            } elseif (WhitespaceCharacter::tryFrom($char) !== null && $currentContext === DictionaryParseContext::KEY) {
+            } elseif (isset(self::WHITESPACE_CHARS[$char]) && $currentContext === DictionaryParseContext::KEY) {
                 $nestingContext->setContext(DictionaryParseContext::KEY_VALUE_SEPARATOR);
                 $currentContext = DictionaryParseContext::KEY_VALUE_SEPARATOR;
             } elseif ($char === '(' && ($currentContext === DictionaryParseContext::KEY || $currentContext === DictionaryParseContext::KEY_VALUE_SEPARATOR || $currentContext === DictionaryParseContext::VALUE)) {
@@ -116,7 +117,7 @@ class DictionaryParser {
                     $nestingContext->setContext(DictionaryParseContext::VALUE);
                     $currentContext = DictionaryParseContext::VALUE;
                 }
-            } elseif (trim($char) !== '' && $currentContext === DictionaryParseContext::KEY_VALUE_SEPARATOR) {
+            } elseif (isset(self::WHITESPACE_CHARS[$char]) === false && $currentContext === DictionaryParseContext::KEY_VALUE_SEPARATOR) {
                 $nestingContext->setContext(DictionaryParseContext::VALUE);
                 $currentContext = DictionaryParseContext::VALUE;
             }
