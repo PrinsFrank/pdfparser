@@ -27,7 +27,9 @@ class DictionaryParser {
         $nestingContext = (new NestingContext())->setContext(DictionaryParseContext::ROOT);
         $arrayNestingLevel = 0;
         $previousChar = $secondToLastChar = $currentContext = $contextBeforeComment = $previousIndexLevelDecrease = $previousIndexLevelIncrease = null;
-        foreach ($stream->chars($startPos, $nrOfBytes) as $index => $char) {
+        $rawStream = $stream->read($startPos, $nrOfBytes);
+        for ($index = 0; $index < $nrOfBytes; $index++) {
+            $char = $rawStream[$index];
             if ($char === DelimiterCharacter::LESS_THAN_SIGN->value
                 && $previousChar === DelimiterCharacter::LESS_THAN_SIGN->value
                 && $secondToLastChar !== LiteralStringEscapeCharacter::REVERSE_SOLIDUS->value
@@ -40,7 +42,9 @@ class DictionaryParser {
                 $previousIndexLevelIncrease = $index;
                 $nestingContext->setContext(DictionaryParseContext::DICTIONARY)->incrementNesting()->setContext(DictionaryParseContext::DICTIONARY);
                 $currentContext = DictionaryParseContext::DICTIONARY;
-            } elseif ($char === DelimiterCharacter::LESS_THAN_SIGN->value && ($currentContext === DictionaryParseContext::KEY || $currentContext === DictionaryParseContext::KEY_VALUE_SEPARATOR || $currentContext === DictionaryParseContext::VALUE)) {
+            } elseif ($char === DelimiterCharacter::LESS_THAN_SIGN->value
+                && ($currentContext === DictionaryParseContext::KEY || $currentContext === DictionaryParseContext::KEY_VALUE_SEPARATOR || $currentContext === DictionaryParseContext::VALUE)
+                && $rawStream[$index + 1] !== DelimiterCharacter::LESS_THAN_SIGN->value) {
                 $nestingContext->setContext(DictionaryParseContext::VALUE_IN_ANGLE_BRACKETS);
                 $currentContext = DictionaryParseContext::VALUE_IN_ANGLE_BRACKETS;
             } elseif ($char === DelimiterCharacter::GREATER_THAN_SIGN->value && $previousChar !== LiteralStringEscapeCharacter::REVERSE_SOLIDUS->value && $currentContext === DictionaryParseContext::VALUE_IN_ANGLE_BRACKETS) {
@@ -123,9 +127,16 @@ class DictionaryParser {
             $previousChar = $char;
             if ($currentContext === DictionaryParseContext::KEY) {
                 $nestingContext->addToKeyBuffer($char);
+            } elseif ($currentContext === DictionaryParseContext::VALUE_IN_ANGLE_BRACKETS) {
+                $nestingContext->addToValueBuffer($char);
+                if (($hexStringLength = strspn($rawStream, "abcdef0123456789ABCDEF \t\r\n\f\0", $index + 1)) > 0) {
+                    $nestingContext->addToValueBuffer(substr($rawStream, $index + 1, $hexStringLength));
+                    $secondToLastChar = $hexStringLength > 1 ? $rawStream[$index + $hexStringLength - 1] : $char;
+                    $previousChar = $rawStream[$index + $hexStringLength];
+                    $index += $hexStringLength;
+                }
             } elseif ($currentContext === DictionaryParseContext::VALUE_IN_PARENTHESES
                 || $currentContext === DictionaryParseContext::VALUE_IN_SQUARE_BRACKETS
-                || $currentContext === DictionaryParseContext::VALUE_IN_ANGLE_BRACKETS
                 || $currentContext === DictionaryParseContext::VALUE) {
                 $nestingContext->addToValueBuffer($char);
             }
