@@ -115,6 +115,25 @@ class ContentStreamParser {
             $rawStream = $contentStream->toString();
             for ($index = 0; $index < $contentStreamSize; $index++) {
                 $char = $rawStream[$index];
+                if ($inComment === false
+                    && $inInlineImage === false
+                    && $inStringLiteral === false
+                    && $inDictionary === false
+                    && $inResourceName === false
+                    && $inStringLevel === 0
+                    && $inArrayLevel === 0
+                    && ($previousChar === null || !isset(self::OPERATOR_CHARS[$previousChar]))
+                    && ($fastForwardNrOfChars = strspn($rawStream, "0123456789.+- \t\r\n\f\0", $index)) !== 0) {
+                    for ($skipIndex = max(0, $fastForwardNrOfChars - 4); $skipIndex < $fastForwardNrOfChars; $skipIndex++) {
+                        $fourthToLastChar = $thirdToLastChar;
+                        $thirdToLastChar = $secondToLastChar;
+                        $secondToLastChar = $previousChar;
+                        $previousChar = $rawStream[$index + $skipIndex];
+                    }
+                    $index += $fastForwardNrOfChars - 1;
+                    continue;
+                }
+
                 if ($inComment) {
                     if ($char === "\r" || $char === "\n") {
                         $endCommentOffset = $index + 1;
