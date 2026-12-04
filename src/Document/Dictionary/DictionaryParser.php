@@ -135,8 +135,15 @@ class DictionaryParser {
                     $previousChar = $rawStream[$index + $hexStringLength];
                     $index += $hexStringLength;
                 }
-            } elseif ($currentContext === DictionaryParseContext::VALUE_IN_PARENTHESES
-                || $currentContext === DictionaryParseContext::VALUE_IN_SQUARE_BRACKETS
+            } elseif ($currentContext === DictionaryParseContext::VALUE_IN_PARENTHESES) {
+                $nestingContext->addToValueBuffer($char);
+                if (($literalStringLength = strcspn($rawStream, LiteralStringEscapeCharacter::RIGHT_PARENTHESIS->value . LiteralStringEscapeCharacter::REVERSE_SOLIDUS->value, $index + 1)) > 0) {
+                    $nestingContext->addToValueBuffer(substr($rawStream, $index + 1, $literalStringLength));
+                    $secondToLastChar = $literalStringLength > 1 ? $rawStream[$index + $literalStringLength - 1] : $char;
+                    $previousChar = $rawStream[$index + $literalStringLength];
+                    $index += $literalStringLength;
+                }
+            } elseif ($currentContext === DictionaryParseContext::VALUE_IN_SQUARE_BRACKETS
                 || $currentContext === DictionaryParseContext::VALUE) {
                 $nestingContext->addToValueBuffer($char);
             }
