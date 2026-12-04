@@ -221,7 +221,7 @@ class ContentStreamParser {
             }
 
             $previousContentStream = $contentStream;
-            $previousContentStreamSize = $contentStream->getSizeInBytes();
+            $previousContentStreamSize = $contentStreamSize;
             $startPreviousOperandIndex = $startCurrentOperandIndex;
         }
     }
