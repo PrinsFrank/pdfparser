@@ -107,7 +107,7 @@ class ContentStreamParser {
     public static function parse(array $contentsObjects): iterable {
         $inComment = $inStringLiteral = $inResourceName = $inDictionary = $inInlineImage = false;
         $inArrayLevel = $inStringLevel = 0;
-        $previousChar = $secondToLastChar = $thirdToLastChar = $fourthToLastChar = $previousContentStream = $startPreviousOperandIndex = $startOfCommentOffset = $endCommentOffset = null;
+        $previousChar = $secondToLastChar = $thirdToLastChar = $fourthToLastChar = $previousContentStream = $previousContentStreamSize = $startPreviousOperandIndex = $startOfCommentOffset = $endCommentOffset = null;
         foreach ($contentsObjects as $contentsObject) {
             $startCurrentOperandIndex = 0;
             $contentStream = $contentsObject->getContent();
@@ -188,8 +188,8 @@ class ContentStreamParser {
                         }
 
                         $operands = '';
-                        if ($previousContentStream !== null && $startPreviousOperandIndex !== null && $startPreviousOperandIndex < $previousContentStream->getSizeInBytes()) {
-                            $operands .= $previousContentStream->read($startPreviousOperandIndex, $previousContentStream->getSizeInBytes() - $startPreviousOperandIndex);
+                        if ($previousContentStreamSize !== null && $startPreviousOperandIndex !== null && $startPreviousOperandIndex < $previousContentStreamSize) {
+                            $operands .= $previousContentStream->read($startPreviousOperandIndex, $previousContentStreamSize - $startPreviousOperandIndex);
                             $startPreviousOperandIndex = null;
                         }
 
@@ -221,6 +221,7 @@ class ContentStreamParser {
             }
 
             $previousContentStream = $contentStream;
+            $previousContentStreamSize = $contentStream->getSizeInBytes();
             $startPreviousOperandIndex = $startCurrentOperandIndex;
         }
     }
