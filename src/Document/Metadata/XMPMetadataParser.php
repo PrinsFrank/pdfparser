@@ -98,7 +98,6 @@ class XMPMetadataParser {
             throw new ParseFailureException('Unable to parse XMP metadata');
         }
 
-        xml_parser_free($xmlParser);
         return new XMPMetadata(array_filter($values, static fn(string|array $value) => $value !== '' && $value !== []));
     }
 }
