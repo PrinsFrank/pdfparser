@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=../../schema.json
+version: '1.7'
+userPassword: null
+ownerPassword: null
+fileEncryptionKey: null
+title: 'PdfParser PDFDocEncoding Test'
+producer: 'Microsoft® Word for Microsoft 365'
+author: 'Brian Huisman'
+creator: 'Microsoft® Word for Microsoft 365'
+subject: 'This value uses PDFDocEncoding. This is the segment of PDFDocEncoding that differs from CP1252. This excludes the fi and fl ligatures since Adobe Acrobat automatically transcodes them to literal "fi" and "fl" when saving Document Properties. •†‡…—–ƒ⁄‹›−‰„“”‘’‚™ŁŒŠŸŽıłœšž A line-feed inserted by Adobe between two of the special characters should be repaired.'
+keywords: "This value should trigger Adobe to store this string using UTF-8 escaped bytes. However this means Adobe's added line-feeds often destroy multibyte characters. ˘ˇˆ˙˝˛˞˜•†‡…—–ƒ⁄‹›−‰„“”‘’‚™ﬁﬂŁŒŠŸŽıłœšž€¡¢£¤¥¦§¨©ª«¬®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ Two line-feed insertions in this value should be repaired."
+creationDate: 2023-06-29T12:48:50-04:00
+modificationDate: 2023-07-04T10:46:06-04:00
+associatedFiles: null
+pages:
+  -
+    text: |-
+      This is a sample document. 
+       
+      It should have the following PDF Document Properties: 
+      Title: PdfParser PDFDocEncoding Test 
+      Author: Brian Huisman 
+      Subject (or Description): This value uses PDFDocEncoding. This is the segment of PDFDocEncoding that 
+      differs from CP1252. This excludes the fi and fl ligatures since Adobe Acrobat automatically transcodes 
+      them to literal "fi" and "fl" when saving Document Properties. •†‡…—–ƒ⁄‹›−‰„“”‘’‚™ŁŒŠŸŽıłœšž A line-
+      feed inserted by Adobe between two of the special characters should be repaired. 
+      Keywords: This value should trigger Adobe to store this string using UTF-8 escaped bytes. However this 
+      means Adobe's added line-feeds often destroy multibyte characters. ˘ˇˆ˙˝˛˞˜•†‡…—–
+      ƒ⁄‹›−‰„“”‘’‚™fiflŁŒŠŸŽıłœšž€¡¢£¤¥¦§¨©ª«¬®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝ
+      Þßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ Two line-feed insertions in this value should be repaired. 
+    markdown: |-
+      This is a sample document. 
+       
+      It should have the following PDF Document Properties: 
+      Title: PdfParser PDFDocEncoding Test 
+      Author: Brian Huisman 
+      Subject (or Description): This value uses PDFDocEncoding. This is the segment of PDFDocEncoding that 
+      differs from CP1252. This excludes the fi and fl ligatures since Adobe Acrobat automatically transcodes 
+      them to literal "fi" and "fl" when saving Document Properties. •†‡…—–ƒ⁄‹›−‰„“”‘’‚™ŁŒŠŸŽıłœšž A line-
+      feed inserted by Adobe between two of the special characters should be repaired. 
+      Keywords: This value should trigger Adobe to store this string using UTF-8 escaped bytes. However this 
+      means Adobe's added line-feeds often destroy multibyte characters. ˘ˇˆ˙˝˛˞˜•†‡…—–
+      ƒ⁄‹›−‰„“”‘’‚™fiflŁŒŠŸŽıłœšž€¡¢£¤¥¦§¨©ª«¬®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝ
+      Þßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ Two line-feed insertions in this value should be repaired. 
