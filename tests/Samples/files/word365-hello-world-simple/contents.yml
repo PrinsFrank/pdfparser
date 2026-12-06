@@ -11,6 +11,14 @@ subject: null
 keywords: null
 creationDate: 2024-11-22T13:35:52-08:00
 modificationDate: 2024-11-22T13:35:52-08:00
+XMPMetadata:
+  'dc:creator':
+    - 'Frank Prins'
+  'xmp:CreatorTool': 'Microsoft Word'
+  'xmp:CreateDate': '2024-11-22T13:35:52-08:00'
+  'xmp:ModifyDate': '2024-11-22T13:35:52-08:00'
+  'xmpMM:DocumentID': 'uuid:24CFAA6C-5D0B-46CF-8B5F-3D872C77D08E'
+  'xmpMM:InstanceID': 'uuid:24CFAA6C-5D0B-46CF-8B5F-3D872C77D08E'
 associatedFiles: null
 pages:
   -

@@ -11,6 +11,15 @@ subject: null
 keywords: null
 creationDate: 2025-12-01T16:55:05+01:00
 modificationDate: 2025-12-01T16:55:05+01:00
+XMPMetadata:
+  'pdf:Producer': 'Microsoft® Word 2021'
+  'dc:title':
+    x-default: 'The Netherlands courts have jurisdiction to hear a representative action concerning the alleged anticompetitive conduct of Apple in relation to its App Store aimed at the Netherlands market'
+  'xmp:CreatorTool': 'Microsoft® Word 2021'
+  'xmp:CreateDate': '2025-12-01T16:55:05+01:00'
+  'xmp:ModifyDate': '2025-12-01T16:55:05+01:00'
+  'xmpMM:DocumentID': 'uuid:8A24A1AD-7C13-4675-983B-D96ED62FFFFD'
+  'xmpMM:InstanceID': 'uuid:8A24A1AD-7C13-4675-983B-D96ED62FFFFD'
 associatedFiles: null
 pages:
   -

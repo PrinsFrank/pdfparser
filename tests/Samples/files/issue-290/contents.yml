@@ -11,6 +11,24 @@ subject: 'Antwort der Bundesregierung Zuständigkeitsbereich des Zentralrats der
 keywords: null
 creationDate: 2025-09-12T14:25:52+02:00
 modificationDate: 2025-09-12T14:25:52+02:00
+XMPMetadata:
+  'xmp:title': 'Drucksache 21/1576'
+  'dc:language': de
+  'pdf:PDFVersion': '1.7'
+  'pdf:Producer': 'SRZ BRIXport'
+  'pdf:CreatorTool': 'Antenna XSL House Formatter V7.3 MR2 Linux : 7.3.3.60933 (2023-04-21T14:08+09)'
+  'pdf:CreateDate': '2025-09-12T14:25:52+02:00'
+  'pdf:ModifyDate': '2025-09-12T14:25:52+02:00'
+  'pdf:MetadataDate': '2025-09-12T14:25:52+02:00'
+  'dc:title':
+    x-default: 'Drucksache 21/1576'
+  'dc:description':
+    x-default: 'Antwort der Bundesregierung Zuständigkeitsbereich des Zentralrats der Juden in Deutschland'
+  'dc:creator':
+    - 'Deutscher Bundestag'
+  'dc:format': application/pdf
+  'pdfx:Workflow': 'bt-bd-14-15-docx2pdf v0.17.0'
+  'pdfuaid:part': '1'
 associatedFiles: null
 pages:
   -

@@ -11,6 +11,24 @@ subject: 'This value uses PDFDocEncoding. This is the segment of PDFDocEncoding 
 keywords: "This value should trigger Adobe to store this string using UTF-8 escaped bytes. However this means Adobe's added line-feeds often destroy multibyte characters. ˘ˇˆ˙˝˛˞˜•†‡…—–ƒ⁄‹›−‰„“”‘’‚™ﬁﬂŁŒŠŸŽıłœšž€¡¢£¤¥¦§¨©ª«¬®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ Two line-feed insertions in this value should be repaired."
 creationDate: 2023-06-29T12:48:50-04:00
 modificationDate: 2023-07-04T10:46:06-04:00
+XMPMetadata:
+  'pdf:Producer': 'Microsoft® Word for Microsoft 365'
+  'pdf:Keywords': "This value should trigger Adobe to store this string using UTF-8 escaped bytes. However this means Adobe's added line-feeds often destroy multibyte characters. ˘ˇˆ˙˝˛˞˜•†‡…—–ƒ⁄‹›−‰„“”‘’‚™ﬁﬂŁŒŠŸŽıłœšž€¡¢£¤¥¦§¨©ª«¬®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ Two line-feed insertions in this value should be repaired."
+  'dc:format': application/pdf
+  'dc:creator':
+    - 'Brian Huisman'
+  'dc:title':
+    x-default: 'PdfParser PDFDocEncoding Test'
+  'dc:description':
+    x-default: 'This value uses PDFDocEncoding. This is the segment of PDFDocEncoding that differs from CP1252. This excludes the fi and fl ligatures since Adobe Acrobat automatically transcodes them to literal "fi" and "fl" when saving Document Properties. •†‡…—–ƒ⁄‹›−‰„“”‘’‚™ŁŒŠŸŽıłœšž A line-feed inserted by Adobe between two of the special characters should be repaired.'
+  'dc:subject':
+    - "This value should trigger Adobe to store this string using UTF-8 escaped bytes. However this means Adobe's added line-feeds often destroy multibyte characters. ˘ˇˆ˙˝˛˞˜•†‡…—–ƒ⁄‹›−‰„“”‘’‚™ﬁﬂŁŒŠŸŽıłœšž€¡¢£¤¥¦§¨©ª«¬®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ Two line-feed insertions in this value should be repaired."
+  'xmp:CreatorTool': 'Microsoft® Word for Microsoft 365'
+  'xmp:CreateDate': '2023-06-29T12:48:50-04:00'
+  'xmp:ModifyDate': '2023-07-04T10:46:06-04:00'
+  'xmp:MetadataDate': '2023-07-04T10:46:06-04:00'
+  'xmpMM:DocumentID': 'uuid:652DD01A-DE6C-47E5-85CF-598B3C74FE75'
+  'xmpMM:InstanceID': 'uuid:74d8aadb-d5f7-4df4-8b3a-27ad9705d0c1'
 associatedFiles: null
 pages:
   -
