@@ -11,6 +11,18 @@ subject: ''
 keywords: ''
 creationDate: 2025-04-10T10:26:21+02:00
 modificationDate: 2025-04-10T10:28:29+02:00
+XMPMetadata:
+  'xmp:ModifyDate': '2025-04-10T10:28:29+02:00'
+  'xmp:CreateDate': '2025-04-10T10:26:21+02:00'
+  'xmp:MetadataDate': '2025-04-10T10:28:29+02:00'
+  'xmp:CreatorTool': 'Acrobat PDFMaker 20 für Word'
+  'xmpMM:DocumentID': 'uuid:12edeaf0-4a94-472c-8167-47928d7abf1e'
+  'xmpMM:InstanceID': 'uuid:c010681e-7222-4a24-97e5-88624b82688e'
+  'xmpMM:subject':
+    - '5'
+  'dc:format': application/pdf
+  'pdf:Producer': 'Adobe PDF Library 20.1.50'
+  'pdfx:SourceModified': 'D:20250410082554'
 associatedFiles: null
 pages:
   -

@@ -11,6 +11,32 @@ subject: 'LH 008 - 2Z*12FOL'
 keywords: null
 creationDate: 2026-08-13T16:44:51+02:00
 modificationDate: 2026-08-17T10:34:05+02:00
+XMPMetadata:
+  'dc:format': application/pdf
+  'dc:description':
+    x-default: 'LH 008 - 2Z*12FOL'
+  'dc:creator':
+    - Belastingdienst
+  'dc:title':
+    x-default: 'Model Opgaaf gegevens voor de loonheffingen'
+  'xmp:CreateDate': '2026-08-13T16:44:51+02:00'
+  'xmp:MetadataDate': '2026-08-17T10:34:05+02:00'
+  'xmp:ModifyDate': '2026-08-17T10:34:05+02:00'
+  'xmp:CreatorTool': 'Adobe InDesign 21.5 (Macintosh)'
+  'xmpMM:InstanceID': 'uuid:57a92eb1-35bc-2a4f-a397-873cad65a58f'
+  'xmpMM:OriginalDocumentID': 'xmp.did:F87F117407206811871FEBA21B6F5CE5'
+  'xmpMM:DocumentID': 'xmp.id:bd6eec39-a6dc-4605-b0b2-026c3e255fbd'
+  'xmpMM:RenditionClass': 'proof:pdf'
+  'stRef:instanceID': 'xmp.iid:71ab53df-6a32-423d-889c-f0242112add5'
+  'stRef:documentID': 'xmp.did:1abf2703-255b-462f-a0ae-68eede15f642'
+  'stRef:originalDocumentID': 'xmp.did:F87F117407206811871FEBA21B6F5CE5'
+  'stRef:renditionClass': default
+  'pdf:Producer': 'Adobe PDF Library 18.0'
+  'pdf:Trapped': 'False'
+  'pdfuaid:part': '1'
+  'pdfaSchema:namespaceURI': 'http://ns.adobe.com/xap/1.0/mm/'
+  'pdfaSchema:prefix': xmpMM
+  'pdfaSchema:schema': 'XMP Media Management Schema'
 associatedFiles: null
 pages:
   -

@@ -11,6 +11,20 @@ subject: null
 keywords: null
 creationDate: 2021-05-11T13:50:22+03:00
 modificationDate: 2021-05-11T13:50:22+03:00
+XMPMetadata:
+  'xmpMM:InstanceID': 'uuid:9E71E2F2-9EA7-D827-B6BF-AB56D16426F5'
+  'xmpMM:DocumentID': 'uuid:AC59D0EA-3BEE-C371-3535-418FD4003BEB'
+  'pdfaid:part': '2'
+  'pdfaid:conformance': A
+  'xmp:CreateDate': '2021-05-11T13:50:22+03:00'
+  'xmp:ModifyDate': '2021-05-11T13:50:22+03:00'
+  'xmp:CreatorTool': 'Arbortext Advanced Print Publisher 11.2.5235/W-x64'
+  'xmp:MetadataDate': '2021-05-11T13:50:22+03:00'
+  'pdf:Producer': 'PDFlib+PDI 9.1.2p4 (C++/Win64)'
+  'dc:creator':
+    - 'Publications Office'
+  'dc:title':
+    x-default: 'Publications Office'
 associatedFiles: null
 pages:
   -

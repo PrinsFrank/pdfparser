@@ -11,6 +11,26 @@ subject: 'Procedure for linking the Evertz 7707DT with GVG MPK proprietary proto
 keywords: 'philips broadcast grass valley group rs-422 rs-485'
 creationDate: 2004-06-29T15:02:32+00:00
 modificationDate: 2004-06-29T11:08:11-04:00
+XMPMetadata:
+  'pdf:CreationDate': '2004-06-29T15:02:32Z'
+  'pdf:ModDate': '2004-06-29T11:08:11-04:00'
+  'pdf:Producer': 'Acrobat Distiller 5.0.5 (Windows)'
+  'pdf:Author': 'Alex Martin'
+  'pdf:Creator': 'PScript5.dll Version 5.2'
+  'pdf:Title': 'MPK Router Control Interface to 7707DT'
+  'pdf:Subject': 'Procedure for linking the Evertz 7707DT with GVG MPK proprietary protocol'
+  'pdf:Keywords': 'philips broadcast grass valley group rs-422 rs-485'
+  'xap:CreateDate': '2004-06-29T15:02:32Z'
+  'xap:ModifyDate': '2004-06-29T11:08:11-04:00'
+  'xap:Author': 'Alex Martin'
+  'xap:MetadataDate': '2004-06-29T11:08:11-04:00'
+  'xap:Title':
+    x-default: 'MPK Router Control Interface to 7707DT'
+  'xap:Description':
+    x-default: 'Procedure for linking the Evertz 7707DT with GVG MPK proprietary protocol'
+  'dc:creator': 'Alex Martin'
+  'dc:title': 'MPK Router Control Interface to 7707DT'
+  'dc:description': 'Procedure for linking the Evertz 7707DT with GVG MPK proprietary protocol'
 associatedFiles: null
 pages:
   -

@@ -11,6 +11,23 @@ subject: 'Factur-X Invoice F20200027 dated 2020-01-15 issued by LE FOURNISSEUR'
 keywords: 'Invoice, Factur-X'
 creationDate: 2020-03-16T14:40:58+00:00
 modificationDate: 2020-03-16T14:40:58+00:00
+XMPMetadata:
+  'pdfaid:part': '3'
+  'pdfaid:conformance': B
+  'dc:title':
+    x-default: 'LE FOURNISSEUR: Invoice F20200027'
+  'dc:creator':
+    - 'LE FOURNISSEUR'
+  'dc:description':
+    x-default: 'Factur-X Invoice F20200027 dated 2020-01-15 issued by LE FOURNISSEUR'
+  'pdf:Producer': PyPDF4
+  'xmp:CreatorTool': 'factur-x python lib v1.8 by Alexis de Lattre'
+  'xmp:CreateDate': '2020-03-16T14:40:58+00:00'
+  'xmp:ModifyDate': '2020-03-16T14:40:58+00:00'
+  'fx:DocumentType': INVOICE
+  'fx:DocumentFileName': factur-x.xml
+  'fx:Version': '1.0'
+  'fx:ConformanceLevel': EXTENDED
 associatedFiles:
   -
     fileSpecificationString: factur-x.xml

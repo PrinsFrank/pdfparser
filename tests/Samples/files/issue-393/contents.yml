@@ -11,6 +11,13 @@ subject: null
 keywords: null
 creationDate: 2026-06-04T11:31:22-05:00
 modificationDate: 2026-06-04T11:31:22-05:00
+XMPMetadata:
+  'xmp:ModifyDate': '2026-06-04T11:31:22-05:00'
+  'xmp:CreateDate': '2026-06-04T11:31:22-05:00'
+  'xmp:MetadataDate': '2026-06-04T11:31:22-05:00'
+  'xmp:CreatorTool': 'synthetic reproducer for PDF parser CFF/Custom encoding extraction'
+  'dc:title':
+    x-default: 'Custom encoding extraction reproducer (control-char range)'
 associatedFiles: null
 pages:
   -
