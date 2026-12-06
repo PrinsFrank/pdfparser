@@ -63,31 +63,41 @@ class ColumnGroupingStrategy {
             array_unique([...$elementsLeft, ...$elementsRight]),
             fn(float $xCandidate) => $xCandidate > $pageLeft + ($pageWidth * 0.07) && $xCandidate < $pageRight - ($pageWidth * 0.07),
         );
-
-        $elementMissCounts = $headerEndLineIndices = [];
-        sort($xCandidates);
-        foreach ($xCandidates as $xCandidateIndex => $xCandidate) {
-            $currentMissCount = $maxStreakCount = 0;
-            $currentStreakStart = $maxStreakStart = null;
-            foreach ($positionedElementsGroupedByLine as $lineIndex => $positionedTextElementsOnLine) {
-                if (self::elementOnLineCrossesX($positionedTextElementsOnLine, $xCandidate)) {
-                    $currentMissCount = 0;
-                    $currentStreakStart = null;
-                } else {
-                    $currentStreakStart ??= $lineIndex;
-                    $currentMissCount++;
-                    if ($currentMissCount > $maxStreakCount) {
-                        $maxStreakCount = $currentMissCount;
-                        $maxStreakStart = $currentStreakStart;
-                    }
-                }
-            }
-            $elementMissCounts[$xCandidateIndex] = $maxStreakCount;
-            $headerEndLineIndices[$xCandidateIndex] = $maxStreakStart;
+        if ($xCandidates === []) {
+            return $positionedElementsGroupedByLine;
         }
 
-        if ($elementMissCounts === []
-            || ($maxMissCount = max($elementMissCounts)) < self::NR_OF_LINES_TO_BE_CONSIDERED_COLUMNS) {
+        sort($xCandidates);
+        $elementMissCounts = $currentMissCounts = array_fill_keys($xCandidateKeys = array_keys($xCandidates), 0);
+        $headerEndLineIndices = $currentStreakStarts = array_fill_keys($xCandidateKeys, null);
+        foreach ($positionedElementsGroupedByLine as $lineIndex => $positionedTextElementsOnLine) {
+            $missed = array_fill_keys($xCandidateKeys, true);
+            foreach ($positionedTextElementsOnLine as $positionedTextElement) {
+                $left = $positionedTextElement->absoluteMatrix->offsetX;
+                $right = $positionedTextElement->getRight();
+                foreach ($xCandidates as $xCandidateIndex => $xCandidate) {
+                    if ($xCandidate <= $left) {
+                        continue;
+                    }
+                    if ($xCandidate >= $right) {
+                        break;
+                    }
+                    unset($missed[$xCandidateIndex]);
+                    $currentMissCounts[$xCandidateIndex] = 0;
+                    $currentStreakStarts[$xCandidateIndex] = null;
+                }
+            }
+            foreach ($missed as $missedXCandidateIndex => $missedXCandidate) {
+                $currentStreakStarts[$missedXCandidateIndex] ??= $lineIndex;
+                $currentMissCounts[$missedXCandidateIndex]++;
+                if ($currentMissCounts[$missedXCandidateIndex] > $elementMissCounts[$missedXCandidateIndex]) {
+                    $elementMissCounts[$missedXCandidateIndex] = $currentMissCounts[$missedXCandidateIndex];
+                    $headerEndLineIndices[$missedXCandidateIndex] = $currentStreakStarts[$missedXCandidateIndex];
+                }
+            }
+        }
+
+        if (($maxMissCount = max($elementMissCounts)) < self::NR_OF_LINES_TO_BE_CONSIDERED_COLUMNS) {
             return $positionedElementsGroupedByLine;
         }
 
@@ -148,17 +158,5 @@ class ColumnGroupingStrategy {
             ...array_merge(...array_map(fn(array $column) => iterator_to_array(TextOverlapStrategy::group($column)), $columns)),
             ...array_slice($positionedElementsGroupedByLine, $indexLastColumnEnd),
         ]));
-    }
-
-    /** @param list<PositionedTextElement> $positionedTextElementsOnLine */
-    private static function elementOnLineCrossesX(array $positionedTextElementsOnLine, float $x): bool {
-        foreach ($positionedTextElementsOnLine as $positionedTextElementOnLine) {
-            if ($positionedTextElementOnLine->absoluteMatrix->offsetX < $x
-                && $positionedTextElementOnLine->getRight() > $x) {
-                return true;
-            }
-        }
-
-        return false;
     }
 }
