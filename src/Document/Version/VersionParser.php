@@ -11,11 +11,13 @@ use PrinsFrank\PdfParser\Stream\Stream;
 class VersionParser {
     /** @throws ParseFailureException */
     public static function parse(Stream $stream): Version {
-        if ($stream->read(0, Marker::VERSION->length()) !== Marker::VERSION->value) {
+        $startOfFile = 0;
+        if ($stream->read(0, Marker::VERSION->length()) !== Marker::VERSION->value
+            && ($startOfFile = $stream->firstPos(Marker::VERSION, 1, $stream->getSizeInBytes())) === null) {
             throw new ParseFailureException('Unexpected start of file format. is this a pdf?');
         }
 
-        $versionString = $stream->read(strlen(Marker::VERSION->value), Version::length());
+        $versionString = $stream->read($startOfFile + strlen(Marker::VERSION->value), Version::length());
         $version = Version::tryFrom($versionString);
         if ($version === null) {
             throw new ParseFailureException(sprintf('Unsupported PDF version "%f"', (float) $versionString));
