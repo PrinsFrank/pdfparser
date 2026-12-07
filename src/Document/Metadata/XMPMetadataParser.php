@@ -2,6 +2,7 @@
 
 namespace PrinsFrank\PdfParser\Document\Metadata;
 
+use PrinsFrank\PdfParser\Document\Metadata\Content\XMPMetadata;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Exception\RuntimeException;
 use PrinsFrank\PdfParser\Stream\Stream;
@@ -15,7 +16,12 @@ class XMPMetadataParser {
     private const TAG_RDF_LI = 'rdf:li';
     private const ATTRIBUTE_XML_LANG = 'xml:lang';
 
-    public static function parse(Stream $xmlStream): XMPMetadata {
+    /**
+     * @template T of XMPMetadata
+     * @param class-string<T> $FQN
+     * @return T
+     */
+    public static function parse(Stream $xmlStream, string $FQN): XMPMetadata {
         if (extension_loaded('xml') === false) {
             throw new RuntimeException('Parsing XMP metadata requires the ext-xml PHP extension');
         }
@@ -98,6 +104,6 @@ class XMPMetadataParser {
             throw new ParseFailureException('Unable to parse XMP metadata');
         }
 
-        return new XMPMetadata(array_filter($values, static fn(string|array $value) => $value !== '' && $value !== []));
+        return new $FQN(array_filter($values, static fn(string|array $value) => $value !== '' && $value !== []));
     }
 }

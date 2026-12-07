@@ -23,6 +23,8 @@ use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\Reference
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\NameObjectStringValue;
 use PrinsFrank\PdfParser\Document\Font\Core14FontWidths;
 use PrinsFrank\PdfParser\Document\Font\FontWidths;
+use PrinsFrank\PdfParser\Document\Metadata\Content\FontXMPMetadata;
+use PrinsFrank\PdfParser\Document\Metadata\XMPMetadataParser;
 use PrinsFrank\PdfParser\Document\Object\UncompressedObject\UncompressedObject;
 use PrinsFrank\PdfParser\Exception\InvalidArgumentException;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
@@ -345,5 +347,13 @@ readonly class Font extends DecoratedDictionary {
             $effectiveFontSize >= 14 => HeadingLevel::Level5,
             default => null,
         };
+    }
+
+    public function getXMPMetadata(): ?FontXMPMetadata {
+        if (($metaDataObject = $this->getXMPMetaDataObject()) === null) {
+            return null;
+        }
+
+        return XMPMetadataParser::parse($metaDataObject->getContent(), FontXMPMetadata::class);
     }
 }
