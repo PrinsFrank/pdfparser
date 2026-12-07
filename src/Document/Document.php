@@ -15,6 +15,7 @@ use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKey;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\ReferenceValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\ReferenceValueArray;
 use PrinsFrank\PdfParser\Document\Generic\Character\WhitespaceCharacter;
+use PrinsFrank\PdfParser\Document\Metadata\Content\DocumentXMPMetadata;
 use PrinsFrank\PdfParser\Document\Object\CompressedObject\CompressedObject;
 use PrinsFrank\PdfParser\Document\Object\UncompressedObject\UncompressedObject;
 use PrinsFrank\PdfParser\Document\Object\UncompressedObject\UncompressedObjectParser;
@@ -92,6 +93,11 @@ class Document {
 
         return ($this->getObject($rootReference->objectNumber) ?? throw new ParseFailureException(sprintf('Document references object %d as root, but object couln\'t be located', $rootReference->objectNumber)))
             ->getDictionary(Catalog::class);
+    }
+
+    public function getXMPMetadata(): ?DocumentXMPMetadata {
+        return $this->getCatalog()
+            ->getXMPMetadata();
     }
 
     /**
