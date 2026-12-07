@@ -104,7 +104,7 @@ foreach (array_diff(scandir($filesDir = __DIR__ . '/files'), ['..', '.']) as $sa
             'keywords' => $parsedPDF->getInformationDictionary()?->getKeywords(),
             'creationDate' => $parsedPDF->getInformationDictionary()?->getCreationDate(),
             'modificationDate' => $parsedPDF->getInformationDictionary()?->getModificationDate(),
-            'XMPMetadata' => $parsedPDF->getCatalog()?->getXMPMetaData()?->values,
+            'XMPMetadata' => $parsedPDF->getXMPMetaData()?->values,
             'associatedFiles' => $associatedFiles === [] ? null : $associatedFiles,
             'pages' => $pages,
         ],
