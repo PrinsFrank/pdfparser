@@ -26,7 +26,7 @@ class CrossReferenceStreamByteSizesTest extends TestCase {
 
     public function testGetTotalLengthInBytesThrowsExceptionWhenNegative(): void {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Total length should not be less than 1, got -1');
+        $this->expectExceptionMessage('Total length should not be less than 0, got -1');
         (new CrossReferenceStreamByteSizes(-1, 0, 0))
             ->getTotalLengthInBytes();
     }
