@@ -1076,7 +1076,7 @@ enum DictionaryKey: string implements DictionaryKeyInterface {
             self::PRINT_PAGE_RANGE => [HexadecimalStringValue::class, LiteralStringValue::class, NameObjectStringValue::class, ArrayValue::class],
             self::PRINT_SCALING => [HexadecimalStringValue::class, LiteralStringValue::class, NameObjectStringValue::class],
             self::PRINTING_ORDER => [ArrayValue::class],
-            self::PRIVATE => [HexadecimalStringValue::class, LiteralStringValue::class, NameObjectStringValue::class],
+            self::PRIVATE => [HexadecimalStringValue::class, LiteralStringValue::class, NameObjectStringValue::class, Dictionary::class],
             self::PROC_SET => [ArrayValue::class],
             self::PROCESS => [Dictionary::class],
             self::PRODUCER => [HexadecimalStringValue::class, LiteralStringValue::class, NameObjectStringValue::class],
