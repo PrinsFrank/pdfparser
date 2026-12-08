@@ -705,4 +705,26 @@ class DictionaryParserTest extends TestCase {
             DictionaryParser::parse(null, null, $stream, 0, $stream->getSizeInBytes()),
         );
     }
+
+    public function testParseDictionaryWithStringLiteralsInArray(): void {
+        $stream = new InMemoryStream(
+            <<<STREAM
+            <</ID [(f�hHA���AƑ��) (w�ie\)Dԛk�E�^y^y) ]
+            /Info 65 0 R
+            /Root 2 0 R
+            /Size 67
+            >>
+            STREAM,
+        );
+        static::assertEquals(
+            new Dictionary(
+                null,
+                new DictionaryEntry(DictionaryKey::ID, new ArrayValue(['(f�hHA���AƑ��)', '(w�ie\)Dԛk�E�^y^y)'])),
+                new DictionaryEntry(DictionaryKey::INFO, new ReferenceValue(65, 0)),
+                new DictionaryEntry(DictionaryKey::ROOT, new ReferenceValue(2, 0)),
+                new DictionaryEntry(DictionaryKey::SIZE, new IntegerValue(67)),
+            ),
+            DictionaryParser::parse(null, null, $stream, 0, $stream->getSizeInBytes()),
+        );
+    }
 }

@@ -89,7 +89,7 @@ class DictionaryParser {
                     $currentContext = $contextBeforeComment ?? DictionaryParseContext::DICTIONARY;
                     $contextBeforeComment = null;
                 }
-            } elseif ($char === '%' && $previousChar !== '\\' && $currentContext !== DictionaryParseContext::VALUE_IN_PARENTHESES && $currentContext !== DictionaryParseContext::VALUE_IN_ANGLE_BRACKETS) {
+            } elseif ($char === '%' && $previousChar !== '\\' && $currentContext !== DictionaryParseContext::VALUE_IN_PARENTHESES && $currentContext !== DictionaryParseContext::VALUE_IN_PARENTHESES_IN_SQUARE_BRACKETS && $currentContext !== DictionaryParseContext::VALUE_IN_ANGLE_BRACKETS) {
                 if ($currentContext === DictionaryParseContext::VALUE) {
                     self::flush($dictionaryArray, $nestingContext);
                     $contextBeforeComment = DictionaryParseContext::DICTIONARY;
@@ -101,9 +101,13 @@ class DictionaryParser {
             } elseif (isset(self::WHITESPACE_CHARS[$char]) && $currentContext === DictionaryParseContext::KEY) {
                 $nestingContext->setContext(DictionaryParseContext::KEY_VALUE_SEPARATOR);
                 $currentContext = DictionaryParseContext::KEY_VALUE_SEPARATOR;
-            } elseif ($char === '(' && ($currentContext === DictionaryParseContext::KEY || $currentContext === DictionaryParseContext::KEY_VALUE_SEPARATOR || $currentContext === DictionaryParseContext::VALUE)) {
-                $nestingContext->setContext(DictionaryParseContext::VALUE_IN_PARENTHESES);
-                $currentContext = DictionaryParseContext::VALUE_IN_PARENTHESES;
+            } elseif ($char === '(' && ($currentContext === DictionaryParseContext::KEY || $currentContext === DictionaryParseContext::KEY_VALUE_SEPARATOR || $currentContext === DictionaryParseContext::VALUE || $currentContext === DictionaryParseContext::VALUE_IN_SQUARE_BRACKETS)) {
+                $newContext = $currentContext === DictionaryParseContext::VALUE_IN_SQUARE_BRACKETS ? DictionaryParseContext::VALUE_IN_PARENTHESES_IN_SQUARE_BRACKETS : DictionaryParseContext::VALUE_IN_PARENTHESES;
+                $nestingContext->setContext($newContext);
+                $currentContext = $newContext;
+            } elseif ($char === ')' && $previousChar !== '\\' && $currentContext === DictionaryParseContext::VALUE_IN_PARENTHESES_IN_SQUARE_BRACKETS) {
+                $nestingContext->setContext(DictionaryParseContext::VALUE_IN_SQUARE_BRACKETS);
+                $currentContext = DictionaryParseContext::VALUE_IN_SQUARE_BRACKETS;
             } elseif ($char === ')' && $previousChar !== '\\' && $currentContext === DictionaryParseContext::VALUE_IN_PARENTHESES) {
                 $nestingContext->setContext(DictionaryParseContext::VALUE);
                 $currentContext = DictionaryParseContext::VALUE;
@@ -134,7 +138,8 @@ class DictionaryParser {
                     $previousChar = $rawStream[$index + $hexStringLength];
                     $index += $hexStringLength;
                 }
-            } elseif ($currentContext === DictionaryParseContext::VALUE_IN_PARENTHESES) {
+            } elseif ($currentContext === DictionaryParseContext::VALUE_IN_PARENTHESES
+                || $currentContext === DictionaryParseContext::VALUE_IN_PARENTHESES_IN_SQUARE_BRACKETS) {
                 $nestingContext->addToValueBuffer($char);
                 if (($literalStringLength = strcspn($rawStream, ')\\', $index + 1)) > 0) {
                     $nestingContext->addToValueBuffer(substr($rawStream, $index + 1, $literalStringLength));
@@ -144,7 +149,7 @@ class DictionaryParser {
                 }
             } elseif ($currentContext === DictionaryParseContext::VALUE_IN_SQUARE_BRACKETS) {
                 $nestingContext->addToValueBuffer($char);
-                if (($arrayContentLength = strcspn($rawStream, '[]', $index + 1)) > 0) {
+                if (($arrayContentLength = strcspn($rawStream, '[]()', $index + 1)) > 0) {
                     $nestingContext->addToValueBuffer(substr($rawStream, $index + 1, $arrayContentLength));
                     $secondToLastChar = $arrayContentLength > 1 ? $rawStream[$index + $arrayContentLength - 1] : $char;
                     $previousChar = $rawStream[$index + $arrayContentLength];
