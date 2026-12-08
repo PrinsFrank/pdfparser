@@ -16,12 +16,12 @@ readonly class CrossReferenceStreamByteSizes implements DictionaryValue {
 
     /**
      * @throws RuntimeException
-     * @return int<1, max>
+     * @return int<0, max>
      */
     public function getTotalLengthInBytes(): int {
         $totalLength = $this->lengthRecord1InBytes + $this->lengthRecord2InBytes + $this->lengthRecord3InBytes;
-        if ($totalLength < 1) {
-            throw new RuntimeException(sprintf('Total length should not be less than 1, got %d', $totalLength));
+        if ($totalLength < 0) {
+            throw new RuntimeException(sprintf('Total length should not be less than 0, got %d', $totalLength));
         }
 
         return $totalLength;

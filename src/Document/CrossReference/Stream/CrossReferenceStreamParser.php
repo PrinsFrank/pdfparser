@@ -52,12 +52,33 @@ class CrossReferenceStreamParser {
             $length = $endStream - $startStream - 1;
         }
 
-        $entries = [];
+        /** @var list<int> $startObjNrOfItemsArray where all even items are the start object number and all odd items are the number of objects */
+        $startObjNrOfItemsArray = $dictionary->getValueForKey(DictionaryKey::INDEX, ArrayValue::class)->value
+            ?? [0, $dictionary->getValueForKey(DictionaryKey::SIZE, IntegerValue::class)->value ?? throw new ParseFailureException('Cross reference streams should have either an index or a size, neither was found')];
+
+        if (count($startObjNrOfItemsArray) % 2 !== 0) {
+            throw new ParseFailureException('Cross reference stream index should contain an even number of values');
+        }
+
+        $nrOfEntries = 0;
+        foreach (array_chunk($startObjNrOfItemsArray, 2) as $startNrNrOfObjects) {
+            $nrOfEntries += $startNrNrOfObjects[1];
+        }
+
         $hexContent = bin2hex(CompressedObjectContentParser::parseBinary(null, $stream, $startStream, $length, $dictionary)->toString());
-        foreach (str_split($hexContent, $wValue->getTotalLengthInBytes() * self::HEX_CHARS_IN_BYTE) as $referenceRow) {
-            $field1 = hexdec(substr($referenceRow, 0, $wValue->lengthRecord1InBytes * self::HEX_CHARS_IN_BYTE));
-            $field2 = hexdec(substr($referenceRow, $wValue->lengthRecord1InBytes * self::HEX_CHARS_IN_BYTE, $wValue->lengthRecord2InBytes * self::HEX_CHARS_IN_BYTE));
-            $field3 = hexdec(substr($referenceRow, ($wValue->lengthRecord1InBytes + $wValue->lengthRecord2InBytes) * self::HEX_CHARS_IN_BYTE, $wValue->lengthRecord3InBytes * self::HEX_CHARS_IN_BYTE));
+        $referenceRows = $wValue->getTotalLengthInBytes() === 0
+            ? array_fill(0, $nrOfEntries, '')
+            : str_split($hexContent, $wValue->getTotalLengthInBytes() * self::HEX_CHARS_IN_BYTE);
+
+        if (count($referenceRows) !== $nrOfEntries) {
+            throw new ParseFailureException('Nr of reference rows doesnt match the nr of expected entries');
+        }
+
+        $entries = [];
+        foreach ($referenceRows as $referenceRow) {
+            $field1 = $wValue->lengthRecord1InBytes === 0 ? 1 : hexdec(substr($referenceRow, 0, $wValue->lengthRecord1InBytes * self::HEX_CHARS_IN_BYTE));
+            $field2 = $wValue->lengthRecord2InBytes === 0 ? 0 : hexdec(substr($referenceRow, $wValue->lengthRecord1InBytes * self::HEX_CHARS_IN_BYTE, $wValue->lengthRecord2InBytes * self::HEX_CHARS_IN_BYTE));
+            $field3 = $wValue->lengthRecord3InBytes === 0 ? 0 : hexdec(substr($referenceRow, ($wValue->lengthRecord1InBytes + $wValue->lengthRecord2InBytes) * self::HEX_CHARS_IN_BYTE, $wValue->lengthRecord3InBytes * self::HEX_CHARS_IN_BYTE));
             if (!is_int($field1) || !is_int($field2) || !is_int($field3)) {
                 throw new ParseFailureException(sprintf('Field 1, 2 and 3 in cross reference entries should be int, got %s, %s and %s', gettype($field1), gettype($field2), gettype($field3)));
             }
@@ -69,10 +90,6 @@ class CrossReferenceStreamParser {
                 default => throw new ParseFailureException(sprintf('Unrecognized CrossReferenceStream type %d', $field1)),
             };
         }
-
-        /** @var list<int> $startObjNrOfItemsArray where all even items are the start object number and all odd items are the number of objects */
-        $startObjNrOfItemsArray = $dictionary->getValueForKey(DictionaryKey::INDEX, ArrayValue::class)->value
-            ?? [0, $dictionary->getValueForKey(DictionaryKey::SIZE, IntegerValue::class)->value ?? throw new ParseFailureException('Cross reference streams should have either an index or a size, neither was found')];
 
         $crossReferenceSubSections = [];
         foreach (array_chunk($startObjNrOfItemsArray, 2) as $startNrNrOfObjects) {
