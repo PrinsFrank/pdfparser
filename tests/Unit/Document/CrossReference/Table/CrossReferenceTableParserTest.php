@@ -144,4 +144,45 @@ class CrossReferenceTableParserTest extends TestCase {
             CrossReferenceTableParser::parse($stream, 0, $stream->getSizeInBytes()),
         );
     }
+
+    public function testParseExample3WithMultipleRecordsOnSameLine(): void {
+        $stream = new InMemoryStream(
+            <<<EOD
+            xref
+            0 1 0000000000 65535 f
+            3 1 0000025325 00000 n
+            23 2 0000025518 00002 n 0000025635 00000 n
+            30 1 0000025777 00000 n
+            trailer
+            startxref
+            EOD,
+        );
+        static::assertEquals(
+            new CrossReferenceSection(
+                new Dictionary(null),
+                (new CrossReferenceSubSection(
+                    0,
+                    1,
+                    new CrossReferenceEntryFreeObject(0, 65535),
+                )),
+                (new CrossReferenceSubSection(
+                    3,
+                    1,
+                    new CrossReferenceEntryInUseObject(25325, 0),
+                )),
+                (new CrossReferenceSubSection(
+                    23,
+                    2,
+                    new CrossReferenceEntryInUseObject(25518, 2),
+                    new CrossReferenceEntryInUseObject(25635, 0),
+                )),
+                (new CrossReferenceSubSection(
+                    30,
+                    1,
+                    new CrossReferenceEntryInUseObject(25777, 0),
+                )),
+            ),
+            CrossReferenceTableParser::parse($stream, 0, $stream->getSizeInBytes()),
+        );
+    }
 }

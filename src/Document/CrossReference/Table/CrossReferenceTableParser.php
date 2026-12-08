@@ -7,7 +7,6 @@ use PrinsFrank\PdfParser\Document\CrossReference\Source\Section\SubSection\Cross
 use PrinsFrank\PdfParser\Document\CrossReference\Source\Section\SubSection\Entry\CrossReferenceEntryFreeObject;
 use PrinsFrank\PdfParser\Document\CrossReference\Source\Section\SubSection\Entry\CrossReferenceEntryInUseObject;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryParser;
-use PrinsFrank\PdfParser\Document\Generic\Character\WhitespaceCharacter;
 use PrinsFrank\PdfParser\Document\Generic\Marker;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Exception\PdfParserException;
@@ -28,43 +27,38 @@ class CrossReferenceTableParser {
         $startTrailerPos = $stream->firstPos(Marker::TRAILER, $startPos, $startPos + $nrOfBytes)
             ?? throw new ParseFailureException('Unable to locate trailer for crossReferenceTable');
 
-        $line = '';
+        if (($tokens = preg_split('/\s+/', trim($stream->read($startNewLineAfterXrefMarker, $startTrailerPos - $startNewLineAfterXrefMarker)))) === false) {
+            throw new ParseFailureException('Unable to split CrossReferenceTable records');
+        }
+
         $firstObjectNumber = $nrOfEntries = null;
         $crossReferenceSubSections = $crossReferenceEntries = [];
-        for ($byteOffset = $startNewLineAfterXrefMarker; $byteOffset < $startTrailerPos; $byteOffset++) {
-            $char = $stream->read($byteOffset, 1);
-            if ($char !== WhitespaceCharacter::LINE_FEED->value && $char !== WhitespaceCharacter::CARRIAGE_RETURN->value) {
-                $line .= $char;
+        for ($nrOfTokens = count($tokens), $tokenOffset = 0; $tokenOffset < $nrOfTokens;) {
+            $firstToken = $tokens[$tokenOffset];
+            if (!isset($tokens[$tokenOffset + 1])) {
+                throw new ParseFailureException('Invalid crossReference subsection');
+            }
+
+            $secondToken = $tokens[$tokenOffset + 1];
+            if (isset($tokens[$tokenOffset + 2]) && (($thirdToken = $tokens[$tokenOffset + 2]) === 'f' || $thirdToken === 'n')) {
+                $crossReferenceEntries[] = match (CrossReferenceTableInUseOrFree::tryFrom($thirdToken)) {
+                    CrossReferenceTableInUseOrFree::IN_USE => new CrossReferenceEntryInUseObject((int) $firstToken, (int) $secondToken),
+                    /** @phpstan-ignore match.alwaysTrue */
+                    CrossReferenceTableInUseOrFree::FREE => new CrossReferenceEntryFreeObject((int) $firstToken, (int) $secondToken),
+                    default => throw new ParseFailureException('Unrecognized crossReference table record type'),
+                };
+                $tokenOffset += 3;
                 continue;
             }
 
-            $line = trim($line);
-            if ($line === '') {
-                continue;
+            if ($firstObjectNumber !== null && $nrOfEntries !== null) {
+                $crossReferenceSubSections[] = new CrossReferenceSubSection($firstObjectNumber, $nrOfEntries, ... $crossReferenceEntries); // Use previous objectNr and nrOfEntries
             }
 
-            $sections = explode(WhitespaceCharacter::SPACE->value, $line);
-            switch (count($sections)) {
-                case 2:
-                    if ($firstObjectNumber !== null && $nrOfEntries !== null) {
-                        $crossReferenceSubSections[] = new CrossReferenceSubSection($firstObjectNumber, $nrOfEntries, ... $crossReferenceEntries); // Use previous objectNr and nrOfEntries
-                    }
-                    $crossReferenceEntries = [];
-                    $firstObjectNumber = (int) $sections[0];
-                    $nrOfEntries = (int) $sections[1];
-                    break;
-                case 3:
-                    $crossReferenceEntries[] = match (CrossReferenceTableInUseOrFree::tryFrom(trim($sections[2]))) {
-                        CrossReferenceTableInUseOrFree::IN_USE => new CrossReferenceEntryInUseObject((int) $sections[0], (int) $sections[1]),
-                        CrossReferenceTableInUseOrFree::FREE => new CrossReferenceEntryFreeObject((int) $sections[0], (int) $sections[1]),
-                        default => throw new ParseFailureException('Unrecognized crossReference table record type'),
-                    };
-                    break;
-                default:
-                    throw new ParseFailureException(sprintf('Invalid line, 2 or 3 sections expected, %d found', count($sections)));
-            }
-
-            $line = '';
+            $crossReferenceEntries = [];
+            $firstObjectNumber = (int) $firstToken;
+            $nrOfEntries = (int) $secondToken;
+            $tokenOffset += 2;
         }
 
         if ($firstObjectNumber !== null && $nrOfEntries !== null) {
