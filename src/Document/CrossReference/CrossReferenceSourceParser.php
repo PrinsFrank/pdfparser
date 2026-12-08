@@ -39,17 +39,53 @@ class CrossReferenceSourceParser {
             throw new ParseFailureException(sprintf('Invalid byte offset: position of last crossReference section %d is greater than total size of stream %d. Should this be %d?', $byteOffsetLastCrossReferenceSection, $stream->getSizeInBytes(), $stream->lastPos(Marker::XREF, $stream->getSizeInBytes() - $startXrefMarkerPos) ?? $stream->lastPos(Marker::OBJ, $stream->getSizeInBytes() - $startXrefMarkerPos) ?? 0));
         }
 
+        $crossReferenceSections = $byteOffsets = [];
+        $hasMissingCrossReferenceSection = false;
         $currentCrossReferenceSection = self::parseSection($stream, $byteOffsetLastCrossReferenceSection);
-        $crossReferenceSections = [$currentCrossReferenceSection];
-        $byteOffsets = [$byteOffsetLastCrossReferenceSection];
-        while (($previous = $currentCrossReferenceSection->dictionary->getValueForKey(DictionaryKey::PREV, IntegerValue::class)) !== null && ($byteOffset = $previous->value) !== 0) {
-            if (in_array($byteOffset, $byteOffsets, true)) {
-                break;
-            }
-
-            $byteOffsets[] = $byteOffset;
-            $currentCrossReferenceSection = self::parseSection($stream, $byteOffset);
+        if ($currentCrossReferenceSection === null) {
+            $hasMissingCrossReferenceSection = true;
+        } else {
             $crossReferenceSections[] = $currentCrossReferenceSection;
+            $byteOffsets[] = $byteOffsetLastCrossReferenceSection;
+            while (($previous = $currentCrossReferenceSection->dictionary->getValueForKey(DictionaryKey::PREV, IntegerValue::class)) !== null && ($byteOffset = $previous->value) !== 0) {
+                if (in_array($byteOffset, $byteOffsets, true)) {
+                    break;
+                }
+                if (($currentCrossReferenceSection = self::parseSection($stream, $byteOffset)) === null) {
+                    $hasMissingCrossReferenceSection = true;
+                    break;
+                }
+                $byteOffsets[] = $byteOffset;
+                $crossReferenceSections[] = $currentCrossReferenceSection;
+            }
+        }
+
+        if ($hasMissingCrossReferenceSection) {
+            $previousXrefMarkerPos = null;
+            $offsetFromEnd = 0;
+            while ($offsetFromEnd < $stream->getSizeInBytes()) {
+                if (($startXrefMarkerPos = $stream->lastPos(Marker::START_XREF, $offsetFromEnd)) === null) {
+                    break;
+                }
+                $offsetFromEnd = $stream->getSizeInBytes() - $startXrefMarkerPos;
+                if (($xrefMarkerPos = $stream->lastPos(Marker::XREF, $offsetFromEnd)) === null) {
+                    break;
+                }
+                if ($xrefMarkerPos === $previousXrefMarkerPos) {
+                    break;
+                }
+                $previousXrefMarkerPos = $xrefMarkerPos;
+                $offsetFromEnd = $stream->getSizeInBytes() - $xrefMarkerPos;
+                if (in_array($xrefMarkerPos, $byteOffsets, true) === false) {
+                    $crossReferenceSections[] = self::parseSection($stream, $xrefMarkerPos)
+                        ?? throw new ParseFailureException('Recovered invalid xref section was still not readable');
+                    $byteOffsets[] = $xrefMarkerPos;
+                }
+            }
+        }
+
+        if ($crossReferenceSections === []) {
+            throw new ParseFailureException('Unable to recover any readable cross reference section');
         }
 
         $crossReferenceSource = new CrossReferenceSource(... $crossReferenceSections);
@@ -67,7 +103,7 @@ class CrossReferenceSourceParser {
      * @param int $byteOffset is passed by reference to use the actual start byte offset, /Prev might be off by one which causes a circular reference
      * @throws PdfParserException
      */
-    private static function parseSection(Stream $stream, int &$byteOffset): CrossReferenceSection {
+    private static function parseSection(Stream $stream, int &$byteOffset): ?CrossReferenceSection {
         $eolPosByteOffset = $stream->getEndOfCurrentLine($byteOffset, $stream->getSizeInBytes()) ?? $byteOffset;
         $crossReferenceType = self::getCrossReferenceType($stream, $byteOffset, $eolPosByteOffset);
         if ($crossReferenceType === null) {
@@ -76,18 +112,8 @@ class CrossReferenceSourceParser {
             $crossReferenceType = self::getCrossReferenceType($stream, $byteOffset, $eolPosByteOffset);
         }
 
-        if ($crossReferenceType === null) { // Try to recover from an invalid byte offset crossReference section
-            $lastPosXrefSection = $stream->lastPos(Marker::XREF, $stream->getSizeInBytes());
-            $lastPosObject = $stream->lastPos(Marker::OBJ, $stream->getSizeInBytes());
-            if ($lastPosXrefSection === null && $lastPosObject === null) {
-                throw new ParseFailureException('Unable to determine cross reference type for start line of crossReference source, and no other crossReference table or stream was found.');
-            }
-
-            $byteOffset = $lastPosObject === null ? $lastPosXrefSection : ($lastPosXrefSection === null ? $lastPosObject : max($lastPosXrefSection, $lastPosObject));
-            $eolPosByteOffset = $stream->getEndOfCurrentLine($byteOffset, $stream->getSizeInBytes())
-                ?? throw new ParseFailureException('Unable to determine cross reference type for start line of crossReference source, and no other crossReference table or stream was found.');
-            $crossReferenceType = self::getCrossReferenceType($stream, $byteOffset, $eolPosByteOffset)
-                ?? throw new ParseFailureException('Unable to determine cross reference type for start line of crossReference source, and no other crossReference table or stream was found.');
+        if ($crossReferenceType === null) {
+            return null;
         }
 
         if ($crossReferenceType === CrossReferenceType::Table) {
