@@ -14,6 +14,8 @@ class ReferenceValueArrayTest extends TestCase {
         static::assertNull(ReferenceValueArray::fromValue('42 0'));
         static::assertNull(ReferenceValueArray::fromValue('42 0 R'));
         static::assertNull(ReferenceValueArray::fromValue('[42 0 0]'));
+        static::assertNull(ReferenceValueArray::fromValue('[(Literal string) 0 R]'));
+        static::assertNull(ReferenceValueArray::fromValue('[(Literal string)42 0 R]'));
         static::assertNull(ReferenceValueArray::fromValue('[42 0 0 43 0 0]'));
         static::assertNull(
             ReferenceValueArray::fromValue('[<< /Foo 42 /Bar 43 >>]'),

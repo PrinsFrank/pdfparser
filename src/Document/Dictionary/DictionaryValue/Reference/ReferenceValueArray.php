@@ -44,7 +44,9 @@ readonly class ReferenceValueArray implements DictionaryValue {
 
         $referenceValues = [];
         for ($i = 0; $i < $nrOfReferenceParts; $i += 3) {
-            if ($referenceParts[$i + 2] !== 'R') {
+            if ($referenceParts[$i + 2] !== 'R'
+                || ctype_digit($referenceParts[$i]) === false
+                || ctype_digit($referenceParts[$i + 1]) === false) {
                 return null;
             }
 
