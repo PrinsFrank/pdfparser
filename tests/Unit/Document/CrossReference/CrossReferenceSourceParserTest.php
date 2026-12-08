@@ -5,7 +5,7 @@ namespace PrinsFrank\PdfParser\Tests\Unit\Document\CrossReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use PrinsFrank\PdfParser\Document\CrossReference\CrossReferenceSourceParser;
-use PrinsFrank\PdfParser\Document\CrossReference\Source\RecoveredCrossReferenceSource;
+use PrinsFrank\PdfParser\Document\CrossReference\Source\CrossReferenceSource;
 use PrinsFrank\PdfParser\Document\CrossReference\Source\Section\CrossReferenceSection;
 use PrinsFrank\PdfParser\Document\CrossReference\Source\Section\SubSection\CrossReferenceSubSection;
 use PrinsFrank\PdfParser\Document\CrossReference\Source\Section\SubSection\Entry\CrossReferenceEntryFreeObject;
@@ -21,8 +21,7 @@ use PrinsFrank\PdfParser\Stream\InMemoryStream;
 class CrossReferenceSourceParserTest extends TestCase {
     public function testParse(): void {
         static::assertEquals(
-            new RecoveredCrossReferenceSource(
-                [],
+            new CrossReferenceSource(
                 new CrossReferenceSection(
                     new Dictionary(
                         null,
@@ -31,14 +30,9 @@ class CrossReferenceSourceParserTest extends TestCase {
                     ),
                     new CrossReferenceSubSection(
                         0,
-                        7,
+                        1,
                         new CrossReferenceEntryFreeObject(0, 65535),
                         new CrossReferenceEntryInUseObject(9, 0),
-                        new CrossReferenceEntryInUseObject(74, 0),
-                        new CrossReferenceEntryInUseObject(120, 0),
-                        new CrossReferenceEntryInUseObject(179, 0),
-                        new CrossReferenceEntryInUseObject(300, 0),
-                        new CrossReferenceEntryInUseObject(384, 0),
                     ),
                 ),
             ),
@@ -46,21 +40,124 @@ class CrossReferenceSourceParserTest extends TestCase {
                 new InMemoryStream(
                     <<<EOD
                     %PDF-1.4
+                    1 0 obj
+                    endobj
                     xref
-                    0 7
+                    0 1
                     0000000000 65535 f
                     0000000009 00000 n
-                    0000000074 00000 n
-                    0000000120 00000 n
-                    0000000179 00000 n
-                    0000000300 00000 n
-                    0000000384 00000 n
                     trailer
                     << /Size 7
                     /Root 1 0 R
                     >>
                     startxref
-                    9
+                    24
+                    %%EOF
+                    EOD,
+                ),
+            ),
+        );
+    }
+
+    public function testParseMultipleCrossReferenceTables(): void {
+        static::assertEquals(
+            new CrossReferenceSource(
+                new CrossReferenceSection(
+                    new Dictionary(
+                        null,
+                        new DictionaryEntry(DictionaryKey::PREV, new IntegerValue(24)),
+                    ),
+                    new CrossReferenceSubSection(
+                        0,
+                        1,
+                        new CrossReferenceEntryFreeObject(0, 65535),
+                    ),
+                ),
+                new CrossReferenceSection(
+                    new Dictionary(
+                        null,
+                    ),
+                    new CrossReferenceSubSection(
+                        0,
+                        1,
+                        new CrossReferenceEntryFreeObject(0, 65535),
+                        new CrossReferenceEntryInUseObject(9, 0),
+                    ),
+                ),
+            ),
+            CrossReferenceSourceParser::parse(
+                new InMemoryStream(
+                    <<<EOD
+                    %PDF-1.4
+                    1 0 obj
+                    endobj
+                    xref
+                    0 1
+                    0000000000 65535 f
+                    0000000009 00000 n
+                    trailer
+                    << >>
+                    startxref
+                    xref
+                    0 1
+                    0000000000 65535 f
+                    trailer
+                    << /Prev 24 >>
+                    startxref
+                    95
+                    %%EOF
+                    EOD,
+                ),
+            ),
+        );
+    }
+
+    public function testParseWhenCrossReferenceTablesAreOutOfOrder(): void {
+        static::assertEquals(
+            new CrossReferenceSource(
+                new CrossReferenceSection(
+                    new Dictionary(
+                        null,
+                        new DictionaryEntry(DictionaryKey::PREV, new IntegerValue(85)),
+                    ),
+                    new CrossReferenceSubSection(
+                        0,
+                        1,
+                        new CrossReferenceEntryFreeObject(0, 65535),
+                    ),
+                ),
+                new CrossReferenceSection(
+                    new Dictionary(
+                        null,
+                    ),
+                    new CrossReferenceSubSection(
+                        0,
+                        1,
+                        new CrossReferenceEntryFreeObject(0, 65535),
+                        new CrossReferenceEntryInUseObject(9, 0),
+                    ),
+                ),
+            ),
+            CrossReferenceSourceParser::parse(
+                new InMemoryStream(
+                    <<<EOD
+                    %PDF-1.4
+                    1 0 obj
+                    endobj
+                    xref
+                    0 1
+                    0000000000 65535 f
+                    trailer
+                    << /Prev 85 >>
+                    startxref
+                    xref
+                    0 1
+                    0000000000 65535 f
+                    0000000009 00000 n
+                    trailer
+                    << >>
+                    startxref
+                    24
                     %%EOF
                     EOD,
                 ),
