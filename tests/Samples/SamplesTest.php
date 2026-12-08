@@ -24,8 +24,8 @@ class SamplesTest extends TestCase {
             ->parseFile($fileInfo->pdfPath, security: new StandardSecurity($fileInfo->userPassword, $fileInfo->ownerPassword));
 
         static::assertSame(Version::from(number_format($fileInfo->version / 10, 1)), $document->version);
-        if ($document->fileEncryptionKey !== null) {
-            static::assertSame($fileInfo->fileEncryptionKey, $document->fileEncryptionKey->toHex());
+        if (($fileEncryptionKey = $document->getEncryptDictionary()?->getFileEncryptionKey()) !== null) {
+            static::assertSame($fileInfo->fileEncryptionKey, $fileEncryptionKey->toHex());
         } else {
             static::assertNull($fileInfo->fileEncryptionKey);
         }

@@ -2,11 +2,13 @@
 
 namespace PrinsFrank\PdfParser\Document\Security;
 
+use PrinsFrank\PdfParser\Document\Dictionary\Decorator\EncryptDictionary;
+
 readonly class EncryptionContext {
     private string $objectEncryptionKey;
 
     public function __construct(
-        private FileEncryptionKey $fileEncryptionKey,
+        private EncryptDictionary $encryptDictionary,
         private int $objectNumber,
         private int $generationNumber,
     ) {}
@@ -16,9 +18,10 @@ readonly class EncryptionContext {
             return $this->objectEncryptionKey;
         }
 
+        $fileEncryptionKey = $this->encryptDictionary->getFileEncryptionKey();
         return $this->objectEncryptionKey = substr(
             md5(
-                $this->fileEncryptionKey->value
+                $fileEncryptionKey->value
                 . chr($this->objectNumber & 0xFF)
                 . chr(($this->objectNumber >> 8) & 0xFF)
                 . chr(($this->objectNumber >> 16) & 0xFF)
@@ -27,7 +30,7 @@ readonly class EncryptionContext {
                 true,
             ),
             0,
-            min(strlen($this->fileEncryptionKey->value) + 5, 16),
+            min(strlen($fileEncryptionKey->value) + 5, 16),
         );
     }
 }

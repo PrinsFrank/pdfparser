@@ -19,11 +19,8 @@ use PrinsFrank\PdfParser\Document\Metadata\Content\DocumentXMPMetadata;
 use PrinsFrank\PdfParser\Document\Object\CompressedObject\CompressedObject;
 use PrinsFrank\PdfParser\Document\Object\UncompressedObject\UncompressedObject;
 use PrinsFrank\PdfParser\Document\Object\UncompressedObject\UncompressedObjectParser;
-use PrinsFrank\PdfParser\Document\Security\FileEncryptionKey;
 use PrinsFrank\PdfParser\Document\Security\StandardSecurity;
 use PrinsFrank\PdfParser\Document\Version\Version;
-use PrinsFrank\PdfParser\Exception\AuthenticationFailedException;
-use PrinsFrank\PdfParser\Exception\NotImplementedException;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Exception\PdfParserException;
 use PrinsFrank\PdfParser\Exception\RuntimeException;
@@ -36,34 +33,13 @@ class Document {
 
     /** @var array<int, CompressedObject|UncompressedObject|null> */
     private array $objectCache = [];
-    public readonly ?FileEncryptionKey $fileEncryptionKey;
 
     public function __construct(
         public readonly Stream $stream,
         public readonly Version $version,
         public readonly CrossReferenceSource $crossReferenceSource,
         public readonly ?StandardSecurity $security,
-    ) {
-        $this->fileEncryptionKey = $this->getFileEncryptionKeyFromSecurity($security);
-    }
-
-    private function getFileEncryptionKeyFromSecurity(?StandardSecurity $security): ?FileEncryptionKey {
-        if (($encryptDictionary = $this->getEncryptDictionary()) === null) {
-            return null;
-        }
-
-        if ($encryptDictionary->getSecurityHandler() === null) {
-            throw new NotImplementedException('Empty security handler is not supported');
-        }
-
-        return ($security ?? new StandardSecurity())
-            ->getFileEncryptionKey($encryptDictionary, $this->crossReferenceSource->getFirstId())
-            ?? throw new AuthenticationFailedException(
-                $security === null
-                    ? 'Document could not be decrypted using default credentials, please supply an owner or user password'
-                    : 'User and owner password are invalid, please supply valid credentials',
-            );
-    }
+    ) {}
 
     /** @throws PdfParserException */
     public function getInformationDictionary(): ?InformationDictionary {

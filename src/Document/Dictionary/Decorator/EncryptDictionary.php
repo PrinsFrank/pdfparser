@@ -8,13 +8,31 @@ use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Integer\IntegerValu
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\SecurityHandlerNameValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\HexadecimalStringValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\LiteralStringValue;
+use PrinsFrank\PdfParser\Document\Security\FileEncryptionKey;
 use PrinsFrank\PdfParser\Document\Security\SecurityAlgorithm;
+use PrinsFrank\PdfParser\Document\Security\StandardSecurity;
 use PrinsFrank\PdfParser\Document\Security\StandardSecurityHandlerRevision;
+use PrinsFrank\PdfParser\Exception\AuthenticationFailedException;
+use PrinsFrank\PdfParser\Exception\NotImplementedException;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Exception\RuntimeException;
 
 /** @see 7.6.2 Application of encryption */
 readonly class EncryptDictionary extends DecoratedDictionary {
+    public function getFileEncryptionKey(): FileEncryptionKey {
+        if ($this->getSecurityHandler() === null) {
+            throw new NotImplementedException('Empty security handler is not supported');
+        }
+
+        return ($this->dictionary->object->document->security ?? new StandardSecurity())
+            ->getFileEncryptionKey($this, $this->dictionary->object?->document->crossReferenceSource->getFirstId() ?? throw new ParseFailureException('firstId from cross reference source is required with encryption'))
+            ?? throw new AuthenticationFailedException(
+                $this->dictionary->object->document->security === null
+                    ? 'Document could not be decrypted using default credentials, please supply an owner or user password'
+                    : 'User and owner password are invalid, please supply valid credentials',
+            );
+    }
+
     public function getSecurityHandler(): ?SecurityHandlerNameValue {
         $filterType = $this->getTypeForKey(DictionaryKey::FILTER);
         if ($filterType === null) {
