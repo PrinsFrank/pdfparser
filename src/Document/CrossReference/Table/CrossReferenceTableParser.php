@@ -17,14 +17,21 @@ use PrinsFrank\PdfParser\Stream\Stream;
 class CrossReferenceTableParser {
     /** @throws PdfParserException */
     public static function parse(Stream $stream, int $startPos, int $nrOfBytes): CrossReferenceSection {
+        if ($stream->read($startPos, Marker::XREF->length()) !== Marker::XREF->value) {
+            throw new ParseFailureException('Expected the byte offset of a cross reference table to point to the xref marker');
+        } elseif ($stream->read($startPos + $nrOfBytes - Marker::START_XREF->length(), Marker::START_XREF->length()) !== Marker::START_XREF->value) {
+            throw new ParseFailureException('Expected the byte offset of a cross reference table plus the nrOfBytes to point at the startxref marker');
+        }
+
+        $startNewLineAfterXrefMarker = $stream->getStartOfNextLine($startPos + Marker::XREF->length(), $startPos + 10)
+            ?? throw new ParseFailureException('Unable to locate newline after xref');
         $startTrailerPos = $stream->firstPos(Marker::TRAILER, $startPos, $startPos + $nrOfBytes)
             ?? throw new ParseFailureException('Unable to locate trailer for crossReferenceTable');
-        $dictionary = DictionaryParser::parse(null, null, $stream, $startTrailerPos + Marker::TRAILER->length(), $nrOfBytes - ($startTrailerPos + Marker::TRAILER->length() - $startPos));
 
         $line = '';
         $firstObjectNumber = $nrOfEntries = null;
         $crossReferenceSubSections = $crossReferenceEntries = [];
-        for ($byteOffset = $startPos; $byteOffset < $startTrailerPos; $byteOffset++) {
+        for ($byteOffset = $startNewLineAfterXrefMarker; $byteOffset < $startTrailerPos; $byteOffset++) {
             $char = $stream->read($byteOffset, 1);
             if ($char !== WhitespaceCharacter::LINE_FEED->value && $char !== WhitespaceCharacter::CARRIAGE_RETURN->value) {
                 $line .= $char;
@@ -64,6 +71,9 @@ class CrossReferenceTableParser {
             $crossReferenceSubSections[] = new CrossReferenceSubSection($firstObjectNumber, $nrOfEntries, ... $crossReferenceEntries);
         }
 
-        return new CrossReferenceSection($dictionary, ... $crossReferenceSubSections);
+        return new CrossReferenceSection(
+            DictionaryParser::parse(null, null, $stream, $startTrailerPos + Marker::TRAILER->length(), $nrOfBytes - ($startTrailerPos + Marker::TRAILER->length() - $startPos)),
+            ... $crossReferenceSubSections,
+        );
     }
 }

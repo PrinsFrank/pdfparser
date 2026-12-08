@@ -39,7 +39,7 @@ class CrossReferenceSourceParser {
             throw new ParseFailureException(sprintf('Invalid byte offset: position of last crossReference section %d is greater than total size of stream %d. Should this be %d?', $byteOffsetLastCrossReferenceSection, $stream->getSizeInBytes(), $stream->lastPos(Marker::XREF, $stream->getSizeInBytes() - $startXrefMarkerPos) ?? $stream->lastPos(Marker::OBJ, $stream->getSizeInBytes() - $startXrefMarkerPos) ?? 0));
         }
 
-        $currentCrossReferenceSection = self::parseSection($stream, $byteOffsetLastCrossReferenceSection, $startXrefMarkerPos);
+        $currentCrossReferenceSection = self::parseSection($stream, $byteOffsetLastCrossReferenceSection);
         $crossReferenceSections = [$currentCrossReferenceSection];
         $byteOffsets = [$byteOffsetLastCrossReferenceSection];
         while (($previous = $currentCrossReferenceSection->dictionary->getValueForKey(DictionaryKey::PREV, IntegerValue::class)) !== null && ($byteOffset = $previous->value) !== 0) {
@@ -48,7 +48,7 @@ class CrossReferenceSourceParser {
             }
 
             $byteOffsets[] = $byteOffset;
-            $currentCrossReferenceSection = self::parseSection($stream, $byteOffset, $startXrefMarkerPos);
+            $currentCrossReferenceSection = self::parseSection($stream, $byteOffset);
             $crossReferenceSections[] = $currentCrossReferenceSection;
         }
 
@@ -63,23 +63,30 @@ class CrossReferenceSourceParser {
         return $crossReferenceSource;
     }
 
-    /** @throws PdfParserException */
-    private static function parseSection(Stream $stream, int $byteOffset, int &$endPosCrossReferenceSection): CrossReferenceSection {
-        $eolPosByteOffset = $stream->getEndOfCurrentLine($byteOffset, $stream->getSizeInBytes())
-            ?? throw new ParseFailureException('Expected a newline after byte offset for last cross reference stream');
-
+    /**
+     * @param int $byteOffset is passed by reference to use the actual start byte offset, /Prev might be off by one which causes a circular reference
+     * @throws PdfParserException
+     */
+    private static function parseSection(Stream $stream, int &$byteOffset): CrossReferenceSection {
+        $eolPosByteOffset = $stream->getEndOfCurrentLine($byteOffset, $stream->getSizeInBytes()) ?? $byteOffset;
         $crossReferenceType = self::getCrossReferenceType($stream, $byteOffset, $eolPosByteOffset);
+        if ($crossReferenceType === null) {
+            $byteOffset = $stream->firstPos(Marker::XREF, $byteOffset, $byteOffset + 10) ?? $byteOffset;
+            $eolPosByteOffset = $stream->getEndOfCurrentLine($byteOffset, $stream->getSizeInBytes()) ?? $byteOffset;
+            $crossReferenceType = self::getCrossReferenceType($stream, $byteOffset, $eolPosByteOffset);
+        }
+
         if ($crossReferenceType === null) { // Try to recover from an invalid byte offset crossReference section
-            $lastPosXrefSection = $stream->lastPos(Marker::XREF, $stream->getSizeInBytes() - $endPosCrossReferenceSection);
-            $lastPosObject = $stream->lastPos(Marker::OBJ, $stream->getSizeInBytes() - $endPosCrossReferenceSection);
+            $lastPosXrefSection = $stream->lastPos(Marker::XREF, $stream->getSizeInBytes());
+            $lastPosObject = $stream->lastPos(Marker::OBJ, $stream->getSizeInBytes());
             if ($lastPosXrefSection === null && $lastPosObject === null) {
                 throw new ParseFailureException('Unable to determine cross reference type for start line of crossReference source, and no other crossReference table or stream was found.');
             }
 
-            $lastPossibleXrefSectionPos = $lastPosObject === null ? $lastPosXrefSection : ($lastPosXrefSection === null ? $lastPosObject : max($lastPosXrefSection, $lastPosObject));
-            $eolStartXrefSectionPos = $stream->getEndOfCurrentLine($lastPossibleXrefSectionPos, $stream->getSizeInBytes())
+            $byteOffset = $lastPosObject === null ? $lastPosXrefSection : ($lastPosXrefSection === null ? $lastPosObject : max($lastPosXrefSection, $lastPosObject));
+            $eolPosByteOffset = $stream->getEndOfCurrentLine($byteOffset, $stream->getSizeInBytes())
                 ?? throw new ParseFailureException('Unable to determine cross reference type for start line of crossReference source, and no other crossReference table or stream was found.');
-            $crossReferenceType = self::getCrossReferenceType($stream, $lastPossibleXrefSectionPos, $eolStartXrefSectionPos)
+            $crossReferenceType = self::getCrossReferenceType($stream, $byteOffset, $eolPosByteOffset)
                 ?? throw new ParseFailureException('Unable to determine cross reference type for start line of crossReference source, and no other crossReference table or stream was found.');
         }
 
@@ -87,17 +94,16 @@ class CrossReferenceSourceParser {
             $endPosCrossReferenceSection = $stream->firstPos(Marker::START_XREF, $eolPosByteOffset, $stream->getSizeInBytes())
                 ?? throw new ParseFailureException(sprintf('Unable to locate marker %s', Marker::START_XREF->value));
 
-            file_put_contents(__DIR__ . '/temp.txt', $stream->read($eolPosByteOffset, $endPosCrossReferenceSection - $eolPosByteOffset));
-            return CrossReferenceTableParser::parse($stream, $eolPosByteOffset, $endPosCrossReferenceSection - $eolPosByteOffset);
+            return CrossReferenceTableParser::parse($stream, $byteOffset, $endPosCrossReferenceSection - $byteOffset + Marker::START_XREF->length());
         }
 
-        $objMarkerPos = $stream->firstPos(Marker::OBJ, $byteOffset, $eolPosByteOffset)
+        $objMarkerPos = $stream->firstPos(Marker::OBJ, $byteOffset, $stream->getSizeInBytes())
             ?? throw new ParseFailureException('"obj" marker was not found anymore, while this was verified to be a crossReferenceStream. This should never happen.');
         $startOfDictionary = $objMarkerPos + strlen(Marker::OBJ->value);
         $endPosCrossReferenceSection = $stream->firstPos(Marker::END_OBJ, $startOfDictionary, $stream->getSizeInBytes())
             ?? throw new ParseFailureException(sprintf('Unable to locate marker %s', Marker::END_OBJ->value));
 
-        return CrossReferenceStreamParser::parse($stream, $startOfDictionary, $endPosCrossReferenceSection - $startOfDictionary);
+        return CrossReferenceStreamParser::parse($stream, $startOfDictionary, $endPosCrossReferenceSection - $startOfDictionary + Marker::END_OBJ->length());
     }
 
     private static function getCrossReferenceType(Stream $stream, int $byteOffsetLastCrossReferenceSection, int $byteOffsetEndOfCurrentLine): ?CrossReferenceType {
