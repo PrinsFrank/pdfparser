@@ -19,7 +19,7 @@ class CrossReferenceTableParserTest extends TestCase {
      * The following line introduces a subsection containing five objects numbered consecutively from 28 to 32.
      */
     public function testParseExample1(): void {
-        $stream = new InMemoryStream("28 5\ntrailer\n");
+        $stream = new InMemoryStream("xref\n28 5\ntrailer\nstartxref");
         static::assertEquals(
             new CrossReferenceSection(
                 new Dictionary(null),
@@ -30,7 +30,7 @@ class CrossReferenceTableParserTest extends TestCase {
     }
 
     public function testParseExample1CarriageReturns(): void {
-        $stream = new InMemoryStream("28 5\rtrailer\r");
+        $stream = new InMemoryStream("xref\r28 5\rtrailer\rstartxref");
         static::assertEquals(
             new CrossReferenceSection(
                 new Dictionary(null),
@@ -41,7 +41,7 @@ class CrossReferenceTableParserTest extends TestCase {
     }
 
     public function testParseExample1NewLineAndCarriageReturns(): void {
-        $stream = new InMemoryStream("28 5\n\rtrailer\n\r");
+        $stream = new InMemoryStream("xref\r\n28 5\n\rtrailer\n\rstartxref");
         static::assertEquals(
             new CrossReferenceSection(
                 new Dictionary(null),
@@ -60,6 +60,7 @@ class CrossReferenceTableParserTest extends TestCase {
     public function testParseExample2(): void {
         $stream = new InMemoryStream(
             <<<EOD
+            xref
             0 6
             0000000003 65535 f
             0000000017 00000 n
@@ -68,7 +69,7 @@ class CrossReferenceTableParserTest extends TestCase {
             0000000331 00000 n
             0000000409 00000 n
             trailer
-
+            startxref
             EOD,
         );
         static::assertEquals(
@@ -101,6 +102,7 @@ class CrossReferenceTableParserTest extends TestCase {
     public function testParseExample3(): void {
         $stream = new InMemoryStream(
             <<<EOD
+            xref
             0 1
             0000000000 65535 f
             3 1
@@ -111,7 +113,7 @@ class CrossReferenceTableParserTest extends TestCase {
             30 1
             0000025777 00000 n
             trailer
-
+            startxref
             EOD,
         );
         static::assertEquals(
