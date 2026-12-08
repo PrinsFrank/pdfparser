@@ -29,8 +29,16 @@ readonly class EncryptDictionary extends DecoratedDictionary {
     }
 
     public function getLengthFileEncryptionKeyInBits(): ?int {
-        return $this->getValueForKey(DictionaryKey::LENGTH, IntegerValue::class)
-            ?->value;
+        $length = $this->getValueForKey(DictionaryKey::LENGTH, IntegerValue::class)?->value;
+        if ($length !== null) {
+            return $length;
+        }
+
+        if ($this->getSecurityAlgorithm() === SecurityAlgorithm::RC4_Or_AES_Key_length_40) {
+            return 40;
+        }
+
+        return null;
     }
 
     public function getOwnerPasswordEntry(): string {

@@ -71,7 +71,8 @@ readonly class StandardSecurity {
             throw new NotImplementedException('Unsupported security handler revision: ' . $encryptDictionary->getStandardSecurityHandlerRevision()->value);
         }
 
-        $fileEncryptionKeyLengthInBits = $encryptDictionary->getLengthFileEncryptionKeyInBits() ?? throw new ParseFailureException();
+        $fileEncryptionKeyLengthInBits = $encryptDictionary->getLengthFileEncryptionKeyInBits()
+            ?? throw new ParseFailureException('No file encryption key length set');
         if ($encryptDictionary->getSecurityAlgorithm() === SecurityAlgorithm::AES_Key_length_256) { // V = 4
             throw new NotImplementedException('AES-based stream decryption is not yet supported.');
         }
@@ -118,7 +119,8 @@ readonly class StandardSecurity {
             throw new NotImplementedException('Unsupported security handler revision: ' . $encryptDictionary->getStandardSecurityHandlerRevision()->value);
         }
 
-        $fileEncryptionKeyLengthInBits = $encryptDictionary->getLengthFileEncryptionKeyInBits() ?? throw new ParseFailureException();
+        $fileEncryptionKeyLengthInBits = $encryptDictionary->getLengthFileEncryptionKeyInBits()
+            ?? throw new ParseFailureException('No file encryption key length set');
         if ($encryptDictionary->getSecurityAlgorithm() === SecurityAlgorithm::AES_Key_length_256) { // V = 4
             throw new NotImplementedException('AES-based stream decryption is not yet supported.');
         }
