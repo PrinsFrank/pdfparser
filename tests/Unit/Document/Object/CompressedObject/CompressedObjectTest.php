@@ -193,4 +193,22 @@ class CompressedObjectTest extends TestCase {
         $this->expectExceptionMessage('The content of this object resolves to itself');
         $compressedObject12->getContent();
     }
+
+    public function testDebugInfo(): void {
+        $document = new Document(new InMemoryStream(''), Version::V1_0, new CrossReferenceSource(), null);
+        static::assertSame(
+            [
+                'objectNumber' => 42,
+                'startByteOffsetInDecodedStream' => 43,
+                'endByteOffsetInDecodedStream' => 44,
+            ],
+            (new CompressedObject(
+                $document,
+                42,
+                new UncompressedObject($document, 51, 52, 53, 54),
+                43,
+                44,
+            ))->__debugInfo(),
+        );
+    }
 }

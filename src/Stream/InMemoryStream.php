@@ -76,4 +76,15 @@ class InMemoryStream extends AbstractStream {
 
         return $pos;
     }
+
+    /**
+     * @internal
+     *
+     * @return array<string, int>
+     */
+    public function __debugInfo(): array {
+        return [
+            'size' => $this->getSizeInBytes(),
+        ];
+    }
 }
