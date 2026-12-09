@@ -93,4 +93,22 @@ class UncompressedObjectTest extends TestCase {
                 ->toString(),
         );
     }
+
+    public function testDebugInfo(): void {
+        static::assertSame(
+            [
+                'objectNumber' => 42,
+                'generationNumber' => 43,
+                'startOffset' => 44,
+                'endOffset' => 45,
+            ],
+            (new UncompressedObject(
+                new Document(new InMemoryStream(''), Version::V1_0, new CrossReferenceSource(), null),
+                42,
+                43,
+                44,
+                45,
+            ))->__debugInfo(),
+        );
+    }
 }

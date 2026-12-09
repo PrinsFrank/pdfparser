@@ -115,4 +115,17 @@ class CompressedObject implements ObjectItem {
 
         return new InMemoryStream($content);
     }
+
+    /**
+     * @internal
+     *
+     * @return array<string, int|null>
+     */
+    public function __debugInfo(): array {
+        return [
+            'objectNumber' => $this->objectNumber,
+            'startByteOffsetInDecodedStream' => $this->startByteOffsetInDecodedStream,
+            'endByteOffsetInDecodedStream' => $this->endByteOffsetInDecodedStream,
+        ];
+    }
 }

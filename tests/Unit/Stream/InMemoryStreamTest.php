@@ -96,4 +96,11 @@ class InMemoryStreamTest extends TestCase {
         static::assertSame('42', (new InMemoryStream('42'))->toString());
         static::assertSame('', (new InMemoryStream(''))->toString());
     }
+
+    public function testGetDebugInfo(): void {
+        static::assertSame(
+            ['size' => 3],
+            (new InMemoryStream('foo'))->__debugInfo(),
+        );
+    }
 }

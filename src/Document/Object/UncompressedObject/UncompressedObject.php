@@ -154,4 +154,18 @@ class UncompressedObject implements ObjectItem {
 
         return FileStream::fromString($this->document->stream->read($startObjPos + Marker::OBJ->length(), $streamLength));
     }
+
+    /**
+     * @internal
+     *
+     * @return array<string, int>
+     */
+    public function __debugInfo(): array {
+        return [
+            'objectNumber' => $this->objectNumber,
+            'generationNumber' => $this->generationNumber,
+            'startOffset' => $this->startOffset,
+            'endOffset' => $this->endOffset,
+        ];
+    }
 }
