@@ -408,6 +408,7 @@ enum DictionaryKey: string implements DictionaryKeyInterface {
     case OC = 'OC';
     case OCGS = 'OCGs';
     case OCPROPERTIES = 'OCProperties';
+    case OE = 'OE';
     case OFF = 'OFF';
     case OID = 'OID';
     case ON = 'ON';
@@ -604,6 +605,7 @@ enum DictionaryKey: string implements DictionaryKeyInterface {
     case UC = 'UC';
     case UCR = 'UCR';
     case UCR2 = 'UCR2';
+    case UE = 'UE';
     case UF = 'UF';
     case UNIX = 'Unix';
     case UR3 = 'UR3';
@@ -1021,6 +1023,7 @@ enum DictionaryKey: string implements DictionaryKeyInterface {
             self::OC => [Dictionary::class],
             self::OCGS => [DictionaryArrayValue::class],
             self::OCPROPERTIES => [Dictionary::class],
+            self::OE => [HexadecimalStringValue::class, LiteralStringValue::class],
             self::OFF => [ArrayValue::class],
             self::OID => [ArrayValue::class],
             self::ON => [ArrayValue::class],
@@ -1217,6 +1220,7 @@ enum DictionaryKey: string implements DictionaryKeyInterface {
             self::UC => [BooleanValue::class],
             self::UCR => [HexadecimalStringValue::class, LiteralStringValue::class, NameObjectStringValue::class],
             self::UCR2 => [HexadecimalStringValue::class, LiteralStringValue::class, NameObjectStringValue::class],
+            self::UE => [HexadecimalStringValue::class, LiteralStringValue::class],
             self::UF => [HexadecimalStringValue::class, LiteralStringValue::class, NameObjectStringValue::class],
             self::UNIX => [HexadecimalStringValue::class, LiteralStringValue::class, NameObjectStringValue::class],
             self::UR3 => [Dictionary::class],
