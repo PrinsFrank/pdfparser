@@ -30,7 +30,7 @@ Instead, this package allows for parsing of a wide variety of PDF files while no
 | Speed                | On average **1.5x faster**, up to **110x faster on complex PDFs** | baseline            |
 | Memory               | On average **4.4x less memory**                                   | baseline            |
 | Success rate         | **100%** of test files                                            | 95.3%               |
-| Encrypted PDFs       | Supported                                                         | Not supported       |
+| Encrypted PDFs       | Yes, supported! RC4 and AESv2                                     | Not supported       |
 | Extract as markdown  | Yes, including: Headings, Bold, Italic, Links!                    | No                  |
 | Multi-column support | Yes                                                               | No                  |
 | PHP version          | PHP 8.1+                                                          | PHP 7.1+            |
