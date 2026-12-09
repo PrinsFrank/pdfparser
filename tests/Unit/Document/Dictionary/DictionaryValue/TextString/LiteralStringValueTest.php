@@ -168,6 +168,13 @@ class LiteralStringValueTest extends TestCase {
         );
     }
 
+    public function testGetTextWithEscapedOctalLike(): void {
+        static::assertSame(
+            '\\3',
+            (new LiteralStringValue('\\\\3'))->getText(),
+        );
+    }
+
     /** @see 7.9.2.2 Text string type — UTF-16BE with a leading byte order mark */
     public function testGetTextConvertsUTF16BEToUTF8(): void {
         static::assertSame(
