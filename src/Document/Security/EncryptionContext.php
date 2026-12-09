@@ -11,6 +11,9 @@ use PrinsFrank\PdfParser\Document\Encryption\RC4;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 
 readonly class EncryptionContext {
+    private string $cachedRC4ObjectEncryptionKey;
+    private string $cachedAESObjectEncryptionKey;
+
     public function __construct(
         private FileEncryptionKey $fileEncryptionKey,
         private EncryptDictionary $encryptDictionary,
@@ -64,7 +67,11 @@ readonly class EncryptionContext {
     }
 
     protected function getRC4ObjectEncryptionKey(): string {
-        return substr(
+        if (isset($this->cachedRC4ObjectEncryptionKey)) {
+            return $this->cachedRC4ObjectEncryptionKey;
+        }
+
+        return $this->cachedRC4ObjectEncryptionKey = substr(
             md5(
                 $this->fileEncryptionKey->value
                 . chr($this->objectNumber & 0xFF)
@@ -80,7 +87,11 @@ readonly class EncryptionContext {
     }
 
     protected function getAESObjectEncryptionKey(): string {
-        return substr(
+        if (isset($this->cachedAESObjectEncryptionKey)) {
+            return $this->cachedAESObjectEncryptionKey;
+        }
+
+        return $this->cachedAESObjectEncryptionKey = substr(
             md5(
                 $this->fileEncryptionKey->value
                 . chr($this->objectNumber & 0xFF)
