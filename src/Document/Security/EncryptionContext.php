@@ -7,6 +7,7 @@ use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKey;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\CFMNameValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\NameObjectStringValue;
 use PrinsFrank\PdfParser\Document\Encryption\AESV2;
+use PrinsFrank\PdfParser\Document\Encryption\AESV3;
 use PrinsFrank\PdfParser\Document\Encryption\RC4;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 
@@ -60,8 +61,8 @@ readonly class EncryptionContext {
         return match ($filterDictionary->getValueForKey(DictionaryKey::CFM, CFMNameValue::class)) {
             CFMNameValue::None => $content,
             CFMNameValue::V2 => RC4::crypt($this->getRC4ObjectEncryptionKey(), $content),
-            CFMNameValue::AESV2 => AESV2::decrypt($content, $this->getAESObjectEncryptionKey()),
-            CFMNameValue::AESV3 => throw new ParseFailureException('AES3 crypt filters are not supported yet'),
+            CFMNameValue::AESV2 => AESV2::decrypt($content, $this->getAESV2ObjectEncryptionKey()),
+            CFMNameValue::AESV3 => AESV3::decrypt($content, $this->fileEncryptionKey),
             null => throw new ParseFailureException('CFMNameValue was empty, this should never happen'),
         };
     }
@@ -86,7 +87,7 @@ readonly class EncryptionContext {
         );
     }
 
-    protected function getAESObjectEncryptionKey(): string {
+    protected function getAESV2ObjectEncryptionKey(): string {
         if (isset($this->cachedAESObjectEncryptionKey)) {
             return $this->cachedAESObjectEncryptionKey;
         }
