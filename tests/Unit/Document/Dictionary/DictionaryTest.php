@@ -7,6 +7,7 @@ use PHPUnit\Framework\TestCase;
 use PrinsFrank\PdfParser\Document\Dictionary\Dictionary;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryEntry\DictionaryEntry;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKey;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Integer\IntegerValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\SubtypeNameValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\TypeNameValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\NameObjectStringValue;
@@ -50,6 +51,37 @@ class DictionaryTest extends TestCase {
             SubtypeNameValue::FORM,
             (new Dictionary(null, new DictionaryEntry(DictionaryKey::SUBTYPE, new Dictionary(null, new DictionaryEntry(DictionaryKey::SUBTYPE, SubtypeNameValue::FORM)))))
                 ->getSubType(),
+        );
+    }
+
+    public function testGetTypeForKey(): void {
+        static::assertSame(
+            IntegerValue::class,
+            (new Dictionary(
+                null,
+                new DictionaryEntry(DictionaryKey::A, new IntegerValue(42)),
+            ))->getTypeForKey(DictionaryKey::A),
+        );
+        static::assertSame(
+            IntegerValue::class,
+            (new Dictionary(
+                null,
+                new DictionaryEntry(new NameObjectStringValue('Foo'), new IntegerValue(42)),
+            ))->getTypeForKey(new NameObjectStringValue('Foo')),
+        );
+        static::assertSame(
+            IntegerValue::class,
+            (new Dictionary(
+                null,
+                new DictionaryEntry(DictionaryKey::A, new IntegerValue(42)),
+            ))->getTypeForKey(new NameObjectStringValue('A')),
+        );
+        static::assertSame(
+            IntegerValue::class,
+            (new Dictionary(
+                null,
+                new DictionaryEntry(new NameObjectStringValue('A'), new IntegerValue(42)),
+            ))->getTypeForKey(DictionaryKey::A),
         );
     }
 }

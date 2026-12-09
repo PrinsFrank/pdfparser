@@ -133,7 +133,7 @@ readonly class Dictionary {
     /** @return class-string<DictionaryValue|NameValue|Dictionary> */
     public function getTypeForKey(DictionaryKey|NameObjectStringValue $dictionaryKey): ?string {
         foreach ($this->dictionaryEntries as $dictionaryEntry) {
-            if ($dictionaryEntry->key === $dictionaryKey) {
+            if ($dictionaryEntry->key->value === $dictionaryKey->value) {
                 return $dictionaryEntry->value::class;
             }
         }
