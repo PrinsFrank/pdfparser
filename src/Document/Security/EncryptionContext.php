@@ -6,12 +6,11 @@ use PrinsFrank\PdfParser\Document\Dictionary\Decorator\EncryptDictionary;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKey;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\CFMNameValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\NameObjectStringValue;
+use PrinsFrank\PdfParser\Document\Encryption\AESV2;
 use PrinsFrank\PdfParser\Document\Encryption\RC4;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 
 readonly class EncryptionContext {
-    private string $objectEncryptionKey;
-
     public function __construct(
         private FileEncryptionKey $fileEncryptionKey,
         private EncryptDictionary $encryptDictionary,
@@ -34,7 +33,7 @@ readonly class EncryptionContext {
     /** @param DictionaryKey::STM_F|DictionaryKey::STR_F|DictionaryKey::EFF $filterKey */
     protected function decrypt(string $content, DictionaryKey $filterKey): string {
         if (($streamFilterType = $this->encryptDictionary->getTypeForKey($filterKey)) === null) {
-            return RC4::crypt($this->getObjectEncryptionKey(), $content);
+            return RC4::crypt($this->getRC4ObjectEncryptionKey(), $content);
         }
 
         if ($streamFilterType !== NameObjectStringValue::class) {
@@ -57,19 +56,15 @@ readonly class EncryptionContext {
 
         return match ($filterDictionary->getValueForKey(DictionaryKey::CFM, CFMNameValue::class)) {
             CFMNameValue::None => $content,
-            CFMNameValue::V2 => RC4::crypt($this->getObjectEncryptionKey(), $content),
-            CFMNameValue::AESV2,
-            CFMNameValue::AESV3 => throw new ParseFailureException('AES crypt filters are not supported yet'),
+            CFMNameValue::V2 => RC4::crypt($this->getRC4ObjectEncryptionKey(), $content),
+            CFMNameValue::AESV2 => AESV2::decrypt($content, $this->getAESObjectEncryptionKey()),
+            CFMNameValue::AESV3 => throw new ParseFailureException('AES3 crypt filters are not supported yet'),
             null => throw new ParseFailureException('CFMNameValue was empty, this should never happen'),
         };
     }
 
-    protected function getObjectEncryptionKey(): string {
-        if (isset($this->objectEncryptionKey)) {
-            return $this->objectEncryptionKey;
-        }
-
-        return $this->objectEncryptionKey = substr(
+    protected function getRC4ObjectEncryptionKey(): string {
+        return substr(
             md5(
                 $this->fileEncryptionKey->value
                 . chr($this->objectNumber & 0xFF)
@@ -81,6 +76,23 @@ readonly class EncryptionContext {
             ),
             0,
             min(strlen($this->fileEncryptionKey->value) + 5, 16),
+        );
+    }
+
+    protected function getAESObjectEncryptionKey(): string {
+        return substr(
+            md5(
+                $this->fileEncryptionKey->value
+                . chr($this->objectNumber & 0xFF)
+                . chr(($this->objectNumber >> 8) & 0xFF)
+                . chr(($this->objectNumber >> 16) & 0xFF)
+                . chr($this->generationNumber & 0xFF)
+                . chr(($this->generationNumber >> 8) & 0xFF)
+                . 'sAlT',
+                true,
+            ),
+            0,
+            16,
         );
     }
 }
