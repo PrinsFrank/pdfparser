@@ -2,25 +2,69 @@
 
 namespace PrinsFrank\PdfParser\Document\Security;
 
+use PrinsFrank\PdfParser\Document\Dictionary\Decorator\EncryptDictionary;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKey;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\CFMNameValue;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\NameObjectStringValue;
 use PrinsFrank\PdfParser\Document\Encryption\RC4;
+use PrinsFrank\PdfParser\Exception\ParseFailureException;
 
 readonly class EncryptionContext {
     private string $objectEncryptionKey;
 
     public function __construct(
         private FileEncryptionKey $fileEncryptionKey,
+        private EncryptDictionary $encryptDictionary,
         private int $objectNumber,
         private int $generationNumber,
     ) {}
 
-    public function decryptContent(string $content): string {
-        return RC4::crypt(
-            $this->getObjectEncryptionKey(),
-            $content,
-        );
+    public function decryptStream(string $content): string {
+        return $this->decrypt($content, DictionaryKey::STM_F);
     }
 
-    public function getObjectEncryptionKey(): string {
+    public function decryptString(string $content): string {
+        return $this->decrypt($content, DictionaryKey::STR_F);
+    }
+
+    public function decryptEmbeddedFile(string $content): string {
+        return $this->decrypt($content, DictionaryKey::EFF);
+    }
+
+    /** @param DictionaryKey::STM_F|DictionaryKey::STR_F|DictionaryKey::EFF $filterKey */
+    protected function decrypt(string $content, DictionaryKey $filterKey): string {
+        if (($streamFilterType = $this->encryptDictionary->getTypeForKey($filterKey)) === null) {
+            return RC4::crypt($this->getObjectEncryptionKey(), $content);
+        }
+
+        if ($streamFilterType !== NameObjectStringValue::class) {
+            throw new ParseFailureException(sprintf('Unsupported value type %s for filter', $streamFilterType));
+        }
+
+        $filter = $this->encryptDictionary->getValueForKey($filterKey, NameObjectStringValue::class)
+            ?? throw new ParseFailureException(sprintf('Unable to retrieve crypt filter for %s', $filterKey->value));
+        if ($filter->value === 'Identity') {
+            return $content;
+        }
+
+        $filterDictionary = $this->encryptDictionary->getFilterDictionary($filter)
+            ?? throw new ParseFailureException(sprintf('Unable to resolve crypt filter %s', $filter->value));
+
+        $cfmType = $filterDictionary->getTypeForKey(DictionaryKey::CFM);
+        if ($cfmType !== null && $cfmType !== CFMNameValue::class) {
+            throw new ParseFailureException(sprintf('Invalid CFM type %s', $cfmType));
+        }
+
+        return match ($filterDictionary->getValueForKey(DictionaryKey::CFM, CFMNameValue::class)) {
+            CFMNameValue::None => $content,
+            CFMNameValue::V2 => RC4::crypt($this->getObjectEncryptionKey(), $content),
+            CFMNameValue::AESV2,
+            CFMNameValue::AESV3 => throw new ParseFailureException('AES crypt filters are not supported yet'),
+            null => throw new ParseFailureException('CFMNameValue was empty, this should never happen'),
+        };
+    }
+
+    protected function getObjectEncryptionKey(): string {
         if (isset($this->objectEncryptionKey)) {
             return $this->objectEncryptionKey;
         }

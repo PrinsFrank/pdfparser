@@ -104,12 +104,14 @@ class UncompressedObject implements ObjectItem {
     }
 
     public function getEncryptionContext(): ?EncryptionContext {
-        if (isset($this->document->fileEncryptionKey) === false) { // isset instead of null check because while retrieving fileEncryptionKey we might need to parse dictionaries already
+        if (isset($this->document->fileEncryptionKey) === false  // isset instead of null check because while retrieving fileEncryptionKey we might need to parse dictionaries already
+            || ($encryptDictionary = $this->document->getEncryptDictionary()) === null) {
             return null;
         }
 
         return new EncryptionContext(
             $this->document->fileEncryptionKey,
+            $encryptDictionary,
             $this->objectNumber,
             $this->generationNumber,
         );

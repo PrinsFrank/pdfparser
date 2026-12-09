@@ -26,7 +26,7 @@ class CompressedObjectContentParser {
     public static function parseBinary(?EncryptionContext $encryptionContext, Stream|Document $context, int $startPos, int $nrOfBytes, Dictionary $dictionary): Stream {
         $binaryStreamContent = ($context instanceof Document ? $context->stream : $context)->read($startPos, $nrOfBytes);
         if ($encryptionContext !== null) {
-            $binaryStreamContent = $encryptionContext->decryptContent($binaryStreamContent);
+            $binaryStreamContent = $encryptionContext->decryptStream($binaryStreamContent);
         }
 
         if (($filterType = $dictionary->getTypeForKey(DictionaryKey::FILTER)) === FilterNameValue::class) {

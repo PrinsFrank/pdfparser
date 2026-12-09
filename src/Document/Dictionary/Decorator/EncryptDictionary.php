@@ -2,12 +2,14 @@
 
 namespace PrinsFrank\PdfParser\Document\Dictionary\Decorator;
 
+use PrinsFrank\PdfParser\Document\Dictionary\Dictionary;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKey;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Boolean\BooleanValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Integer\IntegerValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\SecurityHandlerNameValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\HexadecimalStringValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\LiteralStringValue;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\NameObjectStringValue;
 use PrinsFrank\PdfParser\Document\Security\SecurityAlgorithm;
 use PrinsFrank\PdfParser\Document\Security\StandardSecurityHandlerRevision;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
@@ -98,5 +100,18 @@ readonly class EncryptDictionary extends DecoratedDictionary {
         $encryptMetadata = $this->getValueForKey(DictionaryKey::ENCRYPT_METADATA, BooleanValue::class);
 
         return $encryptMetadata === null || $encryptMetadata->value; // If key is not present, assume encrypted metadata
+    }
+
+    public function getCryptFilterDictionary(): ?Dictionary {
+        return $this->getSubDictionary(DictionaryKey::CF);
+    }
+
+    public function getFilterDictionary(NameObjectStringValue $filter): ?Dictionary {
+        if (($cryptFilterDictionary = $this->getCryptFilterDictionary()) === null
+            || $cryptFilterDictionary->getTypeForKey($filter) !== Dictionary::class) {
+            return null;
+        }
+
+        return $cryptFilterDictionary->getValueForKey($filter, Dictionary::class);
     }
 }
