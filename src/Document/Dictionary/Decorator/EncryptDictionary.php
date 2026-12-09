@@ -54,12 +54,24 @@ readonly class EncryptDictionary extends DecoratedDictionary {
             ?->getBinaryString()
             ?? throw new ParseFailureException();
 
-        $binaryString = str_pad($binaryString, 32, "\x00");
-        if ($this->getStandardSecurityHandlerRevision()->value <= 4) {
-            return substr($binaryString, 0, 32);
+        $revision = $this->getStandardSecurityHandlerRevision();
+        if ($revision->value <= 4) {
+            return substr(str_pad($binaryString, 32, "\x00"), 0, 32);
         }
 
-        return $binaryString;
+        if ($revision === StandardSecurityHandlerRevision::v6) {
+            if (strlen($binaryString) === 48) {
+                return $binaryString;
+            }
+
+            if (strlen($binaryString) > 48 && trim(substr($binaryString, 48), "\x00") === '') {
+                return substr($binaryString, 0, 48);
+            }
+
+            throw new ParseFailureException(sprintf('Invalid owner password entry for revision 6, expected 48 bytes, got %d', strlen($binaryString)));
+        }
+
+        throw new ParseFailureException(sprintf('Unsupported standard security handler revision %d', $revision->value));
     }
 
     public function getUserPasswordEntry(): string {
@@ -73,12 +85,24 @@ readonly class EncryptDictionary extends DecoratedDictionary {
             ?->getBinaryString()
             ?? throw new ParseFailureException();
 
-        $binaryString = str_pad($binaryString, 32, "\x00");
-        if ($this->getStandardSecurityHandlerRevision()->value <= 4) {
-            return substr($binaryString, 0, 32);
+        $revision = $this->getStandardSecurityHandlerRevision();
+        if ($revision->value <= 4) {
+            return substr(str_pad($binaryString, 32, "\x00"), 0, 32);
         }
 
-        return $binaryString;
+        if ($revision === StandardSecurityHandlerRevision::v6) {
+            if (strlen($binaryString) === 48) {
+                return $binaryString;
+            }
+
+            if (strlen($binaryString) > 48 && trim(substr($binaryString, 48), "\x00") === '') {
+                return substr($binaryString, 0, 48);
+            }
+
+            throw new ParseFailureException(sprintf('Invalid user password entry for revision 6, expected 48 bytes, got %d', strlen($binaryString)));
+        }
+
+        throw new ParseFailureException(sprintf('Unsupported standard security handler revision %d', $revision->value));
     }
 
     public function getPValue(): int {
@@ -113,5 +137,56 @@ readonly class EncryptDictionary extends DecoratedDictionary {
         }
 
         return $cryptFilterDictionary->getValueForKey($filter, Dictionary::class);
+    }
+
+    public function getUserEncryptionKeyEntry(): string {
+        $keyType = $this->getTypeForKey(DictionaryKey::UE);
+        if ($keyType !== LiteralStringValue::class
+            && $keyType !== HexadecimalStringValue::class) {
+            throw new ParseFailureException();
+        }
+
+        $binaryString = $this->getValueForKey(DictionaryKey::UE, $keyType)
+            ?->getBinaryString()
+            ?? throw new ParseFailureException();
+        if (strlen($binaryString) !== 32) {
+            throw new ParseFailureException('User encryption key is of invalid length');
+        }
+
+        return $binaryString;
+    }
+
+    public function getOwnerEncryptionKeyEntry(): string {
+        $keyType = $this->getTypeForKey(DictionaryKey::OE);
+        if ($keyType !== LiteralStringValue::class
+            && $keyType !== HexadecimalStringValue::class) {
+            throw new ParseFailureException();
+        }
+
+        $binaryString = $this->getValueForKey(DictionaryKey::OE, $keyType)
+            ?->getBinaryString()
+            ?? throw new ParseFailureException();
+        if (strlen($binaryString) !== 32) {
+            throw new ParseFailureException('Owner encryption key is of invalid length');
+        }
+
+        return $binaryString;
+    }
+
+    public function getPermsEntry(): string {
+        $keyType = $this->getTypeForKey(DictionaryKey::PERMS);
+        if ($keyType !== LiteralStringValue::class
+            && $keyType !== HexadecimalStringValue::class) {
+            throw new ParseFailureException();
+        }
+
+        $binaryString = $this->getValueForKey(DictionaryKey::PERMS, $keyType)
+            ?->getBinaryString()
+            ?? throw new ParseFailureException();
+        if (strlen($binaryString) !== 16) {
+            throw new ParseFailureException('Perms key is of invalid length');
+        }
+
+        return $binaryString;
     }
 }
