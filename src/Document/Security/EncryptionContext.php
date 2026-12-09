@@ -2,6 +2,8 @@
 
 namespace PrinsFrank\PdfParser\Document\Security;
 
+use PrinsFrank\PdfParser\Document\Encryption\RC4;
+
 readonly class EncryptionContext {
     private string $objectEncryptionKey;
 
@@ -10,6 +12,13 @@ readonly class EncryptionContext {
         private int $objectNumber,
         private int $generationNumber,
     ) {}
+
+    public function decryptContent(string $content): string {
+        return RC4::crypt(
+            $this->getObjectEncryptionKey(),
+            $content,
+        );
+    }
 
     public function getObjectEncryptionKey(): string {
         if (isset($this->objectEncryptionKey)) {
