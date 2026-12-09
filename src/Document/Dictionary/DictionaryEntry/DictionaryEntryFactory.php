@@ -13,6 +13,7 @@ use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\DocumentAwareDictio
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\NameValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\ReferenceValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\ReferenceValueArray;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\LiteralStringValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\NameObjectStringValue;
 use PrinsFrank\PdfParser\Document\Object\CompressedObject\CompressedObject;
 use PrinsFrank\PdfParser\Document\Object\UncompressedObject\UncompressedObject;
@@ -35,7 +36,8 @@ class DictionaryEntryFactory {
             if (str_starts_with($dictionaryValue, '<') && str_ends_with($dictionaryValue, '>') && ($binaryValue = hex2bin(substr($dictionaryValue, 1, -1))) !== false) {
                 $dictionaryValue = '<' . bin2hex($encryptionContext->decryptString($binaryValue)) . '>';
             } elseif (str_starts_with($dictionaryValue, '(') && str_ends_with($dictionaryValue, ')')) {
-                $dictionaryValue = '(' . $encryptionContext->decryptString(str_replace(['\\\\', '\n', '\r', '\t', '\b', '\f', '\(', '\)'], ['\\', "\n", "\r", "\t", "\x08", "\f", '(', ')'], substr($dictionaryValue, 1, -1))) . ')';
+                $literalStringValue = LiteralStringValue::fromValue($dictionaryValue) ?? throw new ParseFailureException('Malformed literal');
+                $dictionaryValue = '(' . $encryptionContext->decryptString($literalStringValue->getBinaryString()) . ')';
             }
         }
 
