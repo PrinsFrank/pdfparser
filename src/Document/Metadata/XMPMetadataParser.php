@@ -106,6 +106,8 @@ class XMPMetadataParser {
 
         $xml = $xmlStream->read(0, $xmlStream->getSizeInBytes());
         $xml = preg_replace('/<\?xpacket\b.*?\?>/su', '', $xml) ?? $xml;
+        $xml = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $xml) ?? $xml;
+        $xml = preg_replace('/&#(?:x0*(?:[0-8bcef]|1[0-9a-f])|0*(?:[0-8]|1[4-9]|2[0-9]|3[01]));/i', '', $xml) ?? $xml;
         $xml = preg_replace('/&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[0-9a-fA-F]+;)/', '&amp;', $xml) ?? $xml;
         if (trim($xml) === '') {
             return new $FQN([]);

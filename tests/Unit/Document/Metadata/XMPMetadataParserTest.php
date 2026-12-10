@@ -48,4 +48,28 @@ class XMPMetadataParserTest extends TestCase {
             ),
         );
     }
+
+    public function testParseXMPWithInvalidControlCharacter(): void {
+        static::assertEquals(
+            new DocumentXMPMetadata([
+                'dc:title' => 'foobar',
+            ]),
+            XMPMetadataParser::parse(
+                new InMemoryStream("<dc:title>foo\x00bar</dc:title>"),
+                DocumentXMPMetadata::class,
+            ),
+        );
+    }
+
+    public function testParseXMPWithInvalidNumericCharacterReference(): void {
+        static::assertEquals(
+            new DocumentXMPMetadata([
+                'dc:title' => 'foobar',
+            ]),
+            XMPMetadataParser::parse(
+                new InMemoryStream('<dc:title>foo&#16;bar</dc:title>'),
+                DocumentXMPMetadata::class,
+            ),
+        );
+    }
 }
