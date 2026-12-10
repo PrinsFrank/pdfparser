@@ -9,6 +9,7 @@ use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Integer\IntegerValu
 use PrinsFrank\PdfParser\Document\Filter\Decode\ASCII85Decode;
 use PrinsFrank\PdfParser\Document\Filter\Decode\ASCIIHexDecode;
 use PrinsFrank\PdfParser\Document\Filter\Decode\CCITTFaxDecode;
+use PrinsFrank\PdfParser\Document\Filter\Decode\Crypt;
 use PrinsFrank\PdfParser\Document\Filter\Decode\FlateDecode;
 use PrinsFrank\PdfParser\Document\Filter\Decode\LZWFlatePredictorValue;
 use PrinsFrank\PdfParser\Document\Image\ImageType;
@@ -37,6 +38,7 @@ enum FilterNameValue: string implements NameValue {
         return match ($this) {
             self::JPX_DECODE,
             self::JBIG2_DECODE,
+            self::CRYPT, // already handled by encryption context one layer up
             self::DCT_DECODE => $content, // Don't decode JPEG content
             self::FLATE_DECODE => FlateDecode::decodeBinary(
                 $content,
