@@ -36,4 +36,16 @@ class XMPMetadataParserTest extends TestCase {
             ),
         );
     }
+
+    public function testParseXMPWithUnescapedData(): void {
+        static::assertEquals(
+            new DocumentXMPMetadata([
+                'dc:title' => 'foo&bar',
+            ]),
+            XMPMetadataParser::parse(
+                new InMemoryStream('<dc:title>foo&bar</dc:title>'),
+                DocumentXMPMetadata::class,
+            ),
+        );
+    }
 }
