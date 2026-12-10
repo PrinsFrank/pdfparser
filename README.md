@@ -19,7 +19,7 @@
 
 ## Why this library?
 
-Previously, there wasn't a PDF library that allows parsing of PDFs that was open source, MIT licensed and under active development. The PDFParser by smalot, while having been very useful over the years isn't under active development anymore. The parser of Setasign is not MIT licensed and not open source. And several other packages rely on java/js/python dependencies being installed that are called by PHP behind the scenes, losing any type information and underlying structure.
+Previously, there wasn't a PDF library that allows parsing of PDFs that was open source, MIT licensed and under active development. The PDFParser by smalot, while having been very useful over the years is now under limited maintenance. The parser of Setasign is not MIT licensed and not open source. And several other packages rely on java/js/python dependencies being installed that are called by PHP behind the scenes, losing any type information and underlying structure.
 
 Instead, this package allows for parsing of a wide variety of PDF files while not relying on external dependencies, all while being MIT licensed!
 
@@ -30,12 +30,13 @@ Instead, this package allows for parsing of a wide variety of PDF files while no
 | Speed                | On average **1.5x faster**, up to **110x faster on complex PDFs** | baseline            |
 | Memory               | On average **4.4x less memory**                                   | baseline            |
 | Success rate         | **100%** of test files                                            | 95.3%               |
-| Encrypted PDFs       | Yes, supported! RC4 and AESv2                                     | Not supported       |
-| Extract as markdown  | Yes, including: Headings, Bold, Italic, Links!                    | No                  |
+| Encrypted PDFs       | Yes: RC4, AESv2 and AESv3                                         | Not supported       |
+| Extract as markdown  | Yes, including: headings, bold, italic, and links                 | No                  |
 | Multi-column support | Yes                                                               | No                  |
 | PHP version          | PHP 8.1+                                                          | PHP 7.1+            |
 | Active development   | Yes                                                               | Limited maintenance |
 | PHPStan Level        | 10 (max)                                                          | 3                   |
+| License              | MIT                                                               | LGPL-3.0            |
 
 <details>
     <summary>View detailed benchmark results</summary>
@@ -112,7 +113,7 @@ To open a PDF file, you'll first need to load it and retrieve a `Document` objec
 Parsing a PDF from a file directly is the easiest option. To do so, simply call the `parseFile` method on a `PdfParser` instance:
 
 ```php
-use PrinsFrank\PdfParser;
+use PrinsFrank\PdfParser\PdfParser;
 
 $document = (new PdfParser())
     ->parseFile(dirname(__DIR__, 3) . '/path/to/file.pdf');
@@ -122,10 +123,10 @@ By default, this loads the file into memory while parsing. This greatly improves
 
 ### Parsing PDF from string
 
-It is also possible to parse a PDF from a string in a variable. To do so, pass the string as an argument for the `parseFile` method on a `PdfParser` instance.
+It is also possible to parse a PDF from a string in a variable. To do so, pass the string as an argument for the `parseString` method on a `PdfParser` instance.
 
 ```php
-use PrinsFrank\PdfParser;
+use PrinsFrank\PdfParser\PdfParser;
 
 $pdfAsString = file_get_contents(dirname(__DIR__, 3) . '/path/to/file.pdf');
 
