@@ -23,6 +23,14 @@ class ReferenceValueTest extends TestCase {
         );
         static::assertEquals(
             new ReferenceValue(42, 0),
+            ReferenceValue::fromValue('042 0 R'),
+        );
+        static::assertEquals(
+            new ReferenceValue(42, 1),
+            ReferenceValue::fromValue('042 01 R'),
+        );
+        static::assertEquals(
+            new ReferenceValue(42, 0),
             ReferenceValue::fromValue('42   0    R'),
             'Reference value parts should be separated by whitespace, but any whitespace is allowed, see 7.3.10',
         );

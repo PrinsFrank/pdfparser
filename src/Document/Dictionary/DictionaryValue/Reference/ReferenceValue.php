@@ -30,12 +30,14 @@ readonly class ReferenceValue implements DictionaryValue {
         }
 
         $referenceObjectNumberAsInt = (int) $referenceParts[0];
-        if ((string) $referenceObjectNumberAsInt !== $referenceParts[0]) {
+        if ((string) $referenceObjectNumberAsInt !== $referenceParts[0]
+            && (string) $referenceObjectNumberAsInt !== ltrim($referenceParts[0], '0')) {
             return null;
         }
 
         $referenceVersionNumberAsInt = (int) $referenceParts[1];
-        if ((string) $referenceVersionNumberAsInt !== $referenceParts[1]) {
+        if ((string) $referenceVersionNumberAsInt !== $referenceParts[1]
+            && (string) $referenceVersionNumberAsInt !== ltrim($referenceParts[1], '0')) {
             return null;
         }
 
