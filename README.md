@@ -33,10 +33,12 @@ Instead, this package allows for parsing of a wide variety of PDF files while no
 | Encrypted PDFs       | Yes: RC4, AESv2 and AESv3                                         | Not supported       |
 | Extract as markdown  | Yes, including: headings, bold, italic, and links                 | No                  |
 | Multi-column support | Yes                                                               | No                  |
-| PHP version          | PHP 8.1+                                                          | PHP 7.1+            |
 | Active development   | Yes                                                               | Limited maintenance |
 | PHPStan Level        | 10 (max)                                                          | 3                   |
 | License              | MIT                                                               | LGPL-3.0            |
+
+This library supports the oldest PHP version that is still [officially supported and receives security fixes](https://www.php.net/supported-versions.php).
+That is currently PHP 8.1. Support for older versions is dropped as soon as the version loses security support, allowing this library to use modern features.
 
 <details>
     <summary>View detailed benchmark results</summary>
