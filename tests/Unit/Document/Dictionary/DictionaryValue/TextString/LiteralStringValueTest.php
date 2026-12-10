@@ -175,6 +175,29 @@ class LiteralStringValueTest extends TestCase {
         );
     }
 
+    public function testGetTextWithEscapedBackslash(): void {
+        static::assertSame(
+            '\\n',
+            (new LiteralStringValue('\\\\n'))->getText(),
+        );
+        static::assertSame(
+            '\\b',
+            (new LiteralStringValue('\\\\b'))->getText(),
+        );
+        static::assertSame(
+            'a)b',
+            (new LiteralStringValue('a\)b'))->getText(),
+        );
+        static::assertSame(
+            'a\)b)c',
+            (new LiteralStringValue('a\\\\\)b)c'))->getText(),
+        );
+        static::assertSame(
+            'a\\\)b)c',
+            (new LiteralStringValue('a\\\\\\\\)b)c'))->getText(),
+        );
+    }
+
     /** @see 7.9.2.2 Text string type — UTF-16BE with a leading byte order mark */
     public function testGetTextConvertsUTF16BEToUTF8(): void {
         static::assertSame(

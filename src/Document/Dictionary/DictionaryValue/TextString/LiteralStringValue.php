@@ -44,11 +44,26 @@ readonly class LiteralStringValue implements DictionaryValue {
             $value,
         ) ?? throw new ParseFailureException();
 
-        return str_replace(
-            ['\\\\', '\n', '\r', '\t', '\b', '\f', '\(', '\)'],
-            ['\\', "\n", "\r", "\t", "\x08", "\f", '(', ')'],
+        return preg_replace_callback(
+            '/(\\\\+)([()\\\\nrtbf])/',
+            static function (array $matches): string {
+                $nrOfBackslashes = strlen($matches[1]);
+                $decodedSlashes = str_repeat('\\', intdiv($nrOfBackslashes, 2));
+                if ($nrOfBackslashes % 2 === 0) {
+                    return $decodedSlashes . $matches[2];
+                }
+
+                return $decodedSlashes . match ($matches[2]) {
+                    '(', ')', '\\' => $matches[2],
+                    'n' => "\n",
+                    'r' => "\r",
+                    't' => "\t",
+                    'b' => "\x08",
+                    'f' => "\f",
+                };
+            },
             $value,
-        );
+        ) ?? throw new ParseFailureException();
     }
 
     /** @return list<int> */
