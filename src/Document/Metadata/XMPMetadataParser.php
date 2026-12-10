@@ -26,6 +26,10 @@ class XMPMetadataParser {
             throw new RuntimeException('Parsing XMP metadata requires the ext-xml PHP extension');
         }
 
+        if ($xmlStream->getSizeInBytes() === 0) {
+            return new $FQN([]);
+        }
+
         /** @var array<string, XMPValue> $values */
         $values = [];
         $value = '';
@@ -100,7 +104,13 @@ class XMPMetadataParser {
             },
         );
 
-        if (xml_parse($xmlParser, $xmlStream->read(0, $xmlStream->getSizeInBytes()), true) === 0) {
+        $xml = $xmlStream->read(0, $xmlStream->getSizeInBytes());
+        $xml = preg_replace('/<\?xpacket\b.*?\?>/su', '', $xml) ?? $xml;
+        if (trim($xml) === '') {
+            return new $FQN([]);
+        }
+
+        if (xml_parse($xmlParser, $xml, true) === 0) {
             throw new ParseFailureException('Unable to parse XMP metadata');
         }
 
