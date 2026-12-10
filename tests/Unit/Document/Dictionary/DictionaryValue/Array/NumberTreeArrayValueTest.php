@@ -10,6 +10,7 @@ use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKey;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\NumberTreeArrayValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Integer\IntegerValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\NumberingStyleNameValue;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\ReferenceValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\LiteralStringValue;
 
 #[CoversClass(NumberTreeArrayValue::class)]
@@ -69,6 +70,27 @@ class NumberTreeArrayValueTest extends TestCase {
                 ],
             ),
             NumberTreeArrayValue::fromValue('[0<</S/r>>4<</S/D>>7<</S/D/P( A- )/St 8>>]'),
+        );
+    }
+
+    public function testAcceptsReferencesInNumberTree(): void {
+        static::assertEquals(
+            new NumberTreeArrayValue([42 => new ReferenceValue(42, 0)]),
+            NumberTreeArrayValue::fromValue(
+                '[42 42 0 R]',
+            ),
+        );
+    }
+
+    public function testAcceptsReferencesAndDictionariesMixedInNumberTree(): void {
+        static::assertEquals(
+            new NumberTreeArrayValue([
+                42 => new ReferenceValue(42, 0),
+                43 => new Dictionary(null, new DictionaryEntry(DictionaryKey::S, NumberingStyleNameValue::LowerCaseRomanNumerals)),
+            ]),
+            NumberTreeArrayValue::fromValue(
+                '[42 42 0 R 43 <</S/r>>]',
+            ),
         );
     }
 }
