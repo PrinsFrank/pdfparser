@@ -1241,7 +1241,7 @@ enum DictionaryKey: string implements DictionaryKeyInterface {
             self::VERSION => [Version::class, IntegerValue::class, FloatValue::class],
             self::VERTICES => [ArrayValue::class],
             self::VERTICES_PER_ROW => [IntegerValue::class],
-            self::VIEW => [Dictionary::class, ViewNameValue::class],
+            self::VIEW => [Dictionary::class, ViewNameValue::class, ArrayValue::class],
             self::VIEW_AREA => [HexadecimalStringValue::class, LiteralStringValue::class, NameObjectStringValue::class],
             self::VIEW_CLIP => [HexadecimalStringValue::class, LiteralStringValue::class, NameObjectStringValue::class],
             self::VIEWER_PREFERENCES => [Dictionary::class],
