@@ -7,6 +7,7 @@ use PrinsFrank\PdfParser\Document\Dictionary\Dictionary;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKey;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\ArrayValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\FilterNameValue;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\TypeNameValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\ReferenceValue;
 use PrinsFrank\PdfParser\Document\Document;
 use PrinsFrank\PdfParser\Document\Security\EncryptionContext;
@@ -25,7 +26,8 @@ class CompressedObjectContentParser {
      */
     public static function parseBinary(?EncryptionContext $encryptionContext, Stream|Document $context, int $startPos, int $nrOfBytes, Dictionary $dictionary): Stream {
         $binaryStreamContent = ($context instanceof Document ? $context->stream : $context)->read($startPos, $nrOfBytes);
-        if ($encryptionContext !== null) {
+        if ($encryptionContext !== null
+            && ($dictionary->getType() === TypeNameValue::METADATA && $context instanceof Document && ($context->getEncryptDictionary()?->isMetadataEncrypted() ?? true) === false) === false) {
             $binaryStreamContent = $encryptionContext->decryptStream($binaryStreamContent);
         }
 
