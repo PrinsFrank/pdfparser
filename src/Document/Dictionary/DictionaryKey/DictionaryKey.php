@@ -689,7 +689,7 @@ enum DictionaryKey: string implements DictionaryKeyInterface {
             self::ALTERNATES => [DictionaryArrayValue::class],
             self::AN => [Dictionary::class],
             self::ANGLE => [IntegerValue::class, FloatValue::class],
-            self::ANNOTATION => [Dictionary::class],
+            self::ANNOTATION => [Dictionary::class, NameObjectStringValue::class],
             self::ANNOTATIONS => [IntegerValue::class],
             self::ANNOTS => [DictionaryArrayValue::class, ArrayValue::class],
             self::ANTI_ALIAS => [BooleanValue::class],
