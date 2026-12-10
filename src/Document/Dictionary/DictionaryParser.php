@@ -105,10 +105,10 @@ class DictionaryParser {
                 $newContext = $currentContext === DictionaryParseContext::VALUE_IN_SQUARE_BRACKETS ? DictionaryParseContext::VALUE_IN_PARENTHESES_IN_SQUARE_BRACKETS : DictionaryParseContext::VALUE_IN_PARENTHESES;
                 $nestingContext->setContext($newContext);
                 $currentContext = $newContext;
-            } elseif ($char === ')' && $previousChar !== '\\' && $currentContext === DictionaryParseContext::VALUE_IN_PARENTHESES_IN_SQUARE_BRACKETS) {
+            } elseif ($char === ')' && self::isEscaped($rawStream, $index) === false && $currentContext === DictionaryParseContext::VALUE_IN_PARENTHESES_IN_SQUARE_BRACKETS) {
                 $nestingContext->setContext(DictionaryParseContext::VALUE_IN_SQUARE_BRACKETS);
                 $currentContext = DictionaryParseContext::VALUE_IN_SQUARE_BRACKETS;
-            } elseif ($char === ')' && $previousChar !== '\\' && $currentContext === DictionaryParseContext::VALUE_IN_PARENTHESES) {
+            } elseif ($char === ')' && self::isEscaped($rawStream, $index) === false && $currentContext === DictionaryParseContext::VALUE_IN_PARENTHESES) {
                 $nestingContext->setContext(DictionaryParseContext::VALUE);
                 $currentContext = DictionaryParseContext::VALUE;
             } elseif ($char === '[' && ($currentContext === DictionaryParseContext::KEY || $currentContext === DictionaryParseContext::KEY_VALUE_SEPARATOR || $currentContext === DictionaryParseContext::VALUE || $currentContext === DictionaryParseContext::VALUE_IN_SQUARE_BRACKETS)) {
@@ -161,6 +161,19 @@ class DictionaryParser {
         }
 
         return DictionaryFactory::fromArray($object, $encryptionContext, $dictionaryArray);
+    }
+
+    private static function isEscaped(string $rawStream, int $position): bool {
+        if ($position === 0) {
+            return false;
+        }
+
+        $backslashCount = 0;
+        for ($index = $position - 1; $index >= 0 && $rawStream[$index] === '\\'; $index--) {
+            $backslashCount++;
+        }
+
+        return $backslashCount % 2 === 1;
     }
 
     /** @param array<string, mixed> $dictionaryArray */

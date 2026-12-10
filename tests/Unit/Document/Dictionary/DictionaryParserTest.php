@@ -727,4 +727,17 @@ class DictionaryParserTest extends TestCase {
             DictionaryParser::parse(null, null, $stream, 0, $stream->getSizeInBytes()),
         );
     }
+
+    public function testEscapedBackslashInStringLiteral(): void {
+        $stream = new InMemoryStream('<< /O (abc\\\\) /P -1340 /U (def\\\\) >>');
+        static::assertEquals(
+            new Dictionary(
+                null,
+                new DictionaryEntry(DictionaryKey::O, new LiteralStringValue('abc\\\\')),
+                new DictionaryEntry(DictionaryKey::P, new IntegerValue(-1340)),
+                new DictionaryEntry(DictionaryKey::U, new LiteralStringValue('def\\\\')),
+            ),
+            DictionaryParser::parse(null, null, $stream, 0, $stream->getSizeInBytes()),
+        );
+    }
 }
