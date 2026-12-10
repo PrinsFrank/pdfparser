@@ -5,6 +5,7 @@ namespace PrinsFrank\PdfParser\Tests\Unit;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use PrinsFrank\PdfParser\Exception\InvalidArgumentException;
+use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\PdfParser;
 
 #[CoversClass(PdfParser::class)]
@@ -59,5 +60,11 @@ class PdfParserTest extends TestCase {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Failed to open file at path "oeuoeu"');
         (new PdfParser())->parseFile('oeuoeu');
+    }
+
+    public function testParseEmptyFile(): void {
+        $this->expectException(ParseFailureException::class);
+        $this->expectExceptionMessage('Unexpected start of file format. is this a pdf?');
+        (new PdfParser())->parseString('');
     }
 }

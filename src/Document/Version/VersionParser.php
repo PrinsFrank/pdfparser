@@ -12,7 +12,8 @@ class VersionParser {
     /** @throws ParseFailureException */
     public static function parse(Stream $stream): Version {
         $startOfFile = 0;
-        if ($stream->read(0, Marker::VERSION->length()) !== Marker::VERSION->value
+        if ($stream->getSizeInBytes() < Marker::VERSION->length()
+            || $stream->read(0, Marker::VERSION->length()) !== Marker::VERSION->value
             && ($startOfFile = $stream->firstPos(Marker::VERSION, 1, $stream->getSizeInBytes())) === null) {
             throw new ParseFailureException('Unexpected start of file format. is this a pdf?');
         }
