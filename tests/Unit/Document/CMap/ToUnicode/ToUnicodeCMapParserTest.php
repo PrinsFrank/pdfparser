@@ -101,6 +101,54 @@ class ToUnicodeCMapParserTest extends TestCase {
         );
     }
 
+    public function testParseBFCharWithWhitespaceInHexStrings(): void {
+        $stream = new InMemoryStream(
+            <<<EOD
+            begincmap
+            1 begincodespacerange
+            <00 00> < FF FF >
+            endcodespacerange
+            1 beginbfchar
+            <00 03> <0009 000d 0020 00a0>
+            endbfchar
+            endcmap
+            EOD,
+        );
+        static::assertEquals(
+            new ToUnicodeCMap(
+                [new CodeSpaceRange(0x0000, 0xFFFF)],
+                2,
+                new BFChar(0x0003, '0009000d002000a0'),
+            ),
+            ToUnicodeCMapParser::parse($stream, 0, $stream->getSizeInBytes()),
+        );
+    }
+
+    public function testParseBFRangeWithWhitespaceInHexStrings(): void {
+        $stream = new InMemoryStream(
+            <<<EOD
+            begincmap
+            1 begincodespacerange
+            < 0000 > < FFFF >
+            endcodespacerange
+            2 beginbfrange
+            <00 20> <00 22> <00 41 00 42>
+            <00 30> <00 31> [ <00 66 00 66> <00 66 00 69> ]
+            endbfrange
+            endcmap
+            EOD,
+        );
+        static::assertEquals(
+            new ToUnicodeCMap(
+                [new CodeSpaceRange(0x0000, 0xFFFF)],
+                2,
+                new BFRange(0x20, 0x22, ['00410042']),
+                new BFRange(0x30, 0x31, ['00660066', '00660069']),
+            ),
+            ToUnicodeCMapParser::parse($stream, 0, $stream->getSizeInBytes()),
+        );
+    }
+
     public function testParseEmptyBFChar(): void {
         $stream = new InMemoryStream(
             <<<EOD

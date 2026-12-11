@@ -23,15 +23,19 @@ class ToUnicodeCMapParser {
                 continue;
             }
 
-            if (preg_match('/^\s*<\s*(?P<start>[0-9a-fA-F]+)\s*>\s*<\s*(?P<end>[0-9a-fA-F]+)\s*>\s*$/', $codeSpaceRangeSectionStringLine, $matchesSpaceRange) !== 1) {
+            if (preg_match('/^\s*<(?P<start>[0-9a-fA-F\s]+)>\s*<(?P<end>[0-9a-fA-F\s]+)>\s*$/', $codeSpaceRangeSectionStringLine, $matchesSpaceRange) !== 1) {
                 throw new ParseFailureException('Unrecognized codespacerange format');
             }
 
-            if (strlen($matchesSpaceRange['start']) !== strlen($matchesSpaceRange['end'])) {
-                throw new ParseFailureException(sprintf('Start(%s) and end(%s) of codespacerange don\'t have the same number of bytes', $matchesSpaceRange['start'], $matchesSpaceRange['end']));
+            if (($start = self::stripWhitespace($matchesSpaceRange['start'])) === '' || ($end = self::stripWhitespace($matchesSpaceRange['end'])) === '') {
+                throw new ParseFailureException('Unrecognized codespacerange format');
             }
 
-            if (($strlen = strlen($matchesSpaceRange['start'])) % 2 !== 0 || !is_int($byteSizeRange = $strlen / 2)) {
+            if (strlen($start) !== strlen($end)) {
+                throw new ParseFailureException(sprintf('Start(%s) and end(%s) of codespacerange don\'t have the same number of bytes', $start, $end));
+            }
+
+            if (($strlen = strlen($start)) % 2 !== 0 || !is_int($byteSizeRange = $strlen / 2)) {
                 throw new ParseFailureException(sprintf('Codespaceranges must be an even number of hex digits, got %d', $strlen));
             }
 
@@ -40,7 +44,7 @@ class ToUnicodeCMapParser {
             }
 
             $byteSize = $byteSizeRange;
-            $codeSpaceRanges[] = new CodeSpaceRange((int) hexdec($matchesSpaceRange['start']), (int) hexdec($matchesSpaceRange['end']));
+            $codeSpaceRanges[] = new CodeSpaceRange((int) hexdec($start), (int) hexdec($end));
         }
 
         /** @var array<int, list<BFRange|BFChar>> $bfCharRangeInfo where the first index is used to track the position of the element in the CMap */
@@ -55,7 +59,7 @@ class ToUnicodeCMapParser {
             }
 
             foreach ($matchesBFChar as $matchBFChar) {
-                $bfCharRangeInfo[$beginBFCharPos][] = new BFChar((int) hexdec(trim($matchBFChar['source'])), trim($matchBFChar['destination']));
+                $bfCharRangeInfo[$beginBFCharPos][] = new BFChar((int) hexdec(self::stripWhitespace($matchBFChar['source'])), self::stripWhitespace($matchBFChar['destination']));
             }
             $lastPos = $endBFCharPos;
         }
@@ -71,15 +75,15 @@ class ToUnicodeCMapParser {
             foreach ($matchesBFRange as $matchBFRange) {
                 $targetString = trim($matchBFRange['targetString']);
                 if (str_starts_with($targetString, '[') && str_ends_with($targetString, ']')) {
-                    preg_match_all('/<\s*([^> ]+)\s*>/', $targetString, $hexMatches);
-                    $targetValues = $hexMatches[1];
+                    preg_match_all('/<([^>]+)>/', $targetString, $hexMatches);
+                    $targetValues = array_map(self::stripWhitespace(...), $hexMatches[1]);
                 } else {
-                    $targetValues = [trim($targetString, '<> ')];
+                    $targetValues = [self::stripWhitespace(trim($targetString, '<>'))];
                 }
 
                 $bfCharRangeInfo[$beginBFRangePos][] = new BFRange(
-                    (int) hexdec(trim($matchBFRange['start'])),
-                    (int) hexdec(trim($matchBFRange['end'])),
+                    (int) hexdec(self::stripWhitespace($matchBFRange['start'])),
+                    (int) hexdec(self::stripWhitespace($matchBFRange['end'])),
                     $targetValues,
                 );
             }
@@ -92,5 +96,9 @@ class ToUnicodeCMapParser {
             $byteSize !== null ? $byteSize : 2,
             ...array_merge(...$bfCharRangeInfo),
         );
+    }
+
+    private static function stripWhitespace(string $hex): string {
+        return preg_replace('/[\x00\s]+/', '', $hex) ?? throw new ParseFailureException('An error occurred while stripping whitespace from hex string');
     }
 }
