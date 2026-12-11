@@ -89,7 +89,12 @@ $document->getMarkdown();
 
 ## 💖 Sponsorship
 
-If you depend on this package and want to support its maintenance, please consider sponsoring me. I'll continue maintaining and releasing updates regardless, but [sponsorships](https://github.com/sponsors/PrinsFrank) help cover the time it takes to review changes and keep everything accurate.
+If you depend on this package and want to support its maintenance, please consider [sponsoring me](https://github.com/sponsors/PrinsFrank). I'll continue maintaining and releasing updates regardless, but sponsorships help cover the time it takes to review changes and keep everything accurate.
+
+For companies using `prinsfrank/pdfparser` commercially, sponsorship options include:
+
+- Monthly commercial PDF extraction support
+- A one-time PDF compatibility audit for validating real-world PDF files against the parser
 
 ## Safely parsing untrusted PDFs
 
