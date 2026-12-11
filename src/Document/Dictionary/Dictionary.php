@@ -156,9 +156,10 @@ readonly class Dictionary {
         }
 
         if ($subDictionaryType === ReferenceValue::class) {
-            return ($this->getObjectForReference($dictionaryKey) ?? throw new ParseFailureException())
-                ->getDictionary()
-                ->dictionary;
+            return $this->getObjectForReference($dictionaryKey)
+                ?->getDictionary()
+                ->dictionary
+                ?? new Dictionary(null);
         }
 
         throw new ParseFailureException(sprintf('Invalid type "%s" for subDictionary', $subDictionaryType));
