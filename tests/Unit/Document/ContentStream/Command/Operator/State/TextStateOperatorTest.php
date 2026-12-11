@@ -25,6 +25,22 @@ class TextStateOperatorTest extends TestCase {
             new TextState($fontMock, -12, 0, 0, 100, 0, 0, 0),
             TextStateOperator::FONT_SIZE->applyToTextState('/F0 -12', new TextState(null, null), $page, null),
         );
+        static::assertEquals(
+            new TextState($fontMock, 12, 0, 0, 100, 0, 0, 0),
+            TextStateOperator::FONT_SIZE->applyToTextState('/F0 +12', new TextState(null, null), $page, null),
+        );
+        static::assertEquals(
+            new TextState($fontMock, .12, 0, 0, 100, 0, 0, 0),
+            TextStateOperator::FONT_SIZE->applyToTextState('/F0 .12', new TextState(null, null), $page, null),
+        );
+        static::assertEquals(
+            new TextState($fontMock, .12, 0, 0, 100, 0, 0, 0),
+            TextStateOperator::FONT_SIZE->applyToTextState('/F0 +.12', new TextState(null, null), $page, null),
+        );
+        static::assertEquals(
+            new TextState($fontMock, -.12, 0, 0, 100, 0, 0, 0),
+            TextStateOperator::FONT_SIZE->applyToTextState('/F0 -.12', new TextState(null, null), $page, null),
+        );
 
         $page = $this->createMock(Page::class);
         $page->expects(self::atLeastOnce())->method('getFont')->with(new NameObjectStringValue('F2+0'))->willReturn($fontMock = $this->createMock(Font::class));
