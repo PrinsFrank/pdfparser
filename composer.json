@@ -1,6 +1,7 @@
 {
     "name": "prinsfrank/pdfparser",
-    "description": "PHP library to Read and extract text & images from PDFs - Fast & Low memory - Built from scratch",
+    "description": "PHP library to Read and extract text, markdown, metadata & images from PDFs - Fast & Low memory - Built from scratch",
+    "keywords": ["PDF", "parser", "parse", "extract", "extraction", "markdown", "images", "XMP", "metadata"],
     "type": "library",
     "license": "MIT",
     "autoload": {
@@ -46,5 +47,24 @@
         "platform": {
             "php": "8.2"
         }
-    }
+    },
+    "authors": [
+        {
+            "name": "Frank Prins",
+            "email": "pdfparser@prinsfrank.nl",
+            "homepage": "https://prinsfrank.nl",
+            "role": "Developer"
+        }
+    ],
+    "support": {
+        "email": "pdfparser@prinsfrank.nl",
+        "issues": "https://github.com/PrinsFrank/pdfparser/issues",
+        "security": "https://github.com/PrinsFrank/pdfparser/security"
+    },
+    "funding": [
+        {
+            "type": "github",
+            "url": "https://github.com/sponsors/PrinsFrank/"
+        }
+    ]
 }
