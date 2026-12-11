@@ -11,7 +11,7 @@
 [![PHPStan Level](https://img.shields.io/badge/PHPStan-level%2010-brightgreen.svg?style=flat)](https://github.com/PrinsFrank/pdfparser/blob/main/phpstan.neon)
 [![](https://img.shields.io/static/v1?label=Sponsor&message=%E2%9D%A4&logo=GitHub&color=%23fe8e86)](https://github.com/sponsors/PrinsFrank)
 
-> **1.5x faster** and **4.4x less memory** than smalot/pdfparser. Actively maintained, MIT licensed, and built from scratch for PHP8.1+
+> [Drop-in replacement for `smalot/pdfparser` text extraction](./docs/guides/migrating-from-smalot-pdfparser.md), with markdown output, encrypted PDF support, multi-column support, and more. **1.5x faster** and **4.4x less memory** on average. Actively maintained, MIT licensed, and built from scratch for PHP 8.2+
 
 > :owl: This library is written by a human who understands all of its code. As such, it is small enough for a person to have a mental image of it, and no cognitive offloading is needed. AI-generated PRs are not rejected outright, but they should be [small and focused](CONTRIBUTING.md).
 
@@ -19,11 +19,11 @@
 
 ## Why this library?
 
-Previously, there wasn't a PDF library that allows parsing of PDFs that was open source, MIT licensed and under active development. The PDFParser by smalot, while having been very useful over the years is now under limited maintenance. The parser of Setasign is not MIT licensed and not open source. And several other packages rely on java/js/python dependencies being installed that are called by PHP behind the scenes, losing any type information and underlying structure.
+Previously, there wasn't a PHP PDF parser that was open source, MIT licensed, and under active development. The PDFParser by smalot has been very useful over the years, but is now under limited maintenance. The parser by Setasign is not MIT licensed and not open source. And several other packages rely on Java, JavaScript or Python dependencies being installed that are called by PHP behind the scenes, losing any type information and underlying structure.
 
 Instead, this package allows for parsing of a wide variety of PDF files while not relying on external dependencies, all while being MIT licensed!
 
-## Comparison with `smalot/pdfparser`
+## Why switch from `smalot/pdfparser`?
 
 | Metric               | prinsfrank/pdfparser                                              | smalot/pdfparser    |
 |----------------------|-------------------------------------------------------------------|---------------------|
@@ -38,7 +38,7 @@ Instead, this package allows for parsing of a wide variety of PDF files while no
 | License              | MIT                                                               | LGPL-3.0            |
 
 This library supports the oldest PHP version that is still [officially supported and receives security fixes](https://www.php.net/supported-versions.php).
-That is currently PHP 8.1. Support for older versions is dropped as soon as the version loses security support, allowing this library to use modern features.
+That is currently PHP 8.2. Support for older versions is dropped as soon as the version loses security support, allowing this library to use modern features.
 
 <details>
     <summary>View detailed benchmark results</summary>
@@ -50,9 +50,11 @@ That is currently PHP 8.1. Support for older versions is dropped as soon as the 
 
 Or see the [benchmark repository](https://github.com/PrinsFrank/pdfparser-benchmarks) for more details.
 
+For migration instructions, see the [dedicated guide](./docs/guides/migrating-from-smalot-pdfparser.md). For basic text extraction, migrating usually only requires changing the parser class from `\Smalot\PdfParser\Parser` to `\PrinsFrank\PdfParser\PdfParser`.
+
 ## Setup
 
-To start right away, run the following command in your composer project;
+To start right away, run the following command in your Composer project:
 
 ```bash
 composer require prinsfrank/pdfparser
@@ -65,7 +67,7 @@ composer require prinsfrank/pdfparser
     <code>require 'phar://pdfparser.phar/vendor/autoload.php';</code>
 </details>
 
-The most common use case - extracting text from a document - is then just as simple as this;
+The most common use case - extracting text from a document - is then just as simple as this:
 
 ```php
 use PrinsFrank\PdfParser\PdfParser;
@@ -205,5 +207,6 @@ $object->getDictionary(\PrinsFrank\PdfParser\Document\Dictionary\Decorator\Infor
 
 To learn more about common use cases, check out these guides:
 
+- [Migrating from `smalot/pdfparser`](./docs/guides/migrating-from-smalot-pdfparser.md)
 - [Extracting Images](./docs/guides/extracting-images.md)
 - [Retrieving document metadata](./docs/guides/retrieving-document-metadata.md)
