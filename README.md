@@ -196,8 +196,14 @@ In practice, most dictionaries are of a certain subtype. As such, this library c
 
 If you expect a dictionary to be of a certain type, you can retrieve the decorated object by supplying the expected decorator as an argument for the `getDictionary` method:
 
-
 ```php
 /** @var \PrinsFrank\PdfParser\Document\Object\CompressedObject\CompressedObject $object */
 $object->getDictionary(\PrinsFrank\PdfParser\Document\Dictionary\Decorator\InformationDictionary::class);
 ```
+
+## Guides
+
+To learn more about common use cases, check out these guides:
+
+- [Extracting Images](./docs/guides/extracting-images.md)
+- [Retrieving document metadata](./docs/guides/retrieving-document-metadata.md)
