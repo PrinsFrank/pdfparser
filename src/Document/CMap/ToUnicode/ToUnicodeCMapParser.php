@@ -2,6 +2,7 @@
 
 namespace PrinsFrank\PdfParser\Document\CMap\ToUnicode;
 
+use PrinsFrank\PdfParser\Document\Generic\Character\WhitespaceCharacter;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Exception\PdfParserException;
 use PrinsFrank\PdfParser\Stream\Stream;
@@ -23,15 +24,15 @@ class ToUnicodeCMapParser {
                 continue;
             }
 
-            if (preg_match('/^\s*<\s*(?P<start>[0-9a-fA-F]+)\s*>\s*<\s*(?P<end>[0-9a-fA-F]+)\s*>\s*$/', $codeSpaceRangeSectionStringLine, $matchesSpaceRange) !== 1) {
+            if (preg_match('/^\s*<\s*(?P<start>[0-9a-f]+[0-9a-f\s]*)>\s*<\s*(?P<end>[0-9a-f]+[0-9a-f\s]*)>\s*$/i', $codeSpaceRangeSectionStringLine, $matchesSpaceRange) !== 1) {
                 throw new ParseFailureException('Unrecognized codespacerange format');
             }
 
-            if (strlen($matchesSpaceRange['start']) !== strlen($matchesSpaceRange['end'])) {
-                throw new ParseFailureException(sprintf('Start(%s) and end(%s) of codespacerange don\'t have the same number of bytes', $matchesSpaceRange['start'], $matchesSpaceRange['end']));
+            if (strlen($start = str_replace(WhitespaceCharacter::values(), '', $matchesSpaceRange['start'])) !== strlen($end = str_replace(WhitespaceCharacter::values(), '', ($matchesSpaceRange['end'])))) {
+                throw new ParseFailureException(sprintf('Start(%s) and end(%s) of codespacerange don\'t have the same number of bytes', $start, $end));
             }
 
-            if (($strlen = strlen($matchesSpaceRange['start'])) % 2 !== 0 || !is_int($byteSizeRange = $strlen / 2)) {
+            if (($strlen = strlen($start)) % 2 !== 0 || !is_int($byteSizeRange = $strlen / 2) || $byteSizeRange === 0) {
                 throw new ParseFailureException(sprintf('Codespaceranges must be an even number of hex digits, got %d', $strlen));
             }
 
@@ -40,7 +41,7 @@ class ToUnicodeCMapParser {
             }
 
             $byteSize = $byteSizeRange;
-            $codeSpaceRanges[] = new CodeSpaceRange((int) hexdec($matchesSpaceRange['start']), (int) hexdec($matchesSpaceRange['end']));
+            $codeSpaceRanges[] = new CodeSpaceRange((int) hexdec($start), (int) hexdec($end));
         }
 
         /** @var array<int, list<BFRange|BFChar>> $bfCharRangeInfo where the first index is used to track the position of the element in the CMap */
@@ -55,7 +56,7 @@ class ToUnicodeCMapParser {
             }
 
             foreach ($matchesBFChar as $matchBFChar) {
-                $bfCharRangeInfo[$beginBFCharPos][] = new BFChar((int) hexdec(trim($matchBFChar['source'])), trim($matchBFChar['destination']));
+                $bfCharRangeInfo[$beginBFCharPos][] = new BFChar((int) hexdec(str_replace(WhitespaceCharacter::values(), '', $matchBFChar['source'])), str_replace(WhitespaceCharacter::values(), '', $matchBFChar['destination']));
             }
             $lastPos = $endBFCharPos;
         }
@@ -71,15 +72,15 @@ class ToUnicodeCMapParser {
             foreach ($matchesBFRange as $matchBFRange) {
                 $targetString = trim($matchBFRange['targetString']);
                 if (str_starts_with($targetString, '[') && str_ends_with($targetString, ']')) {
-                    preg_match_all('/<\s*([^> ]+)\s*>/', $targetString, $hexMatches);
-                    $targetValues = $hexMatches[1];
+                    preg_match_all('/<\s*([^>]+)>/', $targetString, $hexMatches);
+                    $targetValues = array_map(fn(string $string) => str_replace(WhitespaceCharacter::values(), '', $string), $hexMatches[1]);
                 } else {
-                    $targetValues = [trim($targetString, '<> ')];
+                    $targetValues = [str_replace(WhitespaceCharacter::values(), '', rtrim(ltrim($targetString, '<'), '>'))];
                 }
 
                 $bfCharRangeInfo[$beginBFRangePos][] = new BFRange(
-                    (int) hexdec(trim($matchBFRange['start'])),
-                    (int) hexdec(trim($matchBFRange['end'])),
+                    (int) hexdec(str_replace(WhitespaceCharacter::values(), '', rtrim(ltrim($matchBFRange['start'], '<'), '>'))),
+                    (int) hexdec(str_replace(WhitespaceCharacter::values(), '', rtrim(ltrim($matchBFRange['end'], '<'), '>'))),
                     $targetValues,
                 );
             }

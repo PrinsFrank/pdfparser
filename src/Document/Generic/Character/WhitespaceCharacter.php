@@ -25,4 +25,9 @@ enum WhitespaceCharacter: string {
     case FORM_FEED = "\f";
     case CARRIAGE_RETURN = "\r";
     case SPACE = "\040";
+
+    /** @return list<string> */
+    public static function values(): array {
+        return array_map(fn(self $self) => $self->value, self::cases());
+    }
 }
