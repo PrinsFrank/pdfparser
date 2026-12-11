@@ -11,7 +11,7 @@
 [![PHPStan Level](https://img.shields.io/badge/PHPStan-level%2010-brightgreen.svg?style=flat)](https://github.com/PrinsFrank/pdfparser/blob/main/phpstan.neon)
 [![](https://img.shields.io/static/v1?label=Sponsor&message=%E2%9D%A4&logo=GitHub&color=%23fe8e86)](https://github.com/sponsors/PrinsFrank)
 
-> [Drop-in replacement for `smalot/pdfparser` text extraction](./docs/guides/migrating-from-smalot-pdfparser.md), with markdown output, encrypted PDF support, multi-column support, and more. **1.5x faster** and **4.4x less memory** on average. Actively maintained, MIT licensed, and built from scratch for PHP 8.2+
+> [Drop-in replacement for `smalot/pdfparser` text extraction](./docs/guides/migrating-from-smalot-pdfparser.md), with Markdown output, encrypted PDF support, multi-column support, and more. **1.5x faster** and **4.4x less memory** on average. Actively maintained, MIT licensed, and built from scratch for PHP 8.2+. Successfully parses 50,000 benchmark files. 
 
 > :owl: This library is written by a human who understands all of its code. As such, it is small enough for a person to have a mental image of it, and no cognitive offloading is needed. AI-generated PRs are not rejected outright, but they should be [small and focused](CONTRIBUTING.md).
 
@@ -29,9 +29,9 @@ Instead, this package allows for parsing of a wide variety of PDF files while no
 |----------------------|-------------------------------------------------------------------|---------------------|
 | Speed                | On average **1.5x faster**, up to **110x faster on complex PDFs** | baseline            |
 | Memory               | On average **4.4x less memory**                                   | baseline            |
-| Success rate         | **100%** of test files                                            | 95.3%               |
+| Success rate         | **100%** of benchmark files                                       | 95.3%               |
 | Encrypted PDFs       | Yes: RC4, AESv2 and AESv3                                         | Not supported       |
-| Extract as markdown  | Yes, including: headings, bold, italic, and links                 | No                  |
+| Extract as Markdown  | Yes, including: headings, bold, italic, and links                 | No                  |
 | Multi-column support | Yes                                                               | No                  |
 | Active development   | Yes                                                               | Limited maintenance |
 | PHPStan Level        | 10 (max)                                                          | 3                   |
@@ -62,8 +62,8 @@ composer require prinsfrank/pdfparser
 
 <details>
     <summary>Installation without Composer</summary>
-    <p>If you don't want to install this package using Composer, or cannot due to some constraints, you can still download a phar file of the latest release, which bundles all the required dependencies. To do so, head to the "releases" section on the github repository, and click on "pdfparser.phar" under "Assets". Place the phar file somewhere you can access it from your code</p>
-    <p>As you don't have Composer to handle autoloading for you, you'll need to register the autoloader from the phar file. To do so, simply add the following line at the top of your custom bootstrap script or the file you want to parse PDFs in:</p>
+    <p>If you don't want to install this package using Composer, or cannot due to some constraints, you can still download a PHAR file of the latest release, which bundles all the required dependencies. To do so, head to the "releases" section on the GitHub repository, and click on "pdfparser.phar" under "Assets". Place the PHAR file somewhere you can access it from your code</p>
+    <p>As you don't have Composer to handle autoloading for you, you'll need to register the autoloader from the PHAR file. To do so, simply add the following line at the top of your custom bootstrap script or the file you want to parse PDFs in:</p>
     <code>require 'phar://pdfparser.phar/vendor/autoload.php';</code>
 </details>
 
@@ -72,21 +72,19 @@ The most common use case - extracting text from a document - is then just as sim
 ```php
 use PrinsFrank\PdfParser\PdfParser;
 
-$document = (new PdfParser())
-    ->parseFile($path);
-
-$document->getText();
+$parser = new PdfParser();
+$document = $parser->parseFile($path);
+$text = $document->getText();
 ```
 
-Or, if you prefer markdown:
+Or, if you prefer Markdown:
 
 ```php
 use PrinsFrank\PdfParser\PdfParser;
 
-$document = (new PdfParser())
-    ->parseFile($path);
-
-$document->getMarkdown();
+$parser = new PdfParser();
+$document = $parser->parseFile($path);
+$markdown = $document->getMarkdown();
 ```
 
 ## 💖 Sponsorship
@@ -95,8 +93,8 @@ If you depend on this package and want to support its maintenance, please consid
 
 For companies using `prinsfrank/pdfparser` commercially, sponsorship options include:
 
-- Monthly commercial PDF extraction support
-- A one-time PDF compatibility audit for validating real-world PDF files against the parser
+- [Monthly commercial PDF extraction support](https://github.com/sponsors/PrinsFrank/sponsorships?tier_id=694872)
+- [A one-time PDF compatibility audit for validating real-world PDF files against the parser](https://github.com/sponsors/PrinsFrank/sponsorships?sponsor=PrinsFrank&tier_id=694880)
 
 ## Safely parsing untrusted PDFs
 
@@ -124,8 +122,8 @@ Parsing a PDF from a file directly is the easiest option. To do so, simply call 
 ```php
 use PrinsFrank\PdfParser\PdfParser;
 
-$document = (new PdfParser())
-    ->parseFile(dirname(__DIR__, 3) . '/path/to/file.pdf');
+$parser = new PdfParser();
+$document = $parser->parseFile(dirname(__DIR__, 3) . '/path/to/file.pdf');
 ```
 
 By default, this loads the file into memory while parsing. This greatly improves parsing speed, at the cost of a bigger memory footprint. If you want to reduce the base memory footprint and use a file handle instead, you can set the second parameter `useInMemoryStream` to `false`.
@@ -139,8 +137,8 @@ use PrinsFrank\PdfParser\PdfParser;
 
 $pdfAsString = file_get_contents(dirname(__DIR__, 3) . '/path/to/file.pdf');
 
-$document = (new PdfParser())
-    ->parseString($pdfAsString);
+$parser = new PdfParser();
+$document = $parser->parseString($pdfAsString);
 ```
 
 If you want to decrease the average memory footprint, you can also do so here, by setting the `useFileCache` parameter to `true`. This will result in the file content being written to a temporary file and the parser using the handle to that file from then on. This will be at the cost of speed.
