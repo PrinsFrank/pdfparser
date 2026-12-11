@@ -110,7 +110,7 @@ readonly class Page extends DecoratedDictionary {
         return $this->getFontDictionary()
             ?->getObjectForReference($dictionaryKey)
             ?->getDictionary(Font::class)
-            ?? throw new ParseFailureException('Unable to locate font for reference');
+            ?? new Font(new Dictionary(null));
     }
 
     /** @return list<FileSpecification> */
