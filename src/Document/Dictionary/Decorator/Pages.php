@@ -78,7 +78,7 @@ readonly class Pages extends DecoratedDictionary {
 
         return ($this->dictionary->object?->document->getObject($parentReference->objectNumber) ?? throw new ParseFailureException(sprintf('Parent with object nr %d not found', $parentReference->objectNumber)))
             ->getDictionary(Pages::class)
-            ->getCropBox([... $visitedObjectNrs, $parentReference->objectNumber]);
+            ->getMediaBox([... $visitedObjectNrs, $parentReference->objectNumber]);
     }
 
     /** @param list<int> $visitedObjectNrs */
