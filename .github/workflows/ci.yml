@@ -82,6 +82,7 @@ jobs:
   pr-size:
     name: PR size
     runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
     permissions:
       contents: read
     env:

@@ -1,0 +1,54 @@
+name: Validate PR
+on:
+  pull_request:
+    types: [ opened, edited, reopened, synchronize ]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-body:
+    name: Validate PR body
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/pull_request_template.md
+
+      - name: Validate PR body
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const fs = require('fs');
+            const expected = fs.readFileSync('.github/pull_request_template.md', 'utf8').replace(/\r\n/g, '\n').replace(/\r/g, '\n').replaceAll('- [ ]', '- [x]').trim();
+            const actual = (context.payload.pull_request.body || '').replaceAll('- [X]', '- [x]').replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim(); 
+            if (expected === actual) {
+              return;
+            }
+            const expectedLines = expected.split('\n');
+            const actualLines = actual.split('\n');
+            const maxLines = Math.max(expectedLines.length, actualLines.length);
+            for (let i = 0; i < maxLines; i++) {
+              const expectedLine = expectedLines[i];
+              const actualLine = actualLines[i];
+              if (expectedLine === actualLine) {
+                continue;
+              }
+              if (expectedLine !== undefined) {
+                core.error(`- ${JSON.stringify(expectedLine)}`);
+              } else {
+                core.error('- <missing>');
+              }
+              if (actualLine !== undefined) {
+                core.error(`+ ${JSON.stringify(actualLine)}`);
+              } else {
+                core.error('+ <missing>');
+              }
+            }
+            core.setFailed('PR body does not match the mandatory checklist. To copy the template again, go to https://github.com/prinsfrank/pdfparser/blob/main/.github/pull_request_template.md.');

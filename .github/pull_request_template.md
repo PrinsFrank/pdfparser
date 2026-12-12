@@ -1,0 +1,7 @@
+- [ ] I understand that if I don't check all these checkboxes my Pull Request will be closed.
+- [ ] I've read [CONTRIBUTING.md](https://github.com/PrinsFrank/pdfparser/blob/main/CONTRIBUTING.md) and have understood and followed the directions in it.
+- [ ] This Pull request contains one logical change. Either one bugfix for real-world, non-synthetic PDFs or one focussed new feature.
+- [ ] I haven't added comments to any code except when allowed by CONTRIBUTING.md
+- [ ] No refactoring was done without prior discussion in an issue.
+- [ ] I can explain in one sentence what this PR does, and have used that description as the title for this PR.
+- [ ] I'm not adding any extra content to the PR body. My changes are self-explanatory.
