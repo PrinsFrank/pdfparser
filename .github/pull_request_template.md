@@ -1,7 +1,8 @@
-- [ ] I understand that if I don't check all these checkboxes my Pull Request will be closed.
+- [ ] I understand that if I don't check all these checkboxes CI will fail and my PR will likely be closed.
 - [ ] I've read [CONTRIBUTING.md](https://github.com/PrinsFrank/pdfparser/blob/main/CONTRIBUTING.md) and have understood and followed the directions in it.
-- [ ] This Pull request contains one logical change. Either one bugfix for real-world, non-synthetic PDFs or one focussed new feature.
-- [ ] I haven't added comments to any code except when allowed by CONTRIBUTING.md
-- [ ] No refactoring was done without prior discussion in an issue.
+  - [ ] This Pull request contains one logical change. [Either one bugfix or one focussed new feature](https://github.com/PrinsFrank/pdfparser/blob/main/CONTRIBUTING.md#refactoring).
+  - [ ] I haven't added comments to any code [except when specifically allowed](https://github.com/PrinsFrank/pdfparser/blob/main/CONTRIBUTING.md#use-of-comments).
+  - [ ] No refactoring was done [without prior discussion in an issue](https://github.com/PrinsFrank/pdfparser/blob/main/CONTRIBUTING.md#refactoring).
+  - [ ] I'm not handling any [hypothetical scenarios or artificially corrupt files](https://github.com/PrinsFrank/pdfparser/blob/main/CONTRIBUTING.md#handling-of-edge-cases).
 - [ ] I can explain in one sentence what this PR does, and have used that description as the title for this PR.
 - [ ] I'm not adding any extra content to the PR body. My changes are self-explanatory.
