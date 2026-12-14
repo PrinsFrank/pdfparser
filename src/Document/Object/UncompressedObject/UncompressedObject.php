@@ -62,16 +62,20 @@ class UncompressedObject implements ObjectItem {
             return $this->decoratorCache[$decoratorFQN] = new $decoratorFQN($this->dictionary);
         }
 
-        $startDictionaryPos = $this->document->stream->firstPos(DelimiterCharacter::LESS_THAN_SIGN, $this->startOffset, $this->endOffset);
+        $startDictionaryPos = $this->document->stream->firstPos(DelimiterCharacter::LESS_THAN_SIGN, $this->startObjMarkerPos + Marker::OBJ->length(), $this->endObjMarkerPos);
         if ($startDictionaryPos === null) {
             return $this->decoratorCache[$decoratorFQN] = new $decoratorFQN($this->dictionary = new Dictionary($this));
         }
 
-        $endDictionaryPos = $this->document->stream->firstPos(Marker::STREAM, $startDictionaryPos, $this->endOffset)
-            ?? $this->document->stream->lastPos(Marker::END_OBJ, $this->document->stream->getSizeInBytes() - $this->endOffset)
-            ?? throw new ParseFailureException('Unable to locate start of stream or end of current object');
+        $this->dictionary = DictionaryParser::parse(
+            $this,
+            $this->getEncryptionContext(),
+            $this->document->stream,
+            $startDictionaryPos,
+            ($this->startStreamMarkerPos ?? $this->endObjMarkerPos) - $startDictionaryPos,
+        );
 
-        return $this->decoratorCache[$decoratorFQN] = new $decoratorFQN($this->dictionary = DictionaryParser::parse($this, $this->getEncryptionContext(), $this->document->stream, $startDictionaryPos, $endDictionaryPos - $startDictionaryPos));
+        return $this->decoratorCache[$decoratorFQN] = new $decoratorFQN($this->dictionary);
     }
 
     public function getCompressedObject(int $objectNumber): CompressedObject {
