@@ -18,9 +18,10 @@ class UncompressedObjectParser {
             ?? throw new ParseFailureException('Unable to locate start of object');
         $endObj = $document->stream->firstPos(Marker::END_OBJ, $startObj, $document->stream->getSizeInBytes())
             ?? throw new ParseFailureException('Unable to locate end of object');
-        $endStream = null;
-        if (($startStream = $document->stream->firstPos(Marker::STREAM, $startObj, $endObj)) !== null
-            && $document->stream->getStartOfNextLine($startStream + Marker::STREAM->length(), $startStream + Marker::STREAM->length() + 1) !== null) {
+        $endStream = $startStream = null;
+        if (($startStreamMarkerPos = $document->stream->firstPos(Marker::STREAM, $startObj, $endObj)) !== null
+            && $document->stream->getStartOfNextLine($startStreamMarkerPos + Marker::STREAM->length(), $startStreamMarkerPos + Marker::STREAM->length() + 1) !== null) {
+            $startStream = $startStreamMarkerPos;
             $streamDictionary = DictionaryParser::parse(null, null, $document->stream, $startObj + Marker::OBJ->length(), $startStream - $startObj - Marker::OBJ->length());
             if ($streamDictionary->getTypeForKey(DictionaryKey::LENGTH) === IntegerValue::class) {
                 $lengthValue = $streamDictionary->getValueForKey(DictionaryKey::LENGTH, IntegerValue::class)
