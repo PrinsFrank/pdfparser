@@ -61,8 +61,7 @@ class UncompressedObject implements ObjectItem {
             return $this->decoratorCache[$decoratorFQN] = new $decoratorFQN($this->dictionary);
         }
 
-        $startDictionaryPos = $this->document->stream->firstPos(DelimiterCharacter::LESS_THAN_SIGN, $this->startObjMarkerPos + Marker::OBJ->length(), $this->endObjMarkerPos);
-        if ($startDictionaryPos === null) {
+        if (($startDictionaryPos = $this->document->stream->firstPos(DelimiterCharacter::LESS_THAN_SIGN, $this->startObjMarkerPos + Marker::OBJ->length(), $this->startStreamMarkerPos ?? $this->endObjMarkerPos)) === null) {
             return $this->decoratorCache[$decoratorFQN] = new $decoratorFQN($this->dictionary = new Dictionary($this));
         }
 
