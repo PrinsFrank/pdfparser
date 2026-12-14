@@ -68,7 +68,6 @@ class H3SimpleStringTest extends TestCase {
                 null,
                 null,
                 67,
-                73,
             ),
             $obj1,
         );
@@ -94,7 +93,6 @@ class H3SimpleStringTest extends TestCase {
                 null,
                 null,
                 113,
-                119,
             ),
             $obj2,
         );
@@ -119,7 +117,6 @@ class H3SimpleStringTest extends TestCase {
                 null,
                 null,
                 172,
-                178,
             ),
             $obj3,
         );
@@ -145,7 +142,6 @@ class H3SimpleStringTest extends TestCase {
                 null,
                 null,
                 315,
-                321,
             ),
             $obj4,
         );
@@ -183,7 +179,6 @@ class H3SimpleStringTest extends TestCase {
                 347,
                 400,
                 410,
-                416,
             ),
             $obj5,
         );
@@ -207,7 +202,6 @@ class H3SimpleStringTest extends TestCase {
                 null,
                 null,
                 440,
-                446,
             ),
             $obj6,
         );
@@ -226,7 +220,6 @@ class H3SimpleStringTest extends TestCase {
                 null,
                 null,
                 548,
-                554,
             ),
             $obj7,
         );
