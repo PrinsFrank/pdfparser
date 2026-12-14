@@ -36,6 +36,10 @@ class UncompressedObject implements ObjectItem {
         public readonly int $objectNumber,
         public readonly int $generationNumber,
         public readonly int $startOffset,
+        public readonly int $startObjMarkerPos,
+        public readonly ?int $startStreamMarkerPos,
+        public readonly ?int $endStreamMarkerPos,
+        public readonly int $endObjMarkerPos,
         public readonly int $endOffset,
     ) {}
 
@@ -142,17 +146,12 @@ class UncompressedObject implements ObjectItem {
             );
         }
 
-        $startObjPos = $this->document->stream->firstPos(Marker::OBJ, $this->startOffset, $this->endOffset)
-            ?? throw new ParseFailureException(sprintf('Unable to locate marker %s', Marker::OBJ->value));
-        $endObjPos = $this->document->stream->lastPos(Marker::END_OBJ, $this->document->stream->getSizeInBytes() - $this->endOffset)
-            ?? throw new ParseFailureException(sprintf('Unable to locate marker %s', Marker::END_OBJ->value));
-
-        $streamLength = $endObjPos - ($startObjPos + Marker::OBJ->length());
+        $streamLength = $this->endObjMarkerPos - ($this->startObjMarkerPos + Marker::OBJ->length());
         if ($streamLength === 0) {
             return new InMemoryStream('');
         }
 
-        return FileStream::fromString($this->document->stream->read($startObjPos + Marker::OBJ->length(), $streamLength));
+        return FileStream::fromString($this->document->stream->read($this->startObjMarkerPos + Marker::OBJ->length(), $streamLength));
     }
 
     /**

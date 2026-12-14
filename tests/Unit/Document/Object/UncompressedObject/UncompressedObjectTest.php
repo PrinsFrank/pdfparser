@@ -35,6 +35,10 @@ class UncompressedObjectTest extends TestCase {
                 42,
                 0,
                 0,
+                5,
+                null,
+                null,
+                13,
                 $stream->getSizeInBytes(),
             ))
                 ->getContent()
@@ -63,6 +67,10 @@ class UncompressedObjectTest extends TestCase {
                 42,
                 0,
                 0,
+                5,
+                null,
+                null,
+                11,
                 $stream->getSizeInBytes(),
             ))
                 ->getContent()
@@ -87,6 +95,10 @@ class UncompressedObjectTest extends TestCase {
                 42,
                 0,
                 0,
+                1,
+                2,
+                3,
+                4,
                 $stream->getSizeInBytes(),
             ))
                 ->getContent()
@@ -107,6 +119,10 @@ class UncompressedObjectTest extends TestCase {
                 42,
                 43,
                 44,
+                1,
+                2,
+                3,
+                4,
                 45,
             ))->__debugInfo(),
         );
