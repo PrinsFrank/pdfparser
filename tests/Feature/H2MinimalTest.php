@@ -64,7 +64,6 @@ class H2MinimalTest extends TestCase {
                 null,
                 null,
                 67,
-                73,
             ),
             $obj1,
         );
@@ -90,7 +89,6 @@ class H2MinimalTest extends TestCase {
                 null,
                 null,
                 113,
-                119,
             ),
             $obj2,
         );
@@ -115,7 +113,6 @@ class H2MinimalTest extends TestCase {
                 null,
                 null,
                 172,
-                178,
             ),
             $obj3,
         );
@@ -141,7 +138,6 @@ class H2MinimalTest extends TestCase {
                 null,
                 null,
                 293,
-                299,
             ),
             $obj4,
         );
@@ -169,7 +165,6 @@ class H2MinimalTest extends TestCase {
                 325,
                 367,
                 377,
-                383,
             ),
             $obj5,
         );
@@ -193,7 +188,6 @@ class H2MinimalTest extends TestCase {
                 null,
                 null,
                 401,
-                407,
             ),
             $obj6,
         );

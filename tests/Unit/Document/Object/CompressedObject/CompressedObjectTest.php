@@ -44,8 +44,7 @@ class CompressedObjectTest extends TestCase {
                 5,
                 null,
                 null,
-                52,
-                $totalStream->getSizeInBytes(),
+                65,
             ),
             0,
             strlen($nestedObjectContent),
@@ -85,7 +84,6 @@ class CompressedObjectTest extends TestCase {
                 null,
                 null,
                 32,
-                $totalStream->getSizeInBytes(),
             ),
             0,
             0,
@@ -122,7 +120,6 @@ class CompressedObjectTest extends TestCase {
                 null,
                 null,
                 40,
-                $totalStream->getSizeInBytes(),
             ),
             0,
             strlen($nestedObjectContent),
@@ -151,15 +148,6 @@ class CompressedObjectTest extends TestCase {
             . "endobj",
         );
 
-        $totalStream13 = new InMemoryStream(
-            "11 0 obj\n"
-            . "<< /First 0 >>\n"
-            . "stream\n"
-            . $nestedObject13Content . "\n"
-            . "endstream\n"
-            . "endobj",
-        );
-
         $document = $this->createMock(Document::class);
 
         /** @phpstan-ignore constructor.call */
@@ -176,7 +164,6 @@ class CompressedObjectTest extends TestCase {
                 null,
                 null,
                 40,
-                $totalStream12->getSizeInBytes(),
             ),
             0,
             strlen($nestedObject12Content),
@@ -193,7 +180,6 @@ class CompressedObjectTest extends TestCase {
                 null,
                 null,
                 40,
-                $totalStream13->getSizeInBytes(),
             ),
             0,
             strlen($nestedObject13Content),
@@ -234,7 +220,6 @@ class CompressedObjectTest extends TestCase {
                     null,
                     null,
                     2,
-                    54,
                 ),
                 43,
                 44,

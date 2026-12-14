@@ -21,7 +21,7 @@ class UncompressedObjectTest extends TestCase {
             EOD,
             (new UncompressedObject(
                 new Document(
-                    $stream = new InMemoryStream(
+                    new InMemoryStream(
                         <<<EOD
                         42 0 obj
                         foo
@@ -39,7 +39,6 @@ class UncompressedObjectTest extends TestCase {
                 null,
                 null,
                 13,
-                $stream->getSizeInBytes(),
             ))
                 ->getContent()
                 ->toString(),
@@ -54,7 +53,7 @@ class UncompressedObjectTest extends TestCase {
             EOD,
             (new UncompressedObject(
                 new Document(
-                    $stream = new InMemoryStream(
+                    new InMemoryStream(
                         <<<EOD
                         42 0 obj 0
                         endobj
@@ -71,7 +70,6 @@ class UncompressedObjectTest extends TestCase {
                 null,
                 null,
                 11,
-                $stream->getSizeInBytes(),
             ))
                 ->getContent()
                 ->toString(),
@@ -83,7 +81,7 @@ class UncompressedObjectTest extends TestCase {
             '',
             (new UncompressedObject(
                 new Document(
-                    $stream = new InMemoryStream(
+                    new InMemoryStream(
                         <<<EOD
                         42 0 objendobj
                         EOD,
@@ -99,7 +97,6 @@ class UncompressedObjectTest extends TestCase {
                 2,
                 3,
                 4,
-                $stream->getSizeInBytes(),
             ))
                 ->getContent()
                 ->toString(),
@@ -112,18 +109,20 @@ class UncompressedObjectTest extends TestCase {
                 'objectNumber' => 42,
                 'generationNumber' => 43,
                 'startOffset' => 44,
-                'endOffset' => 45,
+                'startObjMarkerPos' => 45,
+                'startStreamMarkerPos' => 46,
+                'endStreamMarkerPos' => 47,
+                'endObjMarkerPos' => 48,
             ],
             (new UncompressedObject(
                 new Document(new InMemoryStream(''), Version::V1_0, new CrossReferenceSource(), null),
                 42,
                 43,
                 44,
-                1,
-                2,
-                3,
-                4,
                 45,
+                46,
+                47,
+                48,
             ))->__debugInfo(),
         );
     }

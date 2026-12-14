@@ -107,7 +107,6 @@ class H7Stage1UpdatingTest extends TestCase {
                 null,
                 null,
                 67,
-                73,
             ),
             $obj1,
         );
@@ -133,7 +132,6 @@ class H7Stage1UpdatingTest extends TestCase {
                 null,
                 null,
                 113,
-                119,
             ),
             $obj2,
         );
@@ -158,7 +156,6 @@ class H7Stage1UpdatingTest extends TestCase {
                 null,
                 null,
                 172,
-                178,
             ),
             $obj3,
         );
@@ -184,7 +181,6 @@ class H7Stage1UpdatingTest extends TestCase {
                 null,
                 null,
                 697,
-                703,
             ),
             $obj4,
         );
@@ -212,7 +208,6 @@ class H7Stage1UpdatingTest extends TestCase {
                 325,
                 367,
                 377,
-                383,
             ),
             $obj5,
         );
@@ -236,7 +231,6 @@ class H7Stage1UpdatingTest extends TestCase {
                 null,
                 null,
                 401,
-                407,
             ),
             $obj6,
         );
@@ -255,7 +249,6 @@ class H7Stage1UpdatingTest extends TestCase {
                 null,
                 null,
                 849,
-                855,
             ),
             $obj7,
         );
@@ -274,7 +267,6 @@ class H7Stage1UpdatingTest extends TestCase {
                 null,
                 null,
                 951,
-                957,
             ),
             $obj8,
         );
@@ -302,7 +294,6 @@ class H7Stage1UpdatingTest extends TestCase {
                 null,
                 null,
                 1055,
-                1061,
             ),
             $obj9,
         );
@@ -330,7 +321,6 @@ class H7Stage1UpdatingTest extends TestCase {
                 null,
                 null,
                 1159,
-                1165,
             ),
             $obj10,
         );
@@ -358,7 +348,6 @@ class H7Stage1UpdatingTest extends TestCase {
                 null,
                 null,
                 1263,
-                1269,
             ),
             $obj11,
         );

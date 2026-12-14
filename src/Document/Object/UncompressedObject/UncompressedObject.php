@@ -40,7 +40,6 @@ class UncompressedObject implements ObjectItem {
         public readonly ?int $startStreamMarkerPos,
         public readonly ?int $endStreamMarkerPos,
         public readonly int $endObjMarkerPos,
-        public readonly int $endOffset,
     ) {}
 
     /**
@@ -105,7 +104,7 @@ class UncompressedObject implements ObjectItem {
         return $this->byteOffsets = CompressedObjectByteOffsetParser::parse(
             $this->document->stream,
             $this->startOffset,
-            $this->endOffset,
+            $this->endObjMarkerPos + Marker::OBJ->length(),
             $dictionary->dictionary,
             $this->getEncryptionContext(),
         );
@@ -127,8 +126,8 @@ class UncompressedObject implements ObjectItem {
 
     #[Override]
     public function getContent(array $recursionObjectNrsStack = []): Stream {
-        if (($startStreamPos = $this->document->stream->getStartNextLineAfter(Marker::STREAM, $this->startOffset, $this->endOffset)) !== null
-            && ($endStreamPos = $this->document->stream->lastPos(Marker::END_STREAM, $this->document->stream->getSizeInBytes() - $this->endOffset)) !== null) {
+        if (($startStreamPos = $this->document->stream->getStartNextLineAfter(Marker::STREAM, $this->startOffset, $this->endObjMarkerPos)) !== null
+            && ($endStreamPos = $this->document->stream->lastPos(Marker::END_STREAM, $this->document->stream->getSizeInBytes() - $this->endObjMarkerPos)) !== null) {
             if ($startStreamPos !== $endStreamPos
                 && in_array($previousChar = $this->document->stream->read($endStreamPos - 1, 1), ["\r", "\n"], true)) {
                 $endStreamPos--;
@@ -161,14 +160,17 @@ class UncompressedObject implements ObjectItem {
     /**
      * @internal
      *
-     * @return array<string, int>
+     * @return array<string, int|null>
      */
     public function __debugInfo(): array {
         return [
             'objectNumber' => $this->objectNumber,
             'generationNumber' => $this->generationNumber,
             'startOffset' => $this->startOffset,
-            'endOffset' => $this->endOffset,
+            'startObjMarkerPos' => $this->startObjMarkerPos,
+            'startStreamMarkerPos' => $this->startStreamMarkerPos,
+            'endStreamMarkerPos' => $this->endStreamMarkerPos,
+            'endObjMarkerPos' => $this->endObjMarkerPos,
         ];
     }
 }

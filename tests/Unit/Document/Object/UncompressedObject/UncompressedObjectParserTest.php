@@ -32,7 +32,6 @@ class UncompressedObjectParserTest extends TestCase {
                 null,
                 null,
                 9,
-                15,
             ),
             UncompressedObjectParser::parseObject(new CrossReferenceEntryInUseObject(0, 0), 42, $document),
         );
@@ -57,7 +56,6 @@ class UncompressedObjectParserTest extends TestCase {
                 null,
                 null,
                 25,
-                31,
             ),
             UncompressedObjectParser::parseObject(new CrossReferenceEntryInUseObject(0, 0), 42, $document),
         );
@@ -84,7 +82,6 @@ class UncompressedObjectParserTest extends TestCase {
                 9,
                 18,
                 28,
-                34,
             ),
             UncompressedObjectParser::parseObject(new CrossReferenceEntryInUseObject(0, 0), 42, $document),
         );
@@ -112,7 +109,6 @@ class UncompressedObjectParserTest extends TestCase {
                 15,
                 24,
                 34,
-                40,
             ),
             UncompressedObjectParser::parseObject(new CrossReferenceEntryInUseObject(0, 0), 42, $document),
         );
@@ -140,7 +136,6 @@ class UncompressedObjectParserTest extends TestCase {
                 25,
                 34,
                 44,
-                50,
             ),
             UncompressedObjectParser::parseObject(new CrossReferenceEntryInUseObject(0, 0), 42, $document),
         );
@@ -168,7 +163,6 @@ class UncompressedObjectParserTest extends TestCase {
                 28,
                 37,
                 47,
-                53,
             ),
             UncompressedObjectParser::parseObject(new CrossReferenceEntryInUseObject(0, 0), 42, $document),
         );
@@ -193,7 +187,6 @@ class UncompressedObjectParserTest extends TestCase {
                 28,
                 null,
                 39,
-                45,
             ),
             UncompressedObjectParser::parseObject(new CrossReferenceEntryInUseObject(0, 0), 42, $document),
         );
@@ -221,7 +214,6 @@ class UncompressedObjectParserTest extends TestCase {
                 28,
                 null,
                 58,
-                64,
             ),
             UncompressedObjectParser::parseObject(new CrossReferenceEntryInUseObject(0, 0), 42, $document),
         );
@@ -258,7 +250,6 @@ class UncompressedObjectParserTest extends TestCase {
                 26,
                 107,
                 117,
-                123,
             ),
             UncompressedObjectParser::parseObject(new CrossReferenceEntryInUseObject(0, 0), 42, $document),
         );

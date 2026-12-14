@@ -48,7 +48,6 @@ class UncompressedObjectParser {
             $startStream,
             $endStream,
             $endObj,
-            $endObj + Marker::END_OBJ->length(),
         );
     }
 }
