@@ -59,6 +59,10 @@ class InMemoryStream extends AbstractStream {
 
     #[Override]
     public function firstPos(WhitespaceCharacter|DelimiterCharacter|ToUnicodeCMapOperator|Marker|TextObjectOperator $needle, int $offsetFromStart, int $before): ?int {
+        if ($offsetFromStart >= $this->getSizeInBytes()) {
+            return null;
+        }
+
         $firstPos = strpos($this->content, $needle->value, $offsetFromStart);
         if ($firstPos === false || $firstPos > $before) {
             return null;
