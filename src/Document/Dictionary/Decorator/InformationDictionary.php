@@ -47,12 +47,20 @@ readonly class InformationDictionary extends DecoratedDictionary {
 
     /** @throws PdfParserException */
     public function getCreationDate(): ?DateTimeImmutable {
+        if ($this->getTypeForKey(DictionaryKey::CREATION_DATE) !== DateValue::class) {
+            return null;
+        }
+
         return $this->getValueForKey(DictionaryKey::CREATION_DATE, DateValue::class)
             ?->value;
     }
 
     /** @throws PdfParserException */
     public function getModificationDate(): ?DateTimeImmutable {
+        if ($this->getTypeForKey(DictionaryKey::CREATION_DATE) !== DateValue::class) {
+            return null;
+        }
+
         return $this->getValueForKey(DictionaryKey::MOD_DATE, DateValue::class)
             ?->value;
     }
