@@ -3,7 +3,7 @@
 namespace PrinsFrank\PdfParser\Extraction\TextGrouping\ColumnGrouping;
 
 use PrinsFrank\PdfParser\Document\ContentStream\PositionedText\PositionedTextElement;
-use PrinsFrank\PdfParser\Exception\ParseFailureException;
+use PrinsFrank\PdfParser\Exception\ShouldNotHappenException;
 use PrinsFrank\PdfParser\Extraction\TextGrouping\LineGrouping\TextOverlapStrategy;
 use ValueError;
 
@@ -130,7 +130,7 @@ class ColumnGroupingStrategy {
                 ),
             );
         } catch (ValueError) {
-            throw new ParseFailureException();
+            throw new ShouldNotHappenException();
         }
         $indexFirstColumnStart = (int) max(0, ...$headerEndLineIndices);
         $indexLastColumnEnd = min($nrOfLines, ...$footerStartLineIndices);

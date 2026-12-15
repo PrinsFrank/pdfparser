@@ -23,7 +23,7 @@ use PrinsFrank\PdfParser\Document\Object\CompressedObject\CompressedObject;
 use PrinsFrank\PdfParser\Document\Object\UncompressedObject\UncompressedObject;
 use PrinsFrank\PdfParser\Exception\InvalidArgumentException;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
-use PrinsFrank\PdfParser\Exception\RuntimeException;
+use PrinsFrank\PdfParser\Exception\ShouldNotHappenException;
 use PrinsFrank\PdfParser\Stream\InMemoryStream;
 
 readonly class Dictionary {
@@ -120,7 +120,7 @@ readonly class Dictionary {
         }
 
         if ($type === ReferenceValue::class) {
-            $object = $this->getObjectForReference($dictionaryKey) ?? throw new ParseFailureException();
+            $object = $this->getObjectForReference($dictionaryKey) ?? throw new ParseFailureException('Unable to retrieve referenced object');
 
             return HexadecimalStringValue::fromValue($object->getContent()->toString())
                 ?? LiteralStringValue::fromValue($object->getContent()->toString())
@@ -148,11 +148,11 @@ readonly class Dictionary {
         }
 
         if ($subDictionaryType === Dictionary::class) {
-            return $this->getValueForKey($dictionaryKey, Dictionary::class) ?? throw new RuntimeException();
+            return $this->getValueForKey($dictionaryKey, Dictionary::class) ?? throw new ShouldNotHappenException();
         }
 
         if ($subDictionaryType === DictionaryArrayValue::class) {
-            return ($this->getValueForKey($dictionaryKey, DictionaryArrayValue::class) ?? throw new RuntimeException())->toSingleDictionary($this->object);
+            return ($this->getValueForKey($dictionaryKey, DictionaryArrayValue::class) ?? throw new ShouldNotHappenException())->toSingleDictionary($this->object);
         }
 
         if ($subDictionaryType === ReferenceValue::class) {
@@ -195,14 +195,14 @@ readonly class Dictionary {
                     $dictionaries[] = $objectDictionary;
                 } elseif (($referenceValue = ReferenceValue::fromValue($object->getContent()->toString())) !== null) {
                     $dictionaries[] = $this->object?->objectNumber === $referenceValue->objectNumber
-                        ? throw new ParseFailureException()
+                        ? throw new ParseFailureException('The subdictionary references itself')
                         : $this->object?->document?->getObject($referenceValue->objectNumber)?->getDictionary($expectedDecorator);
                 } elseif (($referenceValueArray = ReferenceValueArray::fromValue($object->getContent()->toString())) !== null) {
                     $dictionaries = [
                         ...$dictionaries,
                         ...array_map(
                             fn(ReferenceValue $referenceValue) => $this->object?->objectNumber === $referenceValue->objectNumber
-                                ? throw new ParseFailureException()
+                                ? throw new ParseFailureException('The subdictionary references itself')
                                 : $this->object?->document?->getObject($referenceValue->objectNumber)?->getDictionary($expectedDecorator),
                             $referenceValueArray->referenceValues,
                         ),
@@ -239,7 +239,7 @@ readonly class Dictionary {
         $objects = [];
         foreach ($references->referenceValues as $referenceValue) {
             $objects[] = $this->object?->document?->getObject($referenceValue->objectNumber)
-                ?? throw new ParseFailureException();
+                ?? throw new ParseFailureException('Unable to retrieve object');
         }
 
         return $objects;

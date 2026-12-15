@@ -30,7 +30,7 @@ class DictionaryEntryFactory {
     public static function fromKeyValuePair(CompressedObject|UncompressedObject|null $object, ?EncryptionContext $encryptionContext, string $keyString, string|array $dictionaryValue): ?DictionaryEntry {
         $dictionaryKey = DictionaryKey::tryFromKeyString($keyString)
             ?? NameObjectStringValue::fromValue($keyString)
-            ?? throw new ParseFailureException();
+            ?? throw new ParseFailureException('Dictionary key is not in a recognized key format');
 
         if ($encryptionContext !== null && is_string($dictionaryValue)) {
             if (str_starts_with($dictionaryValue, '<') && str_ends_with($dictionaryValue, '>') && ($binaryValue = hex2bin(substr($dictionaryValue, 1, -1))) !== false) {

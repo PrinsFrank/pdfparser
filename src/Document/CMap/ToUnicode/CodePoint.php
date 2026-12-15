@@ -26,7 +26,7 @@ class CodePoint {
             }
 
             if (($char = mb_chr($charCodepoint)) === false) {
-                throw new ParseFailureException();
+                throw new ParseFailureException('Unable to retrieve char for codepoint');
             }
 
             $chars[] = $char;

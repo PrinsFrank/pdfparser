@@ -41,7 +41,7 @@ enum TextShowingOperator: string implements InteractsWithTextState, ProducesPosi
         if ($this === self::MOVE_SHOW_SPACING) {
             $spacing = explode(' ', trim($operands));
             if (count($spacing) !== 2) {
-                throw new ParseFailureException();
+                throw new ParseFailureException(sprintf('Expected 2 parts for move_show_spacing, got %d', count($spacing)));
             }
 
             return new TextState(
@@ -82,7 +82,7 @@ enum TextShowingOperator: string implements InteractsWithTextState, ProducesPosi
         }
 
         if (str_starts_with($operands, '[') === false || str_ends_with($operands, ']') === false) {
-            throw new ParseFailureException();
+            throw new ParseFailureException('Operands is not an array');
         }
 
         $operandLength = strlen($operands = substr($operands, 1, -1));
@@ -95,7 +95,7 @@ enum TextShowingOperator: string implements InteractsWithTextState, ProducesPosi
             }
 
             if (preg_match('/^\s*(?:(?<offset>[+-]?[0-9]+(\.[0-9]+)?|[+-]?\.[0-9])?\s*(?<chars>(<(\\\\>|[^>])*>)|(\((?:\\\\.|[^\\\\)])*\)))|(?<offsetOnly>[+-]?[0-9]+(\.[0-9]+)?|[+-]?\.[0-9]+))/', $remainingOperand, $match, PREG_UNMATCHED_AS_NULL) !== 1) {
-                throw new ParseFailureException();
+                throw new ParseFailureException('Invalid operand');
             }
 
             $textSegments[] = new TextSegment(
@@ -104,8 +104,8 @@ enum TextShowingOperator: string implements InteractsWithTextState, ProducesPosi
                     ? null
                     : (
                         str_starts_with($match['chars'], '<') && str_ends_with($match['chars'], '>')
-                        ? HexadecimalStringValue::fromValue($match['chars']) ?? throw new ParseFailureException()
-                        : LiteralStringValue::fromValue($match['chars']) ?? throw new ParseFailureException()
+                        ? HexadecimalStringValue::fromValue($match['chars']) ?? throw new ParseFailureException('Unable to parse text segment as hexadecimal string')
+                        : LiteralStringValue::fromValue($match['chars']) ?? throw new ParseFailureException('Unable to parse text segment as literal string')
                     ),
             );
             $offset += strlen($match[0]);

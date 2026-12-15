@@ -108,7 +108,7 @@ class ContentStreamParser {
         $inComment = $inStringLiteral = $inResourceName = $inDictionary = $inInlineImage = false;
         $inArrayLevel = $inStringLevel = 0;
         $previousChar = $secondToLastChar = $thirdToLastChar = $fourthToLastChar = $previousContentStream = $previousContentStreamSize = $startPreviousOperandIndex = $startOfCommentOffset = $endCommentOffset = null;
-        foreach ($contentsObjects as $i => $contentsObject) {
+        foreach ($contentsObjects as $contentsObject) {
             $startCurrentOperandIndex = 0;
             $contentStream = $contentsObject->getContent();
             $contentStreamSize = $contentStream->getSizeInBytes();

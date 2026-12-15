@@ -27,7 +27,7 @@ class ToUnicodeCMap {
     ) {
         $this->bfCharRangeInfo = $bfCharRangeInfo;
         if ($this->byteSize < 1) {
-            throw new InvalidArgumentException();
+            throw new InvalidArgumentException('Byte size should not be less than 1');
         }
     }
 
