@@ -108,11 +108,12 @@ class ContentStreamParser {
         $inComment = $inStringLiteral = $inResourceName = $inDictionary = $inInlineImage = false;
         $inArrayLevel = $inStringLevel = 0;
         $previousChar = $secondToLastChar = $thirdToLastChar = $fourthToLastChar = $previousContentStream = $previousContentStreamSize = $startPreviousOperandIndex = $startOfCommentOffset = $endCommentOffset = null;
-        foreach ($contentsObjects as $contentsObject) {
+        foreach ($contentsObjects as $i => $contentsObject) {
             $startCurrentOperandIndex = 0;
             $contentStream = $contentsObject->getContent();
             $contentStreamSize = $contentStream->getSizeInBytes();
             $rawStream = $contentStream->toString();
+            file_put_contents(__DIR__ . '/temp' . $i . '.txt', $rawStream);
             for ($index = 0; $index < $contentStreamSize; $index++) {
                 $char = $rawStream[$index];
                 if ($inComment === false
@@ -143,7 +144,7 @@ class ContentStreamParser {
                 }
 
                 if ($inInlineImage) {
-                    if ($char === 'I' && $previousChar === 'E' && ($secondToLastChar !== '\\' || ($thirdToLastChar === '\\' && $fourthToLastChar !== '\\'))) {
+                    if ($char === 'I' && $previousChar === 'E' && in_array($secondToLastChar, ["\0", "\t", "\n", "\r", "\f", ' '], true)) {
                         $inInlineImage = false;
                     }
                 } elseif ($inStringLiteral) {
