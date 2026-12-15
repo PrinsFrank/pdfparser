@@ -19,11 +19,20 @@ class FlateDecode {
      * @return string in binary format
      */
     public static function decodeBinary(string $value, LZWFlatePredictorValue $predictor, int $columns = 1): string {
+        return self::applyPredictor(self::decode($value), $predictor, $columns);
+    }
+
+    /**
+     * Predictors are shared between FlateDecode and LZWDecode, see Section 7.4.4.4
+     *
+     * @throws PdfParserException
+     * @return string in binary format
+     */
+    public static function applyPredictor(string $decodedValue, LZWFlatePredictorValue $predictor, int $columns = 1): string {
         if ($columns < 1) {
             throw new InvalidArgumentException(sprintf('Nr of columns should be equal to or bigger than 1, %d given', $columns));
         }
 
-        $decodedValue = self::decode($value);
         if ($predictor === LZWFlatePredictorValue::None) {
             return $decodedValue;
         }
