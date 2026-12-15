@@ -42,7 +42,7 @@ class LZWDecode {
             }
 
             if ($bitCount < $codeLength) {
-                break; // Remaining bits are padding, data ended without an explicit EOD marker
+                break;
             }
 
             $bitCount -= $codeLength;
