@@ -56,6 +56,7 @@ enum TypeNameValue: string implements NameValue {
     case FOLDER = 'Folder';
     case FONT = 'Font';
     case FONT_DESCRIPTOR = 'FontDescriptor';
+    case FONT_SENSE = 'FontSense';
     case GEO_G_C_S = 'GEOGCS';
     case GROUP = 'Group';
     case HALF_TONE = 'Halftone';
@@ -94,6 +95,7 @@ enum TypeNameValue: string implements NameValue {
     case PAGES = 'Pages';
     case PAGINATION = 'Pagination';
     case PATTERN = 'Pattern';
+    case Printing = 'Printing';
     case PROJ_C_S = 'PROJCS';
     case PT_DATA = 'PtData';
     case RENDITION = 'Rendition';
