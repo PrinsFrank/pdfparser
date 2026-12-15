@@ -6,15 +6,6 @@ use PrinsFrank\PdfParser\Exception\InvalidArgumentException;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Exception\PdfParserException;
 
-/**
- * See Section 7.4.4
- *
- * Variable-length LZW as used by PDF: codes are 9 to 12 bits wide and packed high-order bit first,
- * code 256 clears the table and code 257 marks the end of the data. With EarlyChange 1 (the default)
- * the code width increases one code earlier than strictly necessary.
- *
- * @internal
- */
 class LZWDecode {
     private const CLEAR_TABLE = 256;
     private const END_OF_DATA = 257;
