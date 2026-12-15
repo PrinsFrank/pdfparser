@@ -32,6 +32,22 @@ class FlateDecodeTest extends TestCase {
         );
     }
 
+    public function testDecodeBinaryStringThatDecodesToEmptyString(): void {
+        static::assertNotFalse($binary = hex2bin('4889030000000001'));
+        static::assertSame(
+            '',
+            FlateDecode::decodeBinary($binary, LZWFlatePredictorValue::None),
+            'Partial zlib stream',
+        );
+
+        static::assertNotFalse($binary = hex2bin('48890300'));
+        static::assertSame(
+            '',
+            FlateDecode::decodeBinary($binary, LZWFlatePredictorValue::None),
+            'Partial zlib stream',
+        );
+    }
+
     public function testDecodeBinaryWithMissingEnd(): void {
         $compressedValue = gzcompress('abcdefghijklmnopqrstuvwxyz');
         static::assertNotFalse($compressedValue);

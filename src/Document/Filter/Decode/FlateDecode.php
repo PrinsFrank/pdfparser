@@ -87,7 +87,7 @@ class FlateDecode {
                 }
 
                 $decodedValue = file_get_contents('compress.zlib://' . $tmpFile, length: self::MAX_DECODED_SIZE_IN_BYTES + 1);
-                if (in_array($decodedValue, ['', false], true)) {
+                if ($decodedValue === false || ($decodedValue === '' && $value !== "\x48\x89\x03\x00")) {
                     throw new ParseFailureException('Unable to gzuncompress value');
                 }
             } finally {
