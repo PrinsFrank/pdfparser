@@ -113,7 +113,6 @@ class ContentStreamParser {
             $contentStream = $contentsObject->getContent();
             $contentStreamSize = $contentStream->getSizeInBytes();
             $rawStream = $contentStream->toString();
-            file_put_contents(__DIR__ . '/temp' . $i . '.txt', $rawStream);
             for ($index = 0; $index < $contentStreamSize; $index++) {
                 $char = $rawStream[$index];
                 if ($inComment === false
