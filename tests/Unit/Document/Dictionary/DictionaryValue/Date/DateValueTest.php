@@ -142,7 +142,7 @@ class DateValueTest extends TestCase {
     public function testFromValueThrowsExceptionWhenValueNotHexadecimal(): void {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('String is not hexadecimal');
-        DateValue::fromValue('<A>');
+        DateValue::fromValue('<O>');
     }
 
     public function testFromValueHandlesEmptyLiteral(): void {

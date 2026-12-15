@@ -6,8 +6,9 @@ namespace PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Date;
 use DateTimeImmutable;
 use Override;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\DictionaryValue;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\HexadecimalStringValue;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\LiteralStringValue;
 use PrinsFrank\PdfParser\Exception\InvalidArgumentException;
-use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use ValueError;
 
 /**
@@ -24,28 +25,22 @@ readonly class DateValue implements DictionaryValue {
     public static function fromValue(string $valueString): ?self {
         $valueString = trim($valueString);
         if (str_starts_with($valueString, '<') && str_ends_with($valueString, '>')) {
-            $valueString = substr($valueString, 1, -1);
-            if ($valueString === '') {
-                return new self(null);
-            }
-
-            if (!ctype_xdigit($valueString) || strlen($valueString) % 2 !== 0) {
+            $hexValue = HexadecimalStringValue::fromValue($valueString);
+            if ($hexValue === null) {
                 throw new InvalidArgumentException('String is not hexadecimal');
             }
-
-            $valueString = hex2bin($valueString);
-            if ($valueString === false) {
-                return null;
+            $valueString = $hexValue->getBinaryString();
+            if ($valueString === '') {
+                return new self(null);
             }
         }
 
         if (str_starts_with($valueString, '(') && str_ends_with($valueString, ')')) {
-            $valueString = preg_replace_callback(
-                '/\\\\([0-7]{3})/',
-                fn(array $matches) => mb_chr((int) octdec($matches[1])),
-                substr($valueString, 1, -1),
-            ) ?? throw new ParseFailureException();
-
+            $literalString = LiteralStringValue::fromValue($valueString);
+            if ($literalString === null) {
+                return null;
+            }
+            $valueString = $literalString->getBinaryString();
             if ($valueString === '') {
                 return new self(null);
             }
