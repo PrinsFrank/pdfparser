@@ -11,6 +11,7 @@ use PrinsFrank\PdfParser\Document\Filter\Decode\ASCIIHexDecode;
 use PrinsFrank\PdfParser\Document\Filter\Decode\CCITTFaxDecode;
 use PrinsFrank\PdfParser\Document\Filter\Decode\Crypt;
 use PrinsFrank\PdfParser\Document\Filter\Decode\FlateDecode;
+use PrinsFrank\PdfParser\Document\Filter\Decode\LZWDecode;
 use PrinsFrank\PdfParser\Document\Filter\Decode\LZWFlatePredictorValue;
 use PrinsFrank\PdfParser\Document\Image\ImageType;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
@@ -47,6 +48,15 @@ enum FilterNameValue: string implements NameValue {
                     : LZWFlatePredictorValue::None,
                 ($decodeParams?->getValueForKey(DictionaryKey::COLUMNS, IntegerValue::class)->value ?? 1)
                     * ($decodeParams?->getValueForKey(DictionaryKey::COLORS, IntegerValue::class)->value ?? 1),
+            ),
+            self::LZW_DECODE => LZWDecode::decodeBinary(
+                $content,
+                $decodeParams !== null && ($predictorValue = LZWFlatePredictorValue::tryFrom((int) $decodeParams->getValueForKey(DictionaryKey::PREDICTOR, IntegerValue::class)?->value)) !== null
+                    ? $predictorValue
+                    : LZWFlatePredictorValue::None,
+                ($decodeParams?->getValueForKey(DictionaryKey::COLUMNS, IntegerValue::class)->value ?? 1)
+                    * ($decodeParams?->getValueForKey(DictionaryKey::COLORS, IntegerValue::class)->value ?? 1),
+                $decodeParams?->getValueForKey(DictionaryKey::EARLY_CHANGE, IntegerValue::class)->value ?? 1,
             ),
             self::CCITT_FAX_DECODE => CCITTFaxDecode::addHeaderAndIFD(
                 $content,
