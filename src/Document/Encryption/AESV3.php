@@ -11,20 +11,26 @@ class AESV3 {
             throw new ParseFailureException('For AES encrypted content the openssl php extension is required');
         }
 
-        if (($contentLength = strlen($content)) < 16) {
+        if (strlen($content) < 16) {
             throw new ParseFailureException('AES encrypted content should be longer than 16 bytes');
         }
 
-        if ($contentLength % 16 !== 0) {
+        $iv = substr($content, 0, 16);
+        $data = substr($content, 16);
+        if ($data === '') {
+            return '';
+        }
+
+        if (strlen($data) % 16 !== 0) {
             throw new ParseFailureException('AES encrypted content length should be divisible by 16 to be valid value');
         }
 
         $decryptedValue = openssl_decrypt(
-            substr($content, 16),
+            $data,
             'AES-256-CBC',
             $fileEncryptionKey->value,
             OPENSSL_RAW_DATA,
-            substr($content, 0, 16),
+            $iv,
         );
         if ($decryptedValue === false) {
             throw new ParseFailureException('Unable to decrypt AES content');
