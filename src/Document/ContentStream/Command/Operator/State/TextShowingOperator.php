@@ -73,8 +73,8 @@ enum TextShowingOperator: string implements InteractsWithTextState, ProducesPosi
                     new TextSegment(
                         null,
                         str_starts_with($operands, '(')
-                            ? LiteralStringValue::fromValue($operands) ?? throw new ParseFailureException()
-                            : HexadecimalStringValue::fromValue($operands) ?? throw new ParseFailureException(),
+                            ? LiteralStringValue::fromValue($operands) ?? throw new ParseFailureException('Unable to parse operands as literal string value')
+                            : HexadecimalStringValue::fromValue($operands) ?? throw new ParseFailureException('Unable to parse operands as hexadecimal string'),
                     )],
                 $textMatrix->multiplyWith($globalTransformationMatrix),
                 $textState,
