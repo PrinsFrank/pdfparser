@@ -14,7 +14,6 @@ use PrinsFrank\PdfParser\Exception\ParseFailureException;
 #[CoversClass(LZWDecode::class)]
 #[CoversClass(FilterNameValue::class)]
 class LZWDecodeTest extends TestCase {
-    /** Example from Section 7.4.4.2: codes 256 45 258 258 65 259 66 257 */
     private const SPEC_EXAMPLE_ENCODED = "\x80\x0B\x60\x50\x22\x0C\x0C\x85\x01";
     private const SPEC_EXAMPLE_DECODED = '-----A---B';
 
@@ -43,10 +42,6 @@ class LZWDecodeTest extends TestCase {
         );
     }
 
-    /**
-     * Long enough to grow the code length from 9 up to 12 bits and to fill the table,
-     * which makes the encoder emit a clear table code.
-     */
     #[DataProvider('earlyChangeValues')]
     public function testDecodeBinaryRoundTrip(int $earlyChange): void {
         $data = '';
@@ -89,7 +84,6 @@ class LZWDecodeTest extends TestCase {
         LZWDecode::decodeBinary(self::SPEC_EXAMPLE_ENCODED, LZWFlatePredictorValue::None, 1, 2);
     }
 
-    /** Minimal LZW encoder mirroring Section 7.4.4.2, used to produce test input */
     private static function encode(string $data, int $earlyChange = 1, bool $withEndOfData = true): string {
         $output = '';
         $bitBuffer = $bitCount = 0;

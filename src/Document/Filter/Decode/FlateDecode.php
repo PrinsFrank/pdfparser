@@ -23,8 +23,6 @@ class FlateDecode {
     }
 
     /**
-     * Predictors are shared between FlateDecode and LZWDecode, see Section 7.4.4.4
-     *
      * @throws PdfParserException
      * @return string in binary format
      */
