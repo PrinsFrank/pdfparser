@@ -21,6 +21,23 @@ class DateValueTest extends TestCase {
     }
 
     /** @throws ValueError */
+    public function testFromValueWithFullDateTimeUTF16(): void {
+        static::assertEquals(
+            DateTimeImmutable::createFromFormat('Y-m-d H:i:s', '2024-11-22 22:23:57', new DateTimeZone('+01:00')),
+            DateValue::fromValue('(' . mb_convert_encoding('D:20241122222357+01\'00', 'UTF-16', 'UTF-8') . ')')?->value,
+        );
+    }
+
+    /** @throws ValueError */
+    public function testFromValueWithMissingPrecedingDateIndicator(): void {
+        static::assertEquals(
+            DateTimeImmutable::createFromFormat('Y-m-d H:i:s', '2024-11-22 22:23:57', new DateTimeZone('+01:00')),
+            DateValue::fromValue('(20241122222357+01\'00\')')?->value,
+            'Not valid according to spec, but still present in many documents',
+        );
+    }
+
+    /** @throws ValueError */
     public function testFromValueWithFullDateTimeTrailingApostrophe(): void {
         static::assertEquals(
             DateTimeImmutable::createFromFormat('Y-m-d H:i:s', '2024-11-22 22:23:57', new DateTimeZone('+01:00')),
