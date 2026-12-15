@@ -20,7 +20,7 @@ class WinAnsi implements Encoding {
         );
 
         if ($string === false) {
-            throw new ParseFailureException();
+            throw new ParseFailureException('Content could not be converted to UTF8');
         }
 
         return $string;

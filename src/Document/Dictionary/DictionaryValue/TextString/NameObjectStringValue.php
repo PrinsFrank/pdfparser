@@ -27,7 +27,7 @@ readonly class NameObjectStringValue implements DictionaryKeyInterface, Dictiona
             '/#([0-9A-F]{2})/i',
             fn(array $matches) => chr((int) hexdec($matches[1])),
             $this->value,
-        ) ?? throw new ParseFailureException();
+        ) ?? throw new ParseFailureException('An error occurred during preg_replace');
     }
 
     /** @api */

@@ -27,6 +27,7 @@ use PrinsFrank\PdfParser\Exception\NotImplementedException;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Exception\PdfParserException;
 use PrinsFrank\PdfParser\Exception\RuntimeException;
+use PrinsFrank\PdfParser\Exception\ShouldNotHappenException;
 use PrinsFrank\PdfParser\Stream\Stream;
 
 /** @api */
@@ -107,11 +108,11 @@ class Document {
     public function getObjectsByDictionaryKey(Dictionary $dictionary, DictionaryKey $dictionaryKey): array {
         $dictionaryValueType = $dictionary->getTypeForKey($dictionaryKey);
         if ($dictionaryValueType === ReferenceValue::class) {
-            return [$this->getObject($dictionary->getValueForKey($dictionaryKey, ReferenceValue::class)->objectNumber ?? throw new ParseFailureException()) ?? throw new ParseFailureException()];
+            return [$this->getObject($dictionary->getValueForKey($dictionaryKey, ReferenceValue::class)->objectNumber ?? throw new ShouldNotHappenException('')) ?? throw new ParseFailureException('Unable to retrieve object')];
         } elseif ($dictionaryValueType === ReferenceValueArray::class) {
             return array_map(
-                fn(ReferenceValue $referenceValue) => $this->getObject($referenceValue->objectNumber) ?? throw new ParseFailureException(),
-                $dictionary->getValueForKey($dictionaryKey, ReferenceValueArray::class)->referenceValues ?? throw new ParseFailureException(),
+                fn(ReferenceValue $referenceValue) => $this->getObject($referenceValue->objectNumber) ?? throw new ParseFailureException('Unable to retrieve object'),
+                $dictionary->getValueForKey($dictionaryKey, ReferenceValueArray::class)->referenceValues ?? throw new ParseFailureException('Unable to resolve reference'),
             );
         }
 

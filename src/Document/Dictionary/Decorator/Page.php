@@ -45,7 +45,7 @@ readonly class Page extends DecoratedDictionary {
         }
 
         return new ContentStream(
-            ...$this->dictionary->object?->document->getObjectsByDictionaryKey($this->dictionary, DictionaryKey::CONTENTS) ?? throw new ParseFailureException(),
+            ...$this->dictionary->object?->document->getObjectsByDictionaryKey($this->dictionary, DictionaryKey::CONTENTS) ?? throw new ParseFailureException('Unable to resolve content stream when dictionary doesn\'t contain reference to its object'),
         );
     }
 

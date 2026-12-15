@@ -105,7 +105,7 @@ class CompressedObject implements ObjectItem {
             $content = implode(
                 '',
                 array_map(
-                    fn(ReferenceValue $referenceValue) => ($this->document->getObject($referenceValue->objectNumber) ?? throw new ParseFailureException())
+                    fn(ReferenceValue $referenceValue) => ($this->document->getObject($referenceValue->objectNumber) ?? throw new ParseFailureException('Unable to retrieve object'))
                         ->getContent($recursionObjectNrsStack)
                         ->toString(),
                     $referenceValueArray->referenceValues,

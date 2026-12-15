@@ -6,6 +6,7 @@ use Override;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\DictionaryValue;
 use PrinsFrank\PdfParser\Document\Encoding\PDFDocEncoding;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
+use PrinsFrank\PdfParser\Exception\ShouldNotHappenException;
 
 readonly class HexadecimalStringValue implements DictionaryValue {
     public function __construct(
@@ -64,7 +65,7 @@ readonly class HexadecimalStringValue implements DictionaryValue {
         }
 
         $string = preg_replace('/[\x00\x09\x0A\x0C\x0D\x20]+/', '', substr($valueString, 1, -1))
-            ?? throw new ParseFailureException();
+            ?? throw new ShouldNotHappenException();
         if (preg_match('/^[0-9A-Fa-f]*$/', $string) !== 1) {
             return null;
         }

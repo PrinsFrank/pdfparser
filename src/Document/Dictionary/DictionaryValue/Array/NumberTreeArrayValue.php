@@ -9,7 +9,7 @@ use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\DocumentAwareDictio
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\ReferenceValue;
 use PrinsFrank\PdfParser\Document\Object\CompressedObject\CompressedObject;
 use PrinsFrank\PdfParser\Document\Object\UncompressedObject\UncompressedObject;
-use PrinsFrank\PdfParser\Exception\ParseFailureException;
+use PrinsFrank\PdfParser\Exception\ShouldNotHappenException;
 use PrinsFrank\PdfParser\Stream\InMemoryStream;
 
 readonly class NumberTreeArrayValue implements DocumentAwareDictionaryValue {
@@ -25,7 +25,7 @@ readonly class NumberTreeArrayValue implements DocumentAwareDictionaryValue {
             return null;
         }
 
-        $sanitizedValueString = trim(substr(preg_replace('/%[^\n]*/', '', $sanitizedValueString) ?? throw new ParseFailureException(), 1, -1));
+        $sanitizedValueString = trim(substr(preg_replace('/%[^\n]*/', '', $sanitizedValueString) ?? throw new ShouldNotHappenException(), 1, -1));
         if (preg_match_all('/(-?\d+)\s*((<<(?:[^<>]|<(?!<)|>(?!>)|(?R))*>>)|\d+\s+\d+\s+R)/', $sanitizedValueString, $matches, PREG_SET_ORDER) === 0) {
             return null;
         }

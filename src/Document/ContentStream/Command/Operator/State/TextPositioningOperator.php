@@ -11,7 +11,7 @@ use PrinsFrank\PdfParser\Document\ContentStream\PositionedText\TextState;
 use PrinsFrank\PdfParser\Document\Dictionary\Decorator\Page;
 use PrinsFrank\PdfParser\Document\Dictionary\Decorator\XObject;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
-use PrinsFrank\PdfParser\Exception\RuntimeException;
+use PrinsFrank\PdfParser\Exception\ShouldNotHappenException;
 
 /** @internal */
 enum TextPositioningOperator: string implements InteractsWithTransformationMatrix, InteractsWithTextState {
@@ -23,11 +23,11 @@ enum TextPositioningOperator: string implements InteractsWithTransformationMatri
     /** @throws ParseFailureException */
     #[Override]
     public function applyToTransformationMatrix(string $operands, TransformationMatrix $transformationMatrix, TextState $textState): TransformationMatrix {
-        $operands = preg_replace('/\s+/', ' ', $operands) ?? throw new RuntimeException();
+        $operands = preg_replace('/\s+/', ' ', $operands) ?? throw new ShouldNotHappenException();
         if ($this === self::MOVE_OFFSET || $this === self::MOVE_OFFSET_LEADING) {
             $offsets = explode(' ', trim($operands));
             if (count($offsets) !== 2) {
-                throw new ParseFailureException();
+                throw new ParseFailureException(sprintf('Expected 2 parts for move_offset(_spacing), got %d', count($offsets)));
             }
 
             $tx = (float) $offsets[0];
@@ -40,7 +40,7 @@ enum TextPositioningOperator: string implements InteractsWithTransformationMatri
         if ($this === self::SET_MATRIX) {
             $matrix = explode(' ', trim($operands));
             if (count($matrix) !== 6) {
-                throw new ParseFailureException();
+                throw new ParseFailureException(sprintf('Expected 6 parts for set_matrix, got %s', count($matrix)));
             }
 
             return new TransformationMatrix((float) $matrix[0], (float) $matrix[1], (float) $matrix[2], (float) $matrix[3], (float) $matrix[4], (float) $matrix[5]);
@@ -56,7 +56,7 @@ enum TextPositioningOperator: string implements InteractsWithTransformationMatri
         if ($this === self::MOVE_OFFSET_LEADING) {
             $offsets = explode(' ', trim($operands));
             if (count($offsets) !== 2) {
-                throw new ParseFailureException();
+                throw new ParseFailureException(sprintf('Expected 2 parts for move_offset_leading, got %d', count($offsets)));
             }
 
             return $textState->withLeading(-1 * (float) $offsets[1]);

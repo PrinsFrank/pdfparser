@@ -110,7 +110,7 @@ readonly class TextState {
 
     public function getFontOrThrow(): Font {
         return $this->font
-            ?? throw new ParseFailureException();
+            ?? throw new ParseFailureException('Font should be set before rendering text');
     }
 
     public function getFontSize(): float {

@@ -29,6 +29,7 @@ use PrinsFrank\PdfParser\Document\Object\UncompressedObject\UncompressedObject;
 use PrinsFrank\PdfParser\Exception\InvalidArgumentException;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Exception\PdfParserException;
+use PrinsFrank\PdfParser\Exception\ShouldNotHappenException;
 
 /** @see 9.6 Fonts */
 readonly class Font extends DecoratedDictionary {
@@ -99,7 +100,7 @@ readonly class Font extends DecoratedDictionary {
 
         if ($this->getTypeForKey(DictionaryKey::TO_UNICODE) === ToUnicodeCMapNameValue::class) {
             $toUnicodeCMapNameValue = $this->getValueForKey(DictionaryKey::TO_UNICODE, ToUnicodeCMapNameValue::class)
-                ?? throw new ParseFailureException();
+                ?? throw new ShouldNotHappenException();
 
             return $this->toUnicodeCMap = $toUnicodeCMapNameValue->getToUnicodeCMap();
         }
@@ -116,7 +117,7 @@ readonly class Font extends DecoratedDictionary {
         }
 
         if ($toUnicodeObject instanceof UncompressedObject === false) {
-            throw new ParseFailureException();
+            throw new ParseFailureException('ToUnicode objects should be uncompressed');
         }
 
         $stream = $toUnicodeObject->getContent();
@@ -127,9 +128,9 @@ readonly class Font extends DecoratedDictionary {
         foreach ($this->getDescendantFonts() as $descendantFont) {
             if (($CIDSystemInfo = $descendantFont->getValueForKey(DictionaryKey::CIDSYSTEM_INFO, Dictionary::class)) !== null) {
                 $fontResource = RegistryOrchestrator::getForRegistryOrderingSupplement(
-                    $CIDSystemInfo->getStringValue(DictionaryKey::REGISTRY) ?? throw new ParseFailureException(),
-                    $CIDSystemInfo->getStringValue(DictionaryKey::ORDERING) ?? throw new ParseFailureException(),
-                    $CIDSystemInfo->getValueForKey(DictionaryKey::SUPPLEMENT, IntegerValue::class) ?? throw new ParseFailureException(),
+                    $CIDSystemInfo->getStringValue(DictionaryKey::REGISTRY) ?? throw new ParseFailureException('Registry is required for descendant fonts'),
+                    $CIDSystemInfo->getStringValue(DictionaryKey::ORDERING) ?? throw new ParseFailureException('Ordering is required for descendant fonts'),
+                    $CIDSystemInfo->getValueForKey(DictionaryKey::SUPPLEMENT, IntegerValue::class) ?? throw new ParseFailureException('Supplement is required for descendant fonts'),
                 );
 
                 if ($fontResource !== null) {
@@ -222,8 +223,8 @@ readonly class Font extends DecoratedDictionary {
         foreach ($this->getDescendantFonts() as $descendantFont) {
             if ($descendantFont instanceof Dictionary && $descendantFont->getTypeForKey(DictionaryKey::W) === ReferenceValue::class) {
                 /** @var ReferenceValue $descendantFontReference */
-                $descendantFontReference = $descendantFont->getValueForKey(DictionaryKey::W, ReferenceValue::class) ?? throw new ParseFailureException();
-                $descendantFont = ($this->dictionary->object?->document->getObject($descendantFontReference->objectNumber) ?? throw new ParseFailureException())
+                $descendantFontReference = $descendantFont->getValueForKey(DictionaryKey::W, ReferenceValue::class) ?? throw new ShouldNotHappenException();
+                $descendantFont = ($this->dictionary->object?->document->getObject($descendantFontReference->objectNumber) ?? throw new ParseFailureException('Unable to resolve object without reference to current object'))
                     ->getDictionary(Font::class);
             }
 
@@ -247,7 +248,7 @@ readonly class Font extends DecoratedDictionary {
 
         if ($this->isCIDFont()) {
             if ($this->getTypeForKey(DictionaryKey::W) === CrossReferenceStreamByteSizes::class) {
-                $byteSizes = $this->getValueForKey(DictionaryKey::W, CrossReferenceStreamByteSizes::class) ?? throw new ParseFailureException();
+                $byteSizes = $this->getValueForKey(DictionaryKey::W, CrossReferenceStreamByteSizes::class) ?? throw new ShouldNotHappenException();
 
                 return $this->widths = new CIDFontWidths(new RangeCIDWidth($byteSizes->lengthRecord1InBytes, $byteSizes->lengthRecord2InBytes, $byteSizes->lengthRecord3InBytes));
             }
@@ -259,8 +260,8 @@ readonly class Font extends DecoratedDictionary {
         foreach ($this->getDescendantFonts() as $descendantFont) {
             if ($descendantFont instanceof Dictionary && $descendantFont->getTypeForKey(DictionaryKey::W) === ReferenceValue::class) {
                 /** @var ReferenceValue $descendantFontReference */
-                $descendantFontReference = $descendantFont->getValueForKey(DictionaryKey::W, ReferenceValue::class) ?? throw new ParseFailureException();
-                $descendantFont = $this->dictionary->object?->document->getObject($descendantFontReference->objectNumber) ?? throw new ParseFailureException();
+                $descendantFontReference = $descendantFont->getValueForKey(DictionaryKey::W, ReferenceValue::class) ?? throw new ShouldNotHappenException();
+                $descendantFont = $this->dictionary->object?->document->getObject($descendantFontReference->objectNumber) ?? throw new ParseFailureException('Unable to resolve object without reference to current object');
             }
 
             if ($descendantFont instanceof Font && ($widthsDescendantFont = $descendantFont->getWidths()) !== null) {
@@ -269,7 +270,7 @@ readonly class Font extends DecoratedDictionary {
         }
 
         if ($this->getTypeForKey(DictionaryKey::WIDTHS) === ReferenceValue::class) {
-            $widthsReference = $this->getValueForKey(DictionaryKey::WIDTHS, ReferenceValue::class) ?? throw new ParseFailureException();
+            $widthsReference = $this->getValueForKey(DictionaryKey::WIDTHS, ReferenceValue::class) ?? throw new ShouldNotHappenException();
             $object = $this->dictionary->object?->document->getObject($widthsReference->objectNumber)
                 ?? throw new ParseFailureException(sprintf('Width dictionary with number %d could not be found', $widthsReference->objectNumber));
             $arrayValue = ArrayValue::fromValue(preg_replace('/%.+/', '', $object->getContent()->toString()) ?? $object->getContent()->toString());

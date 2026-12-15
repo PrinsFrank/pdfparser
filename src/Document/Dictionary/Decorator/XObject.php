@@ -24,6 +24,7 @@ use PrinsFrank\PdfParser\Document\Image\RasterizedImage;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Exception\PdfParserException;
 use PrinsFrank\PdfParser\Exception\RuntimeException;
+use PrinsFrank\PdfParser\Exception\ShouldNotHappenException;
 use PrinsFrank\PdfParser\Stream\Stream;
 
 /** @see 8.8 External objects */
@@ -83,7 +84,7 @@ readonly class XObject extends DecoratedDictionary {
         }
 
         if ($filterValueType === ArrayValue::class) {
-            foreach ($this->getValueForKey(DictionaryKey::FILTER, ArrayValue::class)->value ?? throw new RuntimeException() as $filterValue) {
+            foreach ($this->getValueForKey(DictionaryKey::FILTER, ArrayValue::class)->value ?? throw new ShouldNotHappenException() as $filterValue) {
                 if (!is_string($filterValue)) {
                     throw new ParseFailureException(sprintf('Expected a string for filter value, got "%s"', gettype($filterValue)));
                 }
@@ -109,21 +110,21 @@ readonly class XObject extends DecoratedDictionary {
         }
 
         if ($type === DeviceColorSpaceNameValue::class || $type === CIEColorSpaceNameValue::class || $type === SpecialColorSpaceNameValue::class) {
-            return new ColorSpace(false, $this->getValueForKey(DictionaryKey::COLOR_SPACE, $type) ?? throw new ParseFailureException(), null, null, null);
+            return new ColorSpace(false, $this->getValueForKey(DictionaryKey::COLOR_SPACE, $type) ?? throw new ShouldNotHappenException(), null, null, null);
         }
 
         if ($type === ArrayValue::class) {
             $colorSpaceArray = $this->getValueForKey(DictionaryKey::COLOR_SPACE, ArrayValue::class)
-                ?? throw new ParseFailureException();
+                ?? throw new ShouldNotHappenException();
 
-            return ColorSpaceFactory::fromString($colorSpaceArray->toString(), $this->dictionary->object->document ?? throw new ParseFailureException());
+            return ColorSpaceFactory::fromString($colorSpaceArray->toString(), $this->dictionary->object->document ?? throw new ParseFailureException('Unable to resolve document when dictionary contains empty reference to object'));
         }
 
         if ($type === ReferenceValue::class) {
             $colorSpaceObject = $this->getObjectForReference(DictionaryKey::COLOR_SPACE)
                 ?? throw new ParseFailureException('Unable to retrieve colorspace object');
 
-            return ColorSpaceFactory::fromString($colorSpaceObject->getContent()->toString(), $this->dictionary->object->document ?? throw new ParseFailureException());
+            return ColorSpaceFactory::fromString($colorSpaceObject->getContent()->toString(), $this->dictionary->object->document ?? throw new ParseFailureException('Unable to resolve document when dictionary contains empty reference to object'));
         }
 
         throw new ParseFailureException(sprintf('Unsupported colorspace format %s', $type));

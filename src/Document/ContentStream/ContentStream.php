@@ -58,9 +58,9 @@ readonly class ContentStream {
                 $textStateStack[] = $textState;
             } elseif ($operator === GraphicsStateOperator::RestoreMostRecentStateFromStack) {
                 $transformationMatrix = array_pop($transformationStateStack)
-                    ?? throw new ParseFailureException();
+                    ?? throw new ParseFailureException('An error occurred when resetting the transformation state stack');
                 $textState = array_pop($textStateStack)
-                    ?? throw new ParseFailureException();
+                    ?? throw new ParseFailureException('An error occurred when resetting the text state stack');
             } else {
                 if ($operator instanceof InteractsWithMarkedContentStack) {
                     $markedContentStack = $operator->applyToMarkedContentStack($operands, $markedContentStack);

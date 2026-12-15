@@ -6,6 +6,7 @@ use Override;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\DictionaryValue;
 use PrinsFrank\PdfParser\Document\Encoding\PDFDocEncoding;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
+use PrinsFrank\PdfParser\Exception\ShouldNotHappenException;
 
 readonly class LiteralStringValue implements DictionaryValue {
     public function __construct(
@@ -36,13 +37,13 @@ readonly class LiteralStringValue implements DictionaryValue {
             '/(?<!\\\\)((?:\\\\\\\\)*)\\\\(?:\r\n|\r|\n)/',
             '$1',
             $this->value,
-        ) ?? throw new ParseFailureException();
+        ) ?? throw new ShouldNotHappenException();
 
         $value = preg_replace_callback(
             '/(?<!\\\\)((?:\\\\\\\\)*)\\\\([0-7]{1,3})/',
             fn(array $matches) => $matches[1] . chr((int) octdec($matches[2])),
             $value,
-        ) ?? throw new ParseFailureException();
+        ) ?? throw new ShouldNotHappenException();
 
         return preg_replace_callback(
             '/(\\\\+)([()\\\\nrtbf])/',
@@ -63,7 +64,7 @@ readonly class LiteralStringValue implements DictionaryValue {
                 };
             },
             $value,
-        ) ?? throw new ParseFailureException();
+        ) ?? throw new ShouldNotHappenException();
     }
 
     /** @return list<int> */

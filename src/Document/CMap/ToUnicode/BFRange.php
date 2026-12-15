@@ -28,7 +28,7 @@ readonly class BFRange {
 
         return CodePoint::toString(
             $this->destinationCodePoints[$characterCode - $this->sourceCodeStart]
-                ?? throw new ParseFailureException(),
+                ?? throw new ParseFailureException('No destination code point set'),
         );
     }
 }

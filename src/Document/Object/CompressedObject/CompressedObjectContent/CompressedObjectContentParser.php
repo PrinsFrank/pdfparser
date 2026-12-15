@@ -14,6 +14,7 @@ use PrinsFrank\PdfParser\Document\Security\EncryptionContext;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Exception\PdfParserException;
 use PrinsFrank\PdfParser\Exception\RuntimeException;
+use PrinsFrank\PdfParser\Exception\ShouldNotHappenException;
 use PrinsFrank\PdfParser\Stream\InMemoryStream;
 use PrinsFrank\PdfParser\Stream\Stream;
 
@@ -32,12 +33,12 @@ class CompressedObjectContentParser {
         }
 
         if (($filterType = $dictionary->getTypeForKey(DictionaryKey::FILTER)) === FilterNameValue::class) {
-            $binaryStreamContent = ($dictionary->getValueForKey(DictionaryKey::FILTER, FilterNameValue::class) ?? throw new ParseFailureException())
+            $binaryStreamContent = ($dictionary->getValueForKey(DictionaryKey::FILTER, FilterNameValue::class) ?? throw new ShouldNotHappenException())
                 ->decodeBinary($binaryStreamContent, $dictionary);
         } elseif ($filterType === ArrayValue::class) {
-            foreach ($dictionary->getValueForKey(DictionaryKey::FILTER, ArrayValue::class)->value ?? throw new ParseFailureException() as $filterValue) {
+            foreach ($dictionary->getValueForKey(DictionaryKey::FILTER, ArrayValue::class)->value ?? throw new ShouldNotHappenException() as $filterValue) {
                 if (is_string($filterValue) === false || ($filter = FilterNameValue::tryFrom(ltrim($filterValue, '/'))) === null) {
-                    throw new ParseFailureException();
+                    throw new ParseFailureException('An item in the filter array could not be parsed as a filter');
                 }
 
                 $binaryStreamContent = $filter
@@ -55,7 +56,7 @@ class CompressedObjectContentParser {
 
             foreach ($filterArray->value as $filterValue) {
                 if (is_string($filterValue) === false || ($filter = FilterNameValue::tryFrom(ltrim($filterValue, '/'))) === null) {
-                    throw new ParseFailureException();
+                    throw new ParseFailureException('An item in the filter array could not be parsed as a filter');
                 }
 
                 $binaryStreamContent = $filter

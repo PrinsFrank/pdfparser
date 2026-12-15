@@ -15,7 +15,7 @@ class ToUnicodeCMapParser {
             ?? throw new ParseFailureException(sprintf('Missing %s', ToUnicodeCMapOperator::BeginCodeSpaceRange->value));
         $beginCodeSpaceRangePos += strlen(ToUnicodeCMapOperator::BeginCodeSpaceRange->value);
         $endCodeSpaceRangePos = $stream->firstPos(ToUnicodeCMapOperator::EndCodeSpaceRange, $beginCodeSpaceRangePos, $startOffset + $nrOfBytes)
-            ?? throw new ParseFailureException();
+            ?? throw new ParseFailureException('No endCodeSpaceRange marker found');
         $codeSpaceRangeSectionString = $stream->read($beginCodeSpaceRangePos, $endCodeSpaceRangePos - $beginCodeSpaceRangePos);
         $codeSpaceRanges = [];
         $byteSize = null;
@@ -50,7 +50,7 @@ class ToUnicodeCMapParser {
         while (($beginBFCharPos = $stream->firstPos(ToUnicodeCMapOperator::BeginBFChar, $lastPos, $startOffset + $nrOfBytes)) !== null) {
             $beginBFCharPos += strlen(ToUnicodeCMapOperator::BeginBFChar->value);
             $endBFCharPos = $stream->firstPos(ToUnicodeCMapOperator::EndBFChar, $beginBFCharPos, $startOffset + $nrOfBytes)
-                ?? throw new ParseFailureException();
+                ?? throw new ParseFailureException('No endbfchar marker found');
             if (preg_match_all('/\s*<(?P<source>[^>]+)>\s*<(?P<destination>[^>]+)>\s*/', $stream->read($beginBFCharPos, $endBFCharPos - $beginBFCharPos), $matchesBFChar, PREG_SET_ORDER) === false) {
                 throw new ParseFailureException('An error occurred during parsing of bfChar');
             }
@@ -64,7 +64,7 @@ class ToUnicodeCMapParser {
         $lastPos = $startOffset;
         while (($beginBFRangePos = $stream->firstPos(ToUnicodeCMapOperator::BeginBFRange, $lastPos, $startOffset + $nrOfBytes)) !== null) {
             $endBFRangePos = $stream->firstPos(ToUnicodeCMapOperator::EndBFRange, $beginBFRangePos, $startOffset + $nrOfBytes)
-                ?? throw new ParseFailureException();
+                ?? throw new ParseFailureException('No endbfrange marker found');
             if (preg_match_all('/\s*<(?P<start>[^>]+)>\s*<(?P<end>[^>]+)>\s*(?P<targetString>(<[^>]+>)|(\[\s*(<[^>]+>\s*)+\]))/', $stream->read($beginBFRangePos, $endBFRangePos - $beginBFRangePos), $matchesBFRange, PREG_SET_ORDER) === false) {
                 throw new ParseFailureException('An error occurred during parsing of bfRange');
             }

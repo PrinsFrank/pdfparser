@@ -14,6 +14,7 @@ use PrinsFrank\PdfParser\Document\Security\SecurityAlgorithm;
 use PrinsFrank\PdfParser\Document\Security\StandardSecurityHandlerRevision;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Exception\RuntimeException;
+use PrinsFrank\PdfParser\Exception\ShouldNotHappenException;
 
 /** @see 7.6.2 Application of encryption */
 readonly class EncryptDictionary extends DecoratedDictionary {
@@ -47,12 +48,12 @@ readonly class EncryptDictionary extends DecoratedDictionary {
         $userPasswordEntryType = $this->getTypeForKey(DictionaryKey::O);
         if ($userPasswordEntryType !== LiteralStringValue::class
             && $userPasswordEntryType !== HexadecimalStringValue::class) {
-            throw new ParseFailureException();
+            throw new ParseFailureException('Unrecognized O type');
         }
 
         $binaryString = $this->getValueForKey(DictionaryKey::O, $userPasswordEntryType)
             ?->getBinaryString()
-            ?? throw new ParseFailureException();
+            ?? throw new ShouldNotHappenException();
 
         $revision = $this->getStandardSecurityHandlerRevision();
         if ($revision->value <= 4) {
@@ -78,12 +79,12 @@ readonly class EncryptDictionary extends DecoratedDictionary {
         $userPasswordEntryType = $this->getTypeForKey(DictionaryKey::U);
         if ($userPasswordEntryType !== LiteralStringValue::class
             && $userPasswordEntryType !== HexadecimalStringValue::class) {
-            throw new ParseFailureException();
+            throw new ParseFailureException('Unrecognized U type');
         }
 
         $binaryString = $this->getValueForKey(DictionaryKey::U, $userPasswordEntryType)
             ?->getBinaryString()
-            ?? throw new ParseFailureException();
+            ?? throw new ShouldNotHappenException();
 
         $revision = $this->getStandardSecurityHandlerRevision();
         if ($revision->value <= 4) {
@@ -143,12 +144,12 @@ readonly class EncryptDictionary extends DecoratedDictionary {
         $keyType = $this->getTypeForKey(DictionaryKey::UE);
         if ($keyType !== LiteralStringValue::class
             && $keyType !== HexadecimalStringValue::class) {
-            throw new ParseFailureException();
+            throw new ParseFailureException('Unrecognized UE type');
         }
 
         $binaryString = $this->getValueForKey(DictionaryKey::UE, $keyType)
             ?->getBinaryString()
-            ?? throw new ParseFailureException();
+            ?? throw new ShouldNotHappenException();
         if (strlen($binaryString) !== 32) {
             throw new ParseFailureException('User encryption key is of invalid length');
         }
@@ -160,12 +161,12 @@ readonly class EncryptDictionary extends DecoratedDictionary {
         $keyType = $this->getTypeForKey(DictionaryKey::OE);
         if ($keyType !== LiteralStringValue::class
             && $keyType !== HexadecimalStringValue::class) {
-            throw new ParseFailureException();
+            throw new ParseFailureException('Enrecognized OE type');
         }
 
         $binaryString = $this->getValueForKey(DictionaryKey::OE, $keyType)
             ?->getBinaryString()
-            ?? throw new ParseFailureException();
+            ?? throw new ShouldNotHappenException();
         if (strlen($binaryString) !== 32) {
             throw new ParseFailureException('Owner encryption key is of invalid length');
         }
@@ -177,12 +178,12 @@ readonly class EncryptDictionary extends DecoratedDictionary {
         $keyType = $this->getTypeForKey(DictionaryKey::PERMS);
         if ($keyType !== LiteralStringValue::class
             && $keyType !== HexadecimalStringValue::class) {
-            throw new ParseFailureException();
+            throw new ParseFailureException('Unrecognized Perms type');
         }
 
         $binaryString = $this->getValueForKey(DictionaryKey::PERMS, $keyType)
             ?->getBinaryString()
-            ?? throw new ParseFailureException();
+            ?? throw new ShouldNotHappenException();
         if (strlen($binaryString) !== 16) {
             throw new ParseFailureException('Perms key is of invalid length');
         }

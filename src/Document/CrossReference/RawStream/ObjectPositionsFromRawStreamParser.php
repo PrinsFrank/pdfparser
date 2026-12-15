@@ -21,7 +21,7 @@ class ObjectPositionsFromRawStreamParser {
             );
 
             if (preg_match_all('/(\d+)\s+\d+\s+obj/', $chunkContent, $matches, PREG_OFFSET_CAPTURE | PREG_SET_ORDER) === false) {
-                throw new ParseFailureException();
+                throw new ParseFailureException('Invalid object positions in raw stream');
             }
 
             foreach ($matches as $match) {

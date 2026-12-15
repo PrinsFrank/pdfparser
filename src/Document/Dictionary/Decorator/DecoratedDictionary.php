@@ -26,7 +26,7 @@ abstract readonly class DecoratedDictionary {
 
     public function getContent(): Stream {
         return $this->dictionary->object?->getContent()
-            ?? throw new ParseFailureException();
+            ?? throw new ParseFailureException('Unable to retrieve content for object');
     }
 
     public function getXMPMetaDataObject(): CompressedObject|UncompressedObject|null {
