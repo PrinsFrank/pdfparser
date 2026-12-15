@@ -228,7 +228,7 @@ readonly class Dictionary {
     /** @return list<UncompressedObject|CompressedObject> */
     public function getObjectsForReference(DictionaryKey|NameObjectStringValue $dictionaryKey): array {
         if ($this->getTypeForKey($dictionaryKey) === ReferenceValue::class) {
-            return [$this->getObjectForReference($dictionaryKey) ?? throw new ParseFailureException()];
+            return ($object = $this->getObjectForReference($dictionaryKey)) !== null ? [$object] : [];
         }
 
         $references = $this->getValueForKey($dictionaryKey, ReferenceValueArray::class);
