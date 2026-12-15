@@ -26,14 +26,22 @@ readonly class EmbeddedFile extends DecoratedDictionary {
     }
 
     public function getCreationDate(): ?DateTimeImmutable {
-        return $this->getFileSpecificInformation()
-            ?->getValueForKey(DictionaryKey::CREATION_DATE, DateValue::class)
+        $fileSpecificInformation = $this->getFileSpecificInformation();
+        if ($fileSpecificInformation === null || $fileSpecificInformation->getTypeForKey(DictionaryKey::CREATION_DATE) !== DateValue::class) {
+            return null;
+        }
+
+        return $fileSpecificInformation->getValueForKey(DictionaryKey::CREATION_DATE, DateValue::class)
             ?->value;
     }
 
     public function getModificationDate(): ?DateTimeImmutable {
-        return $this->getFileSpecificInformation()
-            ?->getValueForKey(DictionaryKey::MOD_DATE, DateValue::class)
+        $fileSpecificInformation = $this->getFileSpecificInformation();
+        if ($fileSpecificInformation === null || $fileSpecificInformation->getTypeForKey(DictionaryKey::MOD_DATE) !== DateValue::class) {
+            return null;
+        }
+
+        return $fileSpecificInformation->getValueForKey(DictionaryKey::MOD_DATE, DateValue::class)
             ?->value;
     }
 }
