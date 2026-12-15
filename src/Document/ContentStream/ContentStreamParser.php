@@ -143,7 +143,7 @@ class ContentStreamParser {
                 }
 
                 if ($inInlineImage) {
-                    if ($char === 'I' && $previousChar === 'E' && in_array($secondToLastChar, ["\0", "\t", "\n", "\r", "\f", ' '], true)) {
+                    if ($char === 'I' && $previousChar === 'E' && in_array($secondToLastChar, ["\0", "\t", "\n", "\r", "\f", ' '], true) && (($nextChar = $rawStream[$index + 1] ?? '') === '' || in_array($nextChar, ["\0", "\t", "\n", "\r", "\f", ' '], true))) {
                         $inInlineImage = false;
                     }
                 } elseif ($inStringLiteral) {
