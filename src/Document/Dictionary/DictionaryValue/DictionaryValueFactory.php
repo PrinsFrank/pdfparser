@@ -57,6 +57,10 @@ class DictionaryValueFactory {
                 ?? throw new ShouldNotHappenException();
         }
 
+        if (str_starts_with($dictionaryValue, 'D:')) {
+            return DateValue::fromValue($dictionaryValue) ?? throw new ParseFailureException('Invalid date format');
+        }
+
         if (strlen($trimmedValue = trim($dictionaryValue)) === 4 && strtolower($trimmedValue) === 'null') {
             return null; // @see 7.3.9, null objects as value for dictionary entry shall be equivalent to omitting the entry entirely
         }

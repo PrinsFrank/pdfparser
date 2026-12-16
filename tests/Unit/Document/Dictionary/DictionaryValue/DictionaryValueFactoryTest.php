@@ -58,6 +58,14 @@ class DictionaryValueFactoryTest extends TestCase {
         );
     }
 
+    public function testFromKeyValuePairWithDate(): void {
+        static::assertNotFalse($dateValue = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', '2024-11-22 22:23:57', new DateTimeZone('+01:00')));
+        static::assertEquals(
+            new DateValue($dateValue),
+            DictionaryValueFactory::fromKeyValuePair(null, null, DictionaryKey::TABS, 'D:20241122222357+01\'00'),
+        );
+    }
+
     public function testFromKeyValuePairWithNullValue(): void {
         static::assertNull(DictionaryValueFactory::fromKeyValuePair(null, null, DictionaryKey::TABS, 'null'));
         static::assertNull(DictionaryValueFactory::fromKeyValuePair(null, null, DictionaryKey::TABS, 'NULL'));
