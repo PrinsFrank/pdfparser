@@ -143,8 +143,17 @@ class ContentStreamParser {
                 }
 
                 if ($inInlineImage) {
-                    if ($char === 'I' && $previousChar === 'E' && in_array($secondToLastChar, ["\0", "\t", "\n", "\r", "\f", ' '], true) && (($nextChar = $rawStream[$index + 1] ?? '') === '' || in_array($nextChar, ["\0", "\t", "\n", "\r", "\f", ' '], true))) {
+                    if ($char === 'I' && $previousChar === 'E'
+                        && in_array($secondToLastChar, ["\0", "\t", "\n", "\r", "\f", ' '], true)
+                        && (($nextChar = $rawStream[$index + 1] ?? '') === '' || in_array($nextChar, ["\0", "\t", "\n", "\r", "\f", ' '], true))
+                        && (($lookAheadChar = $rawStream[$index + 1 + strspn($rawStream, "\0\t\n\r\f ", $index + 1)] ?? '') === ''
+                            || in_array($lookAheadChar, ['/', '[', '<', '(', '%', '+', '-', '.', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'], true)
+                            || isset(self::OPERATOR_CHARS[$lookAheadChar]))) {
                         $inInlineImage = false;
+                        $startCurrentOperandIndex = $index + 1;
+                        $previousChar = $secondToLastChar = $thirdToLastChar = $fourthToLastChar = null;
+                        yield new ContentStreamCommand(InlineImageOperator::End, '');
+                        continue;
                     }
                 } elseif ($inStringLiteral) {
                     if ($char === ')' && ($previousChar !== '\\' || ($secondToLastChar === '\\' && $thirdToLastChar !== '\\'))) {
