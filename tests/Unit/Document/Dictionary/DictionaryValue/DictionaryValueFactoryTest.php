@@ -6,15 +6,28 @@ use DateTimeImmutable;
 use DateTimeZone;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PrinsFrank\GlyphLists\AGlyphList;
 use PrinsFrank\PdfParser\Document\Dictionary\Dictionary;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKey;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\ArrayValue;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\CIDFontWidths;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\CrossReferenceStreamByteSizes;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\DictionaryArrayValue;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\DifferencesArrayValue;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\Item\ConsecutiveCIDWidth;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\Item\DifferenceRange;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\Item\RangeCIDWidth;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\NumberTreeArrayValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Boolean\BooleanValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Date\DateValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\DictionaryValueFactory;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Float\FloatValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Integer\IntegerValue;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\NumberingStyleNameValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\TabsNameValue;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Rectangle\Rectangle;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\ReferenceValue;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\ReferenceValueArray;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\HexadecimalStringValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\LiteralStringValue;
 use PrinsFrank\PdfParser\Document\Version\Version;
@@ -55,6 +68,88 @@ class DictionaryValueFactoryTest extends TestCase {
         static::assertEquals(
             new DateValue($dateValue),
             DictionaryValueFactory::fromKeyValuePair(null, null, DictionaryKey::TABS, '(D:20241122222357+01\'00)'),
+        );
+    }
+
+    public function testFromKeyValuePairWithNumberTreeArray(): void {
+        static::assertEquals(
+            new NumberTreeArrayValue([
+                42 => new ReferenceValue(42, 0),
+                43 => new Dictionary(null, [DictionaryKey::S->value => NumberingStyleNameValue::LowerCaseRomanNumerals]),
+            ]),
+            DictionaryValueFactory::fromKeyValuePair(null, null, DictionaryKey::NUMS, '[42 42 0 R 43 <</S/r>>]'),
+        );
+    }
+
+    public function testFromKeyValuePairWithDifferencesArray(): void {
+        static::assertEquals(
+            new DifferencesArrayValue(
+                [
+                    new DifferenceRange(0, [AGlyphList::quotesingle, AGlyphList::grave]),
+                ],
+            ),
+            DictionaryValueFactory::fromKeyValuePair(null, null, DictionaryKey::DIFFERENCES, '[0 /quotesingle /grave]'),
+        );
+    }
+
+    public function testFromKeyValuePairWithCrossReferenceStreamByteSizes(): void {
+        static::assertEquals(
+            new CrossReferenceStreamByteSizes(0, 1, 2),
+            DictionaryValueFactory::fromKeyValuePair(null, null, DictionaryKey::W, '[0 1 2]'),
+        );
+    }
+
+    public function testFromKeyValuePairWithCIDFontWidths(): void {
+        static::assertEquals(
+            new CIDFontWidths(
+                new ConsecutiveCIDWidth(3, [278]),
+                new ConsecutiveCIDWidth(18, [278]),
+                new ConsecutiveCIDWidth(46, [722]),
+                new ConsecutiveCIDWidth(72, [556]),
+                new ConsecutiveCIDWidth(80, [889]),
+                new RangeCIDWidth(81, 82, 611),
+                new ConsecutiveCIDWidth(88, [611]),
+            ),
+            DictionaryValueFactory::fromKeyValuePair(
+                null,
+                null,
+                DictionaryKey::W,
+                '[3[278] 18[278] 46[722] 72[556] 80[889] 81 82 611 88[611]]',
+            ),
+        );
+    }
+
+    public function testFromKeyValuePairWithDictionaryArray(): void {
+        static::assertEquals(
+            new DictionaryArrayValue(),
+            DictionaryValueFactory::fromKeyValuePair(null, null, DictionaryKey::TABS, '[null]'),
+        );
+        static::assertEquals(
+            new DictionaryArrayValue(new Dictionary(null, [])),
+            DictionaryValueFactory::fromKeyValuePair(null, null, DictionaryKey::TABS, '[<<>>]'),
+        );
+    }
+
+    public function testFromKeyValuePairWithRectangle(): void {
+        static::assertEquals(
+            new Rectangle(42.0, 43.0, 44.0, 45.0),
+            DictionaryValueFactory::fromKeyValuePair(null, null, DictionaryKey::TABS, '[42 43 44 45]'),
+        );
+    }
+
+    public function testFromKeyValuePairWithArrayValue(): void {
+        static::assertEquals(
+            new ArrayValue([42, 43]),
+            DictionaryValueFactory::fromKeyValuePair(null, null, DictionaryKey::TABS, '[42 43]'),
+        );
+    }
+
+    public function testFromKeyValuePairWithReferenceValueArray(): void {
+        static::assertEquals(
+            new ReferenceValueArray(
+                new ReferenceValue(42, 0),
+            ),
+            DictionaryValueFactory::fromKeyValuePair(null, null, DictionaryKey::TABS, '[42 0 R]'),
         );
     }
 

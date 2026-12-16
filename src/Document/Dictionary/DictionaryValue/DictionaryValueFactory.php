@@ -7,13 +7,19 @@ use BackedEnum;
 use PrinsFrank\PdfParser\Document\Dictionary\Dictionary;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryFactory;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKey;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\ArrayValue;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\CIDFontWidths;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\CrossReferenceStreamByteSizes;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\DictionaryArrayValue;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\DifferencesArrayValue;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\NumberTreeArrayValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Boolean\BooleanValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Date\DateValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Float\FloatValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Integer\IntegerValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\NameValue;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Rectangle\Rectangle;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\ReferenceValue;
-use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\ReferenceValueArray;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\HexadecimalStringValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\LiteralStringValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\NameObjectStringValue;
@@ -57,6 +63,26 @@ class DictionaryValueFactory {
                 ?? throw new ShouldNotHappenException();
         }
 
+        if (str_starts_with($dictionaryValue, '[') && str_ends_with($dictionaryValue, ']')) {
+            if ($dictionaryKey === DictionaryKey::NUMS) {
+                return NumberTreeArrayValue::fromValue($dictionaryValue);
+            }
+
+            if ($dictionaryKey === DictionaryKey::DIFFERENCES) {
+                return DifferencesArrayValue::fromValue($dictionaryValue);
+            }
+
+            if ($dictionaryKey === DictionaryKey::W) {
+                return CrossReferenceStreamByteSizes::fromValue($dictionaryValue)
+                    ?? CIDFontWidths::fromValue($dictionaryValue);
+            }
+
+            return DictionaryArrayValue::fromValue($dictionaryValue)
+                ?? Rectangle::fromValue($dictionaryValue)
+                ?? ArrayValue::fromValue($dictionaryValue)
+                ?? throw new ShouldNotHappenException();
+        }
+
         if (str_starts_with($dictionaryValue, 'D:')) {
             return DateValue::fromValue($dictionaryValue) ?? throw new ParseFailureException('Invalid date format');
         }
@@ -90,10 +116,6 @@ class DictionaryValueFactory {
             if (($valueObject = $allowedValueType::fromValue($dictionaryValue)) !== null) {
                 return $valueObject;
             }
-        }
-
-        if (($referenceValueArray = ReferenceValueArray::fromValue($dictionaryValue)) !== null) {
-            return $referenceValueArray;
         }
 
         if (in_array(NameObjectStringValue::class, $allowedValueTypes, true) && ($nameObjectStringValue = NameObjectStringValue::fromValue($dictionaryValue)) !== null) {

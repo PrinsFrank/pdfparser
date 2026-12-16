@@ -92,6 +92,17 @@ readonly class Dictionary {
             }
         }
 
+        if ($value instanceof Rectangle && $expectedValueType === ArrayValue::class) {
+            $value = new ArrayValue([(int) $value->xTopLeft, (int) $value->yTopLeft, (int) $value->xBottomRight, (int) $value->yBottomRight]);
+        }
+
+        if ($value instanceof ArrayValue
+            && $expectedValueType === Rectangle::class
+            && count($value->value) === 4
+            && is_numeric($value->value[0]) && is_numeric($value->value[1]) && is_numeric($value->value[2]) && is_numeric($value->value[3])) {
+            $value = new Rectangle((float) $value->value[0], (float) $value->value[1], (float) $value->value[2], (float) $value->value[3]);
+        }
+
         if (is_a($value, $expectedValueType) === false) {
             throw new InvalidArgumentException(sprintf('Expected value to be of type %s, got %s', $expectedValueType, get_class($value)));
         }
