@@ -4,11 +4,7 @@ namespace PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString;
 
 use Override;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKeyInterface;
-use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\ArrayValue;
-use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\DictionaryArrayValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\DictionaryValue;
-use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Rectangle\Rectangle;
-use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\ReferenceValueArray;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 
 readonly class NameObjectStringValue implements DictionaryKeyInterface, DictionaryValue {
@@ -28,10 +24,6 @@ readonly class NameObjectStringValue implements DictionaryKeyInterface, Dictiona
     #[Override]
     public function getValueTypes(): array {
         return [
-            ArrayValue::class,
-            DictionaryArrayValue::class,
-            Rectangle::class,
-            ReferenceValueArray::class,
             NameObjectStringValue::class,
         ];
     }
