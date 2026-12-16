@@ -25,7 +25,11 @@ class DictionaryValueFactory {
      * @throws PdfParserException
      */
     public static function fromKeyValuePair(CompressedObject|UncompressedObject|null $object, ?EncryptionContext $encryptionContext, NameObjectStringValue|DictionaryKey $dictionaryKey, string|array $dictionaryValue): Dictionary|DictionaryValue|NameValue|null {
-        if ($encryptionContext !== null && is_string($dictionaryValue)) {
+        if (is_array($dictionaryValue)) {
+            return DictionaryFactory::fromArray($object, $encryptionContext, $dictionaryValue);
+        }
+
+        if ($encryptionContext !== null) {
             if (str_starts_with($dictionaryValue, '<') && str_ends_with($dictionaryValue, '>') && ($binaryValue = hex2bin(substr($dictionaryValue, 1, -1))) !== false) {
                 $dictionaryValue = '<' . bin2hex($encryptionContext->decryptString($binaryValue)) . '>';
             } elseif (str_starts_with($dictionaryValue, '(') && str_ends_with($dictionaryValue, ')')) {
@@ -34,12 +38,8 @@ class DictionaryValueFactory {
             }
         }
 
-        if (is_string($dictionaryValue) && strlen($trimmedValue = trim($dictionaryValue)) === 4 && strtolower($trimmedValue) === 'null') {
+        if (strlen($trimmedValue = trim($dictionaryValue)) === 4 && strtolower($trimmedValue) === 'null') {
             return null; // @see 7.3.9, null objects as value for dictionary entry shall be equivalent to omitting the entry entirely
-        }
-
-        if (is_array($dictionaryValue)) {
-            return DictionaryFactory::fromArray($object, $encryptionContext, $dictionaryValue);
         }
 
         if (($referenceValue = ReferenceValue::fromValue($dictionaryValue)) !== null) {
