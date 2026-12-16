@@ -35,7 +35,11 @@ readonly class Rectangle implements DictionaryValue {
         $valueString = preg_replace('/\s+/', ' ', $valueString)
             ?? throw new RuntimeException(preg_last_error_msg());
         $coords = explode(' ', trim(rtrim(ltrim($valueString, '['), ']')));
-        if (count($coords) !== 4) {
+        if (count($coords) !== 4
+            || is_numeric($coords[0]) === false
+            || is_numeric($coords[1]) === false
+            || is_numeric($coords[2]) === false
+            || is_numeric($coords[3]) === false) {
             return null;
         }
 

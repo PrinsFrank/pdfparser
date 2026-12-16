@@ -28,6 +28,10 @@ class RectangleTest extends TestCase {
         static::assertNull(Rectangle::fromValue('[1]'));
         static::assertNull(Rectangle::fromValue('[1 2]'));
         static::assertNull(Rectangle::fromValue('[1 2 3]'));
+        static::assertNull(Rectangle::fromValue('[foo 1 2 3]'));
+        static::assertNull(Rectangle::fromValue('[1 foo 2 3]'));
+        static::assertNull(Rectangle::fromValue('[1 2 foo 3]'));
+        static::assertNull(Rectangle::fromValue('[1 2 3 foo]'));
         static::assertEquals(
             new Rectangle(42.0, 43.0, 44.0, 45.0),
             Rectangle::fromValue('[42 43 44 45]'),
