@@ -38,6 +38,6 @@ enum XObjectOperator: string implements IncludesXObjects {
         }
 
         $visitedObjectIds[] = $xObject->objectNumber;
-        return $xObjectDictionary->getPositionedTextElements($transformationMatrix, $context instanceof Page ? $context : null, $visitedObjectIds);
+        return $xObjectDictionary->getPositionedTextElements($transformationMatrix, $context, $visitedObjectIds);
     }
 }

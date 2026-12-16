@@ -6,8 +6,10 @@ namespace PrinsFrank\PdfParser\Document\ContentStream\Command\Operator\State;
 use Override;
 use PrinsFrank\PdfParser\Document\ContentStream\Command\Operator\State\Interaction\InteractsWithTextState;
 use PrinsFrank\PdfParser\Document\ContentStream\PositionedText\TextState;
+use PrinsFrank\PdfParser\Document\Dictionary\Decorator\Font;
 use PrinsFrank\PdfParser\Document\Dictionary\Decorator\Page;
 use PrinsFrank\PdfParser\Document\Dictionary\Decorator\XObject;
+use PrinsFrank\PdfParser\Document\Dictionary\Dictionary;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKey;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\NameObjectStringValue;
 use PrinsFrank\PdfParser\Exception\InvalidArgumentException;
@@ -25,7 +27,7 @@ enum TextStateOperator: string implements InteractsWithTextState {
 
     /** @throws ParseFailureException|InvalidArgumentException */
     #[Override]
-    public function applyToTextState(string $operands, TextState $textState, Page|XObject $context, ?Page $parent): TextState {
+    public function applyToTextState(string $operands, TextState $textState, Page|XObject $context, Page|XObject|null $parent): TextState {
         if ($this === self::CHAR_SPACE) {
             return $textState->withCharSpace((float) $operands);
         }
@@ -54,7 +56,7 @@ enum TextStateOperator: string implements InteractsWithTextState {
 
             $fontReference = DictionaryKey::tryFrom($matches['fontReference']) ?? new NameObjectStringValue($matches['fontReference']);
             return $textState->withFont(
-                $context->getFont($fontReference) ?? $parent?->getFont($fontReference),
+                $context->getFont($fontReference) ?? $parent?->getFont($fontReference) ?? new Font(new Dictionary(null, [])),
                 (float) $matches['FontSize'],
             );
         }

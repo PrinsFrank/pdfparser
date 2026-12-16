@@ -38,7 +38,7 @@ readonly class ContentStream {
      * @param list<int> $visitedObjectIds
      * @return list<PositionedTextElement>
      */
-    public function getPositionedTextElements(Page|XObject $context, ?Page $parent, TransformationMatrix $transformationMatrix, array $visitedObjectIds): array {
+    public function getPositionedTextElements(Page|XObject $context, XObject|Page|null $parent, TransformationMatrix $transformationMatrix, array $visitedObjectIds): array {
         $positionedTextElements = $transformationStateStack = $textStateStack = $markedContentStack = [];
         $textState = new TextState(null, null); // See table 103, Tf operator for initial value
         $colorState = new ColorState();
