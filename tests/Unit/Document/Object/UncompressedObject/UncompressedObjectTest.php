@@ -93,10 +93,10 @@ class UncompressedObjectTest extends TestCase {
                 42,
                 0,
                 0,
-                1,
-                2,
-                3,
-                4,
+                5,
+                null,
+                null,
+                8,
             ))
                 ->getContent()
                 ->toString(),
