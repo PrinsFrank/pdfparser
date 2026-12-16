@@ -94,7 +94,7 @@ enum TextShowingOperator: string implements InteractsWithTextState, ProducesPosi
                 break;
             }
 
-            if (preg_match('/^\s*(?:(?<offset>[+-]?[0-9]+(\.[0-9]+)?|[+-]?\.[0-9])?\s*(?<chars>(<(\\\\>|[^>])*>)|(\((?:\\\\.|[^\\\\)])*\)))|(?<offsetOnly>[+-]?[0-9]+(\.[0-9]+)?|[+-]?\.[0-9]+))/', $remainingOperand, $match, PREG_UNMATCHED_AS_NULL) !== 1) {
+            if (preg_match('/^\s*(?:(?<offset>[+-]?[0-9]+(\.[0-9]+)?|[+-]?\.[0-9])?\s*(?<chars>(<(\\\\>|[^>])*>)|(\((?:\\\\(?:\r\n|\r|\n|.)|[^\\\\)])*\)))|(?<offsetOnly>[+-]?[0-9]+(\.[0-9]+)?|[+-]?\.[0-9]+))/', $remainingOperand, $match, PREG_UNMATCHED_AS_NULL) !== 1) {
                 throw new ParseFailureException('Invalid operand');
             }
 
