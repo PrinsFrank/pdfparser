@@ -23,7 +23,7 @@ readonly class StandardSecurity {
 
     /** @throws ParseFailureException|NotImplementedException */
     public function getFileEncryptionKey(EncryptDictionary $encryptDictionary, string $firstID): ?FileEncryptionKey {
-        if ($encryptDictionary->getStandardSecurityHandlerRevision() === 8) {
+        if ($encryptDictionary->getStandardSecurityHandlerRevision() === 6) {
             if ($this->ownerPassword !== null) {
                 $fileEncryptionKey = $this->getRevision6FileEncryptionKeyForOwnerPassword($encryptDictionary);
                 if ($fileEncryptionKey !== null && $this->isRevision6FileEncryptionKeyValid($fileEncryptionKey, $encryptDictionary)) {
