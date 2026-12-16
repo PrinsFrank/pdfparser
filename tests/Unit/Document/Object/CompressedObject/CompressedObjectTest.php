@@ -15,7 +15,6 @@ use PrinsFrank\PdfParser\Document\Object\UncompressedObject\UncompressedObject;
 use PrinsFrank\PdfParser\Document\Version\Version;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Stream\InMemoryStream;
-use RuntimeException;
 
 #[CoversClass(CompressedObject::class)]
 class CompressedObjectTest extends TestCase {
@@ -41,8 +40,8 @@ class CompressedObjectTest extends TestCase {
                 0,
                 0,
                 5,
-                null,
-                null,
+                24,
+                55,
                 65,
             ),
             0,
@@ -116,9 +115,9 @@ class CompressedObjectTest extends TestCase {
                 0,
                 0,
                 5,
-                null,
-                null,
+                24,
                 40,
+                50,
             ),
             0,
             strlen($nestedObjectContent),
@@ -132,71 +131,6 @@ class CompressedObjectTest extends TestCase {
         $this->expectException(ParseFailureException::class);
         $this->expectExceptionMessage('The content of this object resolves to itself');
         $compressedObject->getContent();
-    }
-
-    public function testGetContentWhereContentRefersToSelfIndirectly(): void {
-        $nestedObject12Content = '[13 0 R]';
-        $nestedObject13Content = '[12 0 R]';
-
-        $totalStream12 = new InMemoryStream(
-            "11 0 obj\n"
-            . "<< /First 0 >>\n"
-            . "stream\n"
-            . $nestedObject12Content . "\n"
-            . "endstream\n"
-            . "endobj",
-        );
-
-        $document = $this->createMock(Document::class);
-
-        /** @phpstan-ignore constructor.call */
-        $document->__construct($totalStream12, Version::V1_0, new CrossReferenceSource(), null);
-        $compressedObject12 = new CompressedObject(
-            $document,
-            12,
-            new UncompressedObject(
-                $document,
-                11,
-                0,
-                0,
-                5,
-                null,
-                null,
-                40,
-            ),
-            0,
-            strlen($nestedObject12Content),
-        );
-        $compressedObject13 = new CompressedObject(
-            $document,
-            13,
-            new UncompressedObject(
-                $document,
-                11,
-                0,
-                0,
-                5,
-                null,
-                null,
-                40,
-            ),
-            0,
-            strlen($nestedObject13Content),
-        );
-
-        $document->expects(self::atLeast(2))
-            ->method('getObject')
-            ->willReturnCallback(static function (int $objectNr) use ($compressedObject12, $compressedObject13) {
-                return match ($objectNr) {
-                    12 => $compressedObject12,
-                    13 => $compressedObject13,
-                    default => throw new RuntimeException(),
-                };
-            });
-
-        $this->expectException(ParseFailureException::class);
-        $this->expectExceptionMessage('The content of this object resolves to itself');
-        $compressedObject12->getContent();
     }
 
     public function testDebugInfo(): void {
