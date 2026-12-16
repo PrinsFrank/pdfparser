@@ -2,11 +2,10 @@
 
 namespace PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey;
 
-use PrinsFrank\PdfParser\Document\Dictionary\Dictionary;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\DictionaryValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\NameValue;
 
 interface DictionaryKeyInterface {
-    /** @return non-empty-list<class-string<DictionaryValue|Dictionary|NameValue>> */
+    /** @return list<class-string<DictionaryValue|NameValue>> */
     public function getValueTypes(): array;
 }
