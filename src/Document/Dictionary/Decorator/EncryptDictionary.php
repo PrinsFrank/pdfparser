@@ -10,8 +10,6 @@ use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\SecurityHandle
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\HexadecimalStringValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\LiteralStringValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\NameObjectStringValue;
-use PrinsFrank\PdfParser\Document\Security\SecurityAlgorithm;
-use PrinsFrank\PdfParser\Document\Security\StandardSecurityHandlerRevision;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Exception\RuntimeException;
 use PrinsFrank\PdfParser\Exception\ShouldNotHappenException;
@@ -37,7 +35,7 @@ readonly class EncryptDictionary extends DecoratedDictionary {
             return $length;
         }
 
-        if ($this->getSecurityAlgorithm() === SecurityAlgorithm::RC4_Or_AES_Key_length_40) {
+        if ($this->getSecurityAlgorithm() === 1) {
             return 40;
         }
 
@@ -56,11 +54,11 @@ readonly class EncryptDictionary extends DecoratedDictionary {
             ?? throw new ShouldNotHappenException();
 
         $revision = $this->getStandardSecurityHandlerRevision();
-        if ($revision->value <= 4) {
+        if ($revision <= 4) {
             return substr(str_pad($binaryString, 32, "\x00"), 0, 32);
         }
 
-        if ($revision === StandardSecurityHandlerRevision::v6) {
+        if ($revision === 6) {
             if (strlen($binaryString) === 48) {
                 return $binaryString;
             }
@@ -72,7 +70,7 @@ readonly class EncryptDictionary extends DecoratedDictionary {
             throw new ParseFailureException(sprintf('Invalid owner password entry for revision 6, expected 48 bytes, got %d', strlen($binaryString)));
         }
 
-        throw new ParseFailureException(sprintf('Unsupported standard security handler revision %d', $revision->value));
+        throw new ParseFailureException(sprintf('Unsupported standard security handler revision %d', $revision));
     }
 
     public function getUserPasswordEntry(): string {
@@ -87,11 +85,11 @@ readonly class EncryptDictionary extends DecoratedDictionary {
             ?? throw new ShouldNotHappenException();
 
         $revision = $this->getStandardSecurityHandlerRevision();
-        if ($revision->value <= 4) {
+        if ($revision <= 4) {
             return substr(str_pad($binaryString, 32, "\x00"), 0, 32);
         }
 
-        if ($revision === StandardSecurityHandlerRevision::v6) {
+        if ($revision === 6) {
             if (strlen($binaryString) === 48) {
                 return $binaryString;
             }
@@ -103,7 +101,7 @@ readonly class EncryptDictionary extends DecoratedDictionary {
             throw new ParseFailureException(sprintf('Invalid user password entry for revision 6, expected 48 bytes, got %d', strlen($binaryString)));
         }
 
-        throw new ParseFailureException(sprintf('Unsupported standard security handler revision %d', $revision->value));
+        throw new ParseFailureException(sprintf('Unsupported standard security handler revision %d', $revision));
     }
 
     public function getPValue(): int {
@@ -112,12 +110,13 @@ readonly class EncryptDictionary extends DecoratedDictionary {
             ?? throw new ParseFailureException('Unable to retrieve p value');
     }
 
-    public function getSecurityAlgorithm(): ?SecurityAlgorithm {
-        return $this->getValueForKey(DictionaryKey::V, SecurityAlgorithm::class);
+    public function getSecurityAlgorithm(): ?int {
+        return $this->getValueForKey(DictionaryKey::V, IntegerValue::class)
+            ?->value;
     }
 
-    public function getStandardSecurityHandlerRevision(): StandardSecurityHandlerRevision {
-        return $this->getValueForKey(DictionaryKey::R, StandardSecurityHandlerRevision::class)
+    public function getStandardSecurityHandlerRevision(): int {
+        return $this->getValueForKey(DictionaryKey::R, IntegerValue::class)->value
             ?? throw new ParseFailureException('Unable to retrieve standard security handler revision');
     }
 

@@ -23,7 +23,7 @@ readonly class StandardSecurity {
 
     /** @throws ParseFailureException|NotImplementedException */
     public function getFileEncryptionKey(EncryptDictionary $encryptDictionary, string $firstID): ?FileEncryptionKey {
-        if ($encryptDictionary->getStandardSecurityHandlerRevision() === StandardSecurityHandlerRevision::v6) {
+        if ($encryptDictionary->getStandardSecurityHandlerRevision() === 8) {
             if ($this->ownerPassword !== null) {
                 $fileEncryptionKey = $this->getRevision6FileEncryptionKeyForOwnerPassword($encryptDictionary);
                 if ($fileEncryptionKey !== null && $this->isRevision6FileEncryptionKeyValid($fileEncryptionKey, $encryptDictionary)) {
@@ -59,11 +59,11 @@ readonly class StandardSecurity {
     private function isFileEncryptionKeyValid(FileEncryptionKey $fileEncryptionKey, EncryptDictionary $encryptDictionary, string $firstID): bool {
         $userPasswordEntry = $encryptDictionary->getUserPasswordEntry();
         $securityHandlerRevision = $encryptDictionary->getStandardSecurityHandlerRevision();
-        if ($securityHandlerRevision === StandardSecurityHandlerRevision::v2) { // @see 7.6.4.4.3, step b
+        if ($securityHandlerRevision === 2) { // @see 7.6.4.4.3, step b
             return hash_equals($userPasswordEntry, RC4::crypt($fileEncryptionKey->value, self::PADDING_STRING));
         }
 
-        if (in_array($securityHandlerRevision, [StandardSecurityHandlerRevision::v3, StandardSecurityHandlerRevision::v4], true)) { // @see 7.6.4.4.4, step b through e
+        if (in_array($securityHandlerRevision, [3, 4], true)) { // @see 7.6.4.4.4, step b through e
             $hash = md5(self::PADDING_STRING . $firstID, true);
             $encryptedHash = RC4::crypt($fileEncryptionKey->value, $hash);
             for ($i = 1; $i <= 19; $i++) {
@@ -79,18 +79,18 @@ readonly class StandardSecurity {
             return hash_equals(substr($userPasswordEntry, 0, 16), $encryptedHash);
         }
 
-        throw new NotImplementedException('Unsupported security handler revision: ' . $securityHandlerRevision->value);
+        throw new NotImplementedException('Unsupported security handler revision: ' . $securityHandlerRevision);
     }
 
     /** @see 7.6.4.4.6 */
     private function recoverPaddedUserPasswordFromOwnerEntry(EncryptDictionary $encryptDictionary): string {
-        if (in_array($encryptDictionary->getStandardSecurityHandlerRevision(), [StandardSecurityHandlerRevision::v2, StandardSecurityHandlerRevision::v3, StandardSecurityHandlerRevision::v4], true) === false) {
-            throw new NotImplementedException('Unsupported security handler revision: ' . $encryptDictionary->getStandardSecurityHandlerRevision()->value);
+        if (in_array($encryptDictionary->getStandardSecurityHandlerRevision(), [2, 3, 4], true) === false) {
+            throw new NotImplementedException('Unsupported security handler revision: ' . $encryptDictionary->getStandardSecurityHandlerRevision());
         }
 
         $fileEncryptionKeyLengthInBits = $encryptDictionary->getLengthFileEncryptionKeyInBits()
             ?? throw new ParseFailureException('No file encryption key length set');
-        if ($encryptDictionary->getSecurityAlgorithm() === SecurityAlgorithm::AES_Key_length_256) { // V = 4
+        if ($encryptDictionary->getSecurityAlgorithm() === 5) { // V = 4
             throw new NotImplementedException('AES-based stream decryption is not yet supported.');
         }
 
@@ -99,20 +99,20 @@ readonly class StandardSecurity {
         }
 
         $md5Hash = md5($this->getPaddedOwnerPassword(), true);
-        if ($encryptDictionary->getStandardSecurityHandlerRevision() !== StandardSecurityHandlerRevision::v2) {
+        if ($encryptDictionary->getStandardSecurityHandlerRevision() !== 2) {
             for ($i = 1; $i <= 50; $i++) { // step c
                 $md5Hash = md5($md5Hash, true);
             }
         }
 
-        if ($encryptDictionary->getStandardSecurityHandlerRevision() === StandardSecurityHandlerRevision::v2) {
+        if ($encryptDictionary->getStandardSecurityHandlerRevision() === 2) {
             $ownerPasswordDecryptionKey = substr($md5Hash, 0, 5);
         } else {
             $ownerPasswordDecryptionKey = substr($md5Hash, 0, $fileEncryptionKeyLengthInBytes);
         }
 
         $ownerPasswordEntry = $encryptDictionary->getOwnerPasswordEntry();
-        if ($encryptDictionary->getStandardSecurityHandlerRevision() === StandardSecurityHandlerRevision::v2) {
+        if ($encryptDictionary->getStandardSecurityHandlerRevision() === 2) {
             $paddedUserPassword = RC4::crypt($ownerPasswordDecryptionKey, $ownerPasswordEntry);
         } else {
             $paddedUserPassword = $ownerPasswordEntry;
@@ -132,13 +132,13 @@ readonly class StandardSecurity {
 
     /** @see 7.6.4.3.2 */
     private function getFileEncryptionKeyForUserPassword(string $paddedUserPassword, EncryptDictionary $encryptDictionary, string $firstIDValue): FileEncryptionKey {
-        if (in_array($encryptDictionary->getStandardSecurityHandlerRevision(), [StandardSecurityHandlerRevision::v2, StandardSecurityHandlerRevision::v3, StandardSecurityHandlerRevision::v4], true) === false) {
-            throw new NotImplementedException('Unsupported security handler revision: ' . $encryptDictionary->getStandardSecurityHandlerRevision()->value);
+        if (in_array($encryptDictionary->getStandardSecurityHandlerRevision(), [2, 3, 4], true) === false) {
+            throw new NotImplementedException('Unsupported security handler revision: ' . $encryptDictionary->getStandardSecurityHandlerRevision());
         }
 
         $fileEncryptionKeyLengthInBits = $encryptDictionary->getLengthFileEncryptionKeyInBits()
             ?? throw new ParseFailureException('No file encryption key length set');
-        if ($encryptDictionary->getSecurityAlgorithm() === SecurityAlgorithm::AES_Key_length_256) { // V = 4
+        if ($encryptDictionary->getSecurityAlgorithm() === 5) {
             throw new NotImplementedException('AES-based stream decryption is not yet supported.');
         }
 
@@ -151,12 +151,12 @@ readonly class StandardSecurity {
             . $encryptDictionary->getOwnerPasswordEntry() // step c
             . pack('V', $encryptDictionary->getPValue()) // step d
             . $firstIDValue; // step e
-        if ($encryptDictionary->getStandardSecurityHandlerRevision()->value >= 4 && $encryptDictionary->isMetadataEncrypted() === false) {
+        if ($encryptDictionary->getStandardSecurityHandlerRevision() >= 4 && $encryptDictionary->isMetadataEncrypted() === false) {
             $hashedString .= "\xFF\xFF\xFF\xFF";
         }
 
         $md5Hash = md5($hashedString, true);
-        if ($encryptDictionary->getStandardSecurityHandlerRevision() === StandardSecurityHandlerRevision::v2) {
+        if ($encryptDictionary->getStandardSecurityHandlerRevision() === 2) {
             return new FileEncryptionKey(substr($md5Hash, 0, 5));
         }
 
