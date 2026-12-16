@@ -12,7 +12,6 @@ use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\DictionaryValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Float\FloatValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Integer\IntegerValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Rectangle\Rectangle;
-use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\ReferenceValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\ReferenceValueArray;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 
@@ -40,7 +39,6 @@ readonly class NameObjectStringValue implements DictionaryKeyInterface, Dictiona
             FloatValue::class,
             IntegerValue::class,
             Rectangle::class,
-            ReferenceValue::class,
             ReferenceValueArray::class,
             HexadecimalStringValue::class,
             LiteralStringValue::class,
