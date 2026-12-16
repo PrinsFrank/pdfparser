@@ -106,11 +106,10 @@ readonly class Page extends DecoratedDictionary {
     }
 
     /** @throws PdfParserException */
-    public function getFont(DictionaryKey|NameObjectStringValue $dictionaryKey): Font {
+    public function getFont(DictionaryKey|NameObjectStringValue $dictionaryKey): ?Font {
         return $this->getFontDictionary()
             ?->getObjectForReference($dictionaryKey)
-            ?->getDictionary(Font::class)
-            ?? new Font(new Dictionary(null, []));
+            ?->getDictionary(Font::class);
     }
 
     /** @return list<FileSpecification> */

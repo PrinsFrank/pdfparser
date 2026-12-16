@@ -160,7 +160,7 @@ readonly class XObject extends DecoratedDictionary {
      * @param list<int> $visitedObjectIds
      * @return list<PositionedTextElement>
      */
-    public function getPositionedTextElements(TransformationMatrix $transformationMatrix, ?Page $parent, array $visitedObjectIds): array {
+    public function getPositionedTextElements(TransformationMatrix $transformationMatrix, XObject|Page $parent, array $visitedObjectIds): array {
         if ($this->isForm() === false || $this->dictionary->object === null) {
             return [];
         }
