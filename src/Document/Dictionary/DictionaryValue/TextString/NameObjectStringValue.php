@@ -6,7 +6,6 @@ use Override;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKeyInterface;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\ArrayValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\DictionaryArrayValue;
-use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Date\DateValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\DictionaryValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Rectangle\Rectangle;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\ReferenceValueArray;
@@ -31,7 +30,6 @@ readonly class NameObjectStringValue implements DictionaryKeyInterface, Dictiona
         return [
             ArrayValue::class,
             DictionaryArrayValue::class,
-            DateValue::class,
             Rectangle::class,
             ReferenceValueArray::class,
             NameObjectStringValue::class,
