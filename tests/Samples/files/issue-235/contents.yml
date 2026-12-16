@@ -3,12 +3,12 @@ version: '1.6'
 userPassword: null
 ownerPassword: null
 fileEncryptionKey: null
-title: ''
+title: null
 producer: 'Adobe PDF Library 20.1.50'
 author: null
 creator: 'Acrobat PDFMaker 20 für Word'
-subject: ''
-keywords: ''
+subject: null
+keywords: null
 creationDate: 2025-04-10T10:26:21+02:00
 modificationDate: 2025-04-10T10:28:29+02:00
 XMPMetadata:
@@ -111,7 +111,6 @@ pages:
       -
         subType: Widget
         partialFieldName: Signature1
-        alternativeFieldName: "D:20250410102843+02'00'"
   -
     text: |-
       Nds. GVBl. 2025 Nr. 25 vom 10. April 2025  Seite 2 

@@ -3,12 +3,12 @@ version: '1.7'
 userPassword: null
 ownerPassword: null
 fileEncryptionKey: null
-title: ''
+title: null
 producer: 'PDFlib+PDI 10.0.1p2 (C++/Win32)'
-author: ''
+author: null
 creator: Wavesoft
-subject: ''
-keywords: ''
+subject: null
+keywords: null
 creationDate: 2025-07-22T09:57:10+02:00
 modificationDate: null
 XMPMetadata:

@@ -40,8 +40,6 @@ readonly class NameObjectStringValue implements DictionaryKeyInterface, Dictiona
             IntegerValue::class,
             Rectangle::class,
             ReferenceValueArray::class,
-            HexadecimalStringValue::class,
-            LiteralStringValue::class,
             NameObjectStringValue::class,
         ];
     }

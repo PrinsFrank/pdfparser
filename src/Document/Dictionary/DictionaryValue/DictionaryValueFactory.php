@@ -7,9 +7,11 @@ use BackedEnum;
 use PrinsFrank\PdfParser\Document\Dictionary\Dictionary;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryFactory;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKey;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Date\DateValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\NameValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\ReferenceValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\ReferenceValueArray;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\HexadecimalStringValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\LiteralStringValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\NameObjectStringValue;
 use PrinsFrank\PdfParser\Document\Object\CompressedObject\CompressedObject;
@@ -17,6 +19,7 @@ use PrinsFrank\PdfParser\Document\Object\UncompressedObject\UncompressedObject;
 use PrinsFrank\PdfParser\Document\Security\EncryptionContext;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Exception\PdfParserException;
+use PrinsFrank\PdfParser\Exception\ShouldNotHappenException;
 
 /** @internal */
 class DictionaryValueFactory {
@@ -29,13 +32,26 @@ class DictionaryValueFactory {
             return DictionaryFactory::fromArray($object, $encryptionContext, $dictionaryValue);
         }
 
-        if ($encryptionContext !== null) {
-            if (str_starts_with($dictionaryValue, '<') && str_ends_with($dictionaryValue, '>') && ($binaryValue = hex2bin(substr($dictionaryValue, 1, -1))) !== false) {
-                $dictionaryValue = '<' . bin2hex($encryptionContext->decryptString($binaryValue)) . '>';
-            } elseif (str_starts_with($dictionaryValue, '(') && str_ends_with($dictionaryValue, ')')) {
+        if (str_starts_with($dictionaryValue, '<') && str_ends_with($dictionaryValue, '>')) {
+            if ($encryptionContext !== null) {
+                $hexadecimalStringValue = HexadecimalStringValue::fromValue($dictionaryValue) ?? throw new ParseFailureException('Malformed hexadecimal string');
+                $dictionaryValue = '<' . bin2hex($encryptionContext->decryptString($hexadecimalStringValue->getBinaryString())) . '>';
+            }
+
+            return DateValue::fromValue($dictionaryValue)
+                ?? HexadecimalStringValue::fromValue($dictionaryValue)
+                ?? throw new ShouldNotHappenException();
+        }
+
+        if (str_starts_with($dictionaryValue, '(') && str_ends_with($dictionaryValue, ')')) {
+            if ($encryptionContext !== null) {
                 $literalStringValue = LiteralStringValue::fromValue($dictionaryValue) ?? throw new ParseFailureException('Malformed literal');
                 $dictionaryValue = '(' . $encryptionContext->decryptString($literalStringValue->getBinaryString()) . ')';
             }
+
+            return DateValue::fromValue($dictionaryValue)
+                ?? LiteralStringValue::fromValue($dictionaryValue)
+                ?? throw new ShouldNotHappenException();
         }
 
         if (strlen($trimmedValue = trim($dictionaryValue)) === 4 && strtolower($trimmedValue) === 'null') {
