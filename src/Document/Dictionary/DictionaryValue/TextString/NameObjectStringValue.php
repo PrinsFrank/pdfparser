@@ -3,11 +3,10 @@
 namespace PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString;
 
 use Override;
-use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKeyInterface;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\DictionaryValue;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 
-readonly class NameObjectStringValue implements DictionaryKeyInterface, DictionaryValue {
+readonly class NameObjectStringValue implements DictionaryValue {
     public function __construct(
         public string $value,
     ) {}
@@ -18,14 +17,6 @@ readonly class NameObjectStringValue implements DictionaryKeyInterface, Dictiona
             fn(array $matches) => chr((int) hexdec($matches[1])),
             $this->value,
         ) ?? throw new ParseFailureException('An error occurred during preg_replace');
-    }
-
-    /** @api */
-    #[Override]
-    public function getValueTypes(): array {
-        return [
-            NameObjectStringValue::class,
-        ];
     }
 
     #[Override]

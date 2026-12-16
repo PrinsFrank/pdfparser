@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue;
 
-use BackedEnum;
 use PrinsFrank\PdfParser\Document\Dictionary\Dictionary;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryFactory;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKey;
@@ -95,36 +94,28 @@ class DictionaryValueFactory {
             return $referenceValue;
         }
 
-        $allowedValueTypes = $dictionaryKey->getValueTypes();
-        foreach ($allowedValueTypes as $allowedValueType) {
-            if (is_a($allowedValueType, BackedEnum::class, true)
-                && ($nameObject = NameObjectStringValue::fromValue(str_starts_with($dictionaryValue, '/') ? $dictionaryValue : '/' . $dictionaryValue)) !== null
-                && ($resolvedValue = $allowedValueType::tryFrom($nameObject->getText())) !== null) {
-                return $resolvedValue;
-            }
+        $primaryValue = IntegerValue::fromValue($dictionaryValue)
+            ?? FloatValue::fromValue($dictionaryValue)
+            ?? BooleanValue::fromValue($dictionaryValue);
+        if ($primaryValue !== null) {
+            return $primaryValue;
         }
 
-        foreach ($allowedValueTypes as $allowedValueType) {
-            if (!is_a($allowedValueType, DictionaryValue::class, true)) {
-                continue;
-            }
-
-            if (is_a($allowedValueType, DocumentAwareDictionaryValue::class, true) && ($valueObject = $allowedValueType::fromValue($dictionaryValue, $object)) !== null) {
-                return $valueObject;
-            }
-
-            if (($valueObject = $allowedValueType::fromValue($dictionaryValue)) !== null) {
-                return $valueObject;
-            }
+        if (str_starts_with($dictionaryValue, '/') === false) {
+            $dictionaryValue = '/' . $dictionaryValue;
         }
 
-        if (in_array(NameObjectStringValue::class, $allowedValueTypes, true) && ($nameObjectStringValue = NameObjectStringValue::fromValue($dictionaryValue)) !== null) {
+        $nameObjectStringValue = NameObjectStringValue::fromValue($dictionaryValue) ?? throw new ShouldNotHappenException();
+        if ($dictionaryKey instanceof DictionaryKey === false) {
             return $nameObjectStringValue;
         }
 
-        return IntegerValue::fromValue($dictionaryValue)
-            ?? FloatValue::fromValue($dictionaryValue)
-            ?? BooleanValue::fromValue($dictionaryValue)
-            ?? throw new ParseFailureException('Value for dictionary key could not be parsed to a valid value type');
+        foreach ($dictionaryKey->getNameValueTypes() as $nameValueType) {
+            if (($nameValue = $nameValueType::tryFrom($nameObjectStringValue->getText())) !== null) {
+                return $nameValue;
+            }
+        }
+
+        return $nameObjectStringValue;
     }
 }
