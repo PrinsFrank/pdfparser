@@ -64,7 +64,7 @@ class DictionaryValueFactory {
 
         if (str_starts_with($dictionaryValue, '[') && str_ends_with($dictionaryValue, ']')) {
             if ($dictionaryKey === DictionaryKey::NUMS) {
-                return NumberTreeArrayValue::fromValue($dictionaryValue);
+                return NumberTreeArrayValue::fromValue($dictionaryValue, $object);
             }
 
             if ($dictionaryKey === DictionaryKey::DIFFERENCES) {
@@ -76,7 +76,7 @@ class DictionaryValueFactory {
                     ?? CIDFontWidths::fromValue($dictionaryValue);
             }
 
-            return DictionaryArrayValue::fromValue($dictionaryValue)
+            return DictionaryArrayValue::fromValue($dictionaryValue, $object)
                 ?? Rectangle::fromValue($dictionaryValue)
                 ?? ArrayValue::fromValue($dictionaryValue)
                 ?? throw new ShouldNotHappenException();
