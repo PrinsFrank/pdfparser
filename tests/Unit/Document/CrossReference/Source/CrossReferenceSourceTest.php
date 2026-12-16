@@ -9,7 +9,6 @@ use PrinsFrank\PdfParser\Document\CrossReference\Source\Section\CrossReferenceSe
 use PrinsFrank\PdfParser\Document\CrossReference\Source\Section\SubSection\CrossReferenceSubSection;
 use PrinsFrank\PdfParser\Document\CrossReference\Source\Section\SubSection\Entry\CrossReferenceEntryInUseObject;
 use PrinsFrank\PdfParser\Document\Dictionary\Dictionary;
-use PrinsFrank\PdfParser\Document\Dictionary\DictionaryEntry\DictionaryEntry;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKey;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\ReferenceValue;
 use PrinsFrank\PdfParser\Document\Document;
@@ -19,7 +18,7 @@ class CrossReferenceSourceTest extends TestCase {
     public function testGetCrossReferenceEntry(): void {
         $crossReferenceSource = new CrossReferenceSource(
             new CrossReferenceSection(
-                new Dictionary(null),
+                new Dictionary(null, []),
                 new CrossReferenceSubSection(
                     42,
                     1,
@@ -27,7 +26,7 @@ class CrossReferenceSourceTest extends TestCase {
                 ),
             ),
             new CrossReferenceSection(
-                new Dictionary(null),
+                new Dictionary(null, []),
                 new CrossReferenceSubSection(
                     43,
                     1,
@@ -43,11 +42,11 @@ class CrossReferenceSourceTest extends TestCase {
     public function testGetReferenceForKey(): void {
         $crossReferenceSource = new CrossReferenceSource(
             new CrossReferenceSection(
-                new Dictionary(null, new DictionaryEntry(DictionaryKey::ROOT, $referenceValue1 = new ReferenceValue(1, 0))),
+                new Dictionary(null, [DictionaryKey::ROOT->value => $referenceValue1 = new ReferenceValue(1, 0)]),
                 new CrossReferenceSubSection(42, 1),
             ),
             new CrossReferenceSection(
-                new Dictionary(null, new DictionaryEntry(DictionaryKey::INFO, $referenceValue2 = new ReferenceValue(12, 0))),
+                new Dictionary(null, [DictionaryKey::INFO->value => $referenceValue2 = new ReferenceValue(12, 0)]),
                 new CrossReferenceSubSection(43, 1),
             ),
         );

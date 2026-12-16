@@ -5,7 +5,6 @@ namespace PrinsFrank\PdfParser\Tests\Unit\Document\Dictionary\DictionaryValue\Ar
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use PrinsFrank\PdfParser\Document\Dictionary\Dictionary;
-use PrinsFrank\PdfParser\Document\Dictionary\DictionaryEntry\DictionaryEntry;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKey;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\NumberTreeArrayValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Integer\IntegerValue;
@@ -19,13 +18,15 @@ class NumberTreeArrayValueTest extends TestCase {
         static::assertEquals(
             new NumberTreeArrayValue(
                 [
-                    0 => new Dictionary(null, new DictionaryEntry(DictionaryKey::S, NumberingStyleNameValue::LowerCaseRomanNumerals)),
-                    4 => new Dictionary(null, new DictionaryEntry(DictionaryKey::S, NumberingStyleNameValue::DecimalArabic)),
+                    0 => new Dictionary(null, [DictionaryKey::S->value => NumberingStyleNameValue::LowerCaseRomanNumerals]),
+                    4 => new Dictionary(null, [DictionaryKey::S->value => NumberingStyleNameValue::DecimalArabic]),
                     7 => new Dictionary(
                         null,
-                        new DictionaryEntry(DictionaryKey::S, NumberingStyleNameValue::DecimalArabic),
-                        new DictionaryEntry(DictionaryKey::P, new LiteralStringValue(' A- ')),
-                        new DictionaryEntry(DictionaryKey::ST, new IntegerValue(8)),
+                        [
+                            DictionaryKey::S->value => NumberingStyleNameValue::DecimalArabic,
+                            DictionaryKey::P->value => new LiteralStringValue(' A- '),
+                            DictionaryKey::ST->value => new IntegerValue(8),
+                        ],
                     ),
                 ],
             ),
@@ -44,13 +45,15 @@ class NumberTreeArrayValueTest extends TestCase {
         static::assertEquals(
             new NumberTreeArrayValue(
                 [
-                    0 => new Dictionary(null, new DictionaryEntry(DictionaryKey::S, NumberingStyleNameValue::LowerCaseRomanNumerals)),
-                    4 => new Dictionary(null, new DictionaryEntry(DictionaryKey::S, NumberingStyleNameValue::DecimalArabic)),
+                    0 => new Dictionary(null, [DictionaryKey::S->value => NumberingStyleNameValue::LowerCaseRomanNumerals]),
+                    4 => new Dictionary(null, [DictionaryKey::S->value => NumberingStyleNameValue::DecimalArabic]),
                     7 => new Dictionary(
                         null,
-                        new DictionaryEntry(DictionaryKey::S, NumberingStyleNameValue::DecimalArabic),
-                        new DictionaryEntry(DictionaryKey::P, new LiteralStringValue(' A- ')),
-                        new DictionaryEntry(DictionaryKey::ST, new IntegerValue(8)),
+                        [
+                            DictionaryKey::S->value => NumberingStyleNameValue::DecimalArabic,
+                            DictionaryKey::P->value => new LiteralStringValue(' A- '),
+                            DictionaryKey::ST->value => new IntegerValue(8),
+                        ],
                     ),
                 ],
             ),
@@ -59,13 +62,15 @@ class NumberTreeArrayValueTest extends TestCase {
         static::assertEquals(
             new NumberTreeArrayValue(
                 [
-                    0 => new Dictionary(null, new DictionaryEntry(DictionaryKey::S, NumberingStyleNameValue::LowerCaseRomanNumerals)),
-                    4 => new Dictionary(null, new DictionaryEntry(DictionaryKey::S, NumberingStyleNameValue::DecimalArabic)),
+                    0 => new Dictionary(null, [DictionaryKey::S->value => NumberingStyleNameValue::LowerCaseRomanNumerals]),
+                    4 => new Dictionary(null, [DictionaryKey::S->value => NumberingStyleNameValue::DecimalArabic]),
                     7 => new Dictionary(
                         null,
-                        new DictionaryEntry(DictionaryKey::S, NumberingStyleNameValue::DecimalArabic),
-                        new DictionaryEntry(DictionaryKey::P, new LiteralStringValue(' A- ')),
-                        new DictionaryEntry(DictionaryKey::ST, new IntegerValue(8)),
+                        [
+                            DictionaryKey::S->value => NumberingStyleNameValue::DecimalArabic,
+                            DictionaryKey::P->value => new LiteralStringValue(' A- '),
+                            DictionaryKey::ST->value => new IntegerValue(8),
+                        ],
                     ),
                 ],
             ),
@@ -86,7 +91,7 @@ class NumberTreeArrayValueTest extends TestCase {
         static::assertEquals(
             new NumberTreeArrayValue([
                 42 => new ReferenceValue(42, 0),
-                43 => new Dictionary(null, new DictionaryEntry(DictionaryKey::S, NumberingStyleNameValue::LowerCaseRomanNumerals)),
+                43 => new Dictionary(null, [DictionaryKey::S->value => NumberingStyleNameValue::LowerCaseRomanNumerals]),
             ]),
             NumberTreeArrayValue::fromValue(
                 '[42 42 0 R 43 <</S/r>>]',

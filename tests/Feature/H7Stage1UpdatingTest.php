@@ -12,7 +12,6 @@ use PrinsFrank\PdfParser\Document\CrossReference\Source\Section\SubSection\Entry
 use PrinsFrank\PdfParser\Document\Dictionary\Decorator\Catalog;
 use PrinsFrank\PdfParser\Document\Dictionary\Decorator\GenericDictionary;
 use PrinsFrank\PdfParser\Document\Dictionary\Dictionary;
-use PrinsFrank\PdfParser\Document\Dictionary\DictionaryEntry\DictionaryEntry;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKey;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Boolean\BooleanValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Integer\IntegerValue;
@@ -51,9 +50,11 @@ class H7Stage1UpdatingTest extends TestCase {
                 new CrossReferenceSection(
                     new Dictionary(
                         null,
-                        new DictionaryEntry(DictionaryKey::SIZE, new IntegerValue(12)),
-                        new DictionaryEntry(DictionaryKey::ROOT, new ReferenceValue(1, 0)),
-                        new DictionaryEntry(DictionaryKey::PREV, new IntegerValue(408)),
+                        [
+                            DictionaryKey::SIZE->value => new IntegerValue(12),
+                            DictionaryKey::ROOT->value => new ReferenceValue(1, 0),
+                            DictionaryKey::PREV->value => new IntegerValue(408),
+                        ],
                     ),
                     new CrossReferenceSubSection(
                         0,
@@ -78,8 +79,10 @@ class H7Stage1UpdatingTest extends TestCase {
                 new CrossReferenceSection(
                     new Dictionary(
                         null,
-                        new DictionaryEntry(DictionaryKey::SIZE, new IntegerValue(7)),
-                        new DictionaryEntry(DictionaryKey::ROOT, new ReferenceValue(1, 0)),
+                        [
+                            DictionaryKey::SIZE->value => new IntegerValue(7),
+                            DictionaryKey::ROOT->value => new ReferenceValue(1, 0),
+                        ],
                     ),
                     new CrossReferenceSubSection(
                         0,
@@ -114,9 +117,11 @@ class H7Stage1UpdatingTest extends TestCase {
             new GenericDictionary(
                 new Dictionary(
                     $obj1,
-                    new DictionaryEntry(DictionaryKey::TYPE, TypeNameValue::CATALOG),
-                    new DictionaryEntry(DictionaryKey::OUTLINES, new ReferenceValue(2, 0)),
-                    new DictionaryEntry(DictionaryKey::PAGES, new ReferenceValue(3, 0)),
+                    [
+                        DictionaryKey::TYPE->value => TypeNameValue::CATALOG,
+                        DictionaryKey::OUTLINES->value => new ReferenceValue(2, 0),
+                        DictionaryKey::PAGES->value => new ReferenceValue(3, 0),
+                    ],
                 ),
             ),
             $obj1?->getDictionary(),
@@ -139,8 +144,10 @@ class H7Stage1UpdatingTest extends TestCase {
             new GenericDictionary(
                 new Dictionary(
                     $obj2,
-                    new DictionaryEntry(DictionaryKey::TYPE, TypeNameValue::OUTLINES),
-                    new DictionaryEntry(DictionaryKey::COUNT, new IntegerValue(0)),
+                    [
+                        DictionaryKey::TYPE->value => TypeNameValue::OUTLINES,
+                        DictionaryKey::COUNT->value => new IntegerValue(0),
+                    ],
                 ),
             ),
             $obj2?->getDictionary(),
@@ -163,9 +170,11 @@ class H7Stage1UpdatingTest extends TestCase {
             new GenericDictionary(
                 new Dictionary(
                     $obj3,
-                    new DictionaryEntry(DictionaryKey::TYPE, TypeNameValue::PAGES),
-                    new DictionaryEntry(DictionaryKey::KIDS, new ReferenceValueArray(new ReferenceValue(4, 0))),
-                    new DictionaryEntry(DictionaryKey::COUNT, new IntegerValue(1)),
+                    [
+                        DictionaryKey::TYPE->value => TypeNameValue::PAGES,
+                        DictionaryKey::KIDS->value => new ReferenceValueArray(new ReferenceValue(4, 0)),
+                        DictionaryKey::COUNT->value => new IntegerValue(1),
+                    ],
                 ),
             ),
             $obj3?->getDictionary(),
@@ -188,11 +197,13 @@ class H7Stage1UpdatingTest extends TestCase {
             new GenericDictionary(
                 new Dictionary(
                     $obj4,
-                    new DictionaryEntry(DictionaryKey::TYPE, TypeNameValue::PAGE),
-                    new DictionaryEntry(DictionaryKey::PARENT, new ReferenceValue(3, 0)),
-                    new DictionaryEntry(DictionaryKey::MEDIA_BOX, new Rectangle(0.0, 0.0, 612.0, 792.0)),
-                    new DictionaryEntry(DictionaryKey::CONTENTS, new ReferenceValue(5, 0)),
-                    new DictionaryEntry(DictionaryKey::ANNOTS, new ReferenceValue(7, 0)),
+                    [
+                        DictionaryKey::TYPE->value => TypeNameValue::PAGE,
+                        DictionaryKey::PARENT->value => new ReferenceValue(3, 0),
+                        DictionaryKey::MEDIA_BOX->value => new Rectangle(0.0, 0.0, 612.0, 792.0),
+                        DictionaryKey::CONTENTS->value => new ReferenceValue(5, 0),
+                        DictionaryKey::ANNOTS->value => new ReferenceValue(7, 0),
+                    ],
                 ),
             ),
             $obj4?->getDictionary(),
@@ -215,7 +226,7 @@ class H7Stage1UpdatingTest extends TestCase {
             new GenericDictionary(
                 new Dictionary(
                     $obj5,
-                    new DictionaryEntry(DictionaryKey::LENGTH, new IntegerValue(35)),
+                    [DictionaryKey::LENGTH->value => new IntegerValue(35)],
                 ),
             ),
             $obj5?->getDictionary(),
@@ -235,7 +246,7 @@ class H7Stage1UpdatingTest extends TestCase {
             $obj6,
         );
         static::assertEquals(
-            new GenericDictionary(new Dictionary($obj6)),
+            new GenericDictionary(new Dictionary($obj6, [])),
             $obj6?->getDictionary(),
         );
         $obj7 = $document->getObject(7);
@@ -253,7 +264,7 @@ class H7Stage1UpdatingTest extends TestCase {
             $obj7,
         );
         static::assertEquals(
-            new GenericDictionary(new Dictionary($obj7)),
+            new GenericDictionary(new Dictionary($obj7, [])),
             $obj7?->getDictionary(),
         );
         $obj8 = $document->getObject(8);
@@ -274,11 +285,13 @@ class H7Stage1UpdatingTest extends TestCase {
             new GenericDictionary(
                 new Dictionary(
                     $obj8,
-                    new DictionaryEntry(DictionaryKey::TYPE, TypeNameValue::ANNOT),
-                    new DictionaryEntry(DictionaryKey::SUBTYPE, SubtypeNameValue::TEXT),
-                    new DictionaryEntry(DictionaryKey::RECT, new Rectangle(44, 616, 162, 735)),
-                    new DictionaryEntry(DictionaryKey::CONTENTS, new LiteralStringValue('Text #1')),
-                    new DictionaryEntry(DictionaryKey::OPEN, new BooleanValue(true)),
+                    [
+                        DictionaryKey::TYPE->value => TypeNameValue::ANNOT,
+                        DictionaryKey::SUBTYPE->value => SubtypeNameValue::TEXT,
+                        DictionaryKey::RECT->value => new Rectangle(44, 616, 162, 735),
+                        DictionaryKey::CONTENTS->value => new LiteralStringValue('Text #1'),
+                        DictionaryKey::OPEN->value => new BooleanValue(true),
+                    ],
                 ),
             ),
             $obj8?->getDictionary(),
@@ -301,11 +314,13 @@ class H7Stage1UpdatingTest extends TestCase {
             new GenericDictionary(
                 new Dictionary(
                     $obj9,
-                    new DictionaryEntry(DictionaryKey::TYPE, TypeNameValue::ANNOT),
-                    new DictionaryEntry(DictionaryKey::SUBTYPE, SubtypeNameValue::TEXT),
-                    new DictionaryEntry(DictionaryKey::RECT, new Rectangle(224, 668, 457, 735)),
-                    new DictionaryEntry(DictionaryKey::CONTENTS, new LiteralStringValue('Text #2')),
-                    new DictionaryEntry(DictionaryKey::OPEN, new BooleanValue(false)),
+                    [
+                        DictionaryKey::TYPE->value => TypeNameValue::ANNOT,
+                        DictionaryKey::SUBTYPE->value => SubtypeNameValue::TEXT,
+                        DictionaryKey::RECT->value => new Rectangle(224, 668, 457, 735),
+                        DictionaryKey::CONTENTS->value => new LiteralStringValue('Text #2'),
+                        DictionaryKey::OPEN->value => new BooleanValue(false),
+                    ],
                 ),
             ),
             $obj9?->getDictionary(),
@@ -328,11 +343,13 @@ class H7Stage1UpdatingTest extends TestCase {
             new GenericDictionary(
                 new Dictionary(
                     $obj10,
-                    new DictionaryEntry(DictionaryKey::TYPE, TypeNameValue::ANNOT),
-                    new DictionaryEntry(DictionaryKey::SUBTYPE, SubtypeNameValue::TEXT),
-                    new DictionaryEntry(DictionaryKey::RECT, new Rectangle(239, 393, 328, 622)),
-                    new DictionaryEntry(DictionaryKey::CONTENTS, new LiteralStringValue('Text #3')),
-                    new DictionaryEntry(DictionaryKey::OPEN, new BooleanValue(true)),
+                    [
+                        DictionaryKey::TYPE->value => TypeNameValue::ANNOT,
+                        DictionaryKey::SUBTYPE->value => SubtypeNameValue::TEXT,
+                        DictionaryKey::RECT->value => new Rectangle(239, 393, 328, 622),
+                        DictionaryKey::CONTENTS->value => new LiteralStringValue('Text #3'),
+                        DictionaryKey::OPEN->value => new BooleanValue(true),
+                    ],
                 ),
             ),
             $obj10?->getDictionary(),
@@ -355,11 +372,13 @@ class H7Stage1UpdatingTest extends TestCase {
             new GenericDictionary(
                 new Dictionary(
                     $obj11,
-                    new DictionaryEntry(DictionaryKey::TYPE, TypeNameValue::ANNOT),
-                    new DictionaryEntry(DictionaryKey::SUBTYPE, SubtypeNameValue::TEXT),
-                    new DictionaryEntry(DictionaryKey::RECT, new Rectangle(34, 398, 225, 575)),
-                    new DictionaryEntry(DictionaryKey::CONTENTS, new LiteralStringValue('Text #4')),
-                    new DictionaryEntry(DictionaryKey::OPEN, new BooleanValue(false)),
+                    [
+                        DictionaryKey::TYPE->value => TypeNameValue::ANNOT,
+                        DictionaryKey::SUBTYPE->value => SubtypeNameValue::TEXT,
+                        DictionaryKey::RECT->value => new Rectangle(34, 398, 225, 575),
+                        DictionaryKey::CONTENTS->value => new LiteralStringValue('Text #4'),
+                        DictionaryKey::OPEN->value => new BooleanValue(false),
+                    ],
                 ),
             ),
             $obj11?->getDictionary(),
@@ -368,9 +387,11 @@ class H7Stage1UpdatingTest extends TestCase {
             new Catalog(
                 new Dictionary(
                     $obj1,
-                    new DictionaryEntry(DictionaryKey::TYPE, TypeNameValue::CATALOG),
-                    new DictionaryEntry(DictionaryKey::OUTLINES, new ReferenceValue(2, 0)),
-                    new DictionaryEntry(DictionaryKey::PAGES, new ReferenceValue(3, 0)),
+                    [
+                        DictionaryKey::TYPE->value => TypeNameValue::CATALOG,
+                        DictionaryKey::OUTLINES->value => new ReferenceValue(2, 0),
+                        DictionaryKey::PAGES->value => new ReferenceValue(3, 0),
+                    ],
                 ),
             ),
             $document->getCatalog(),

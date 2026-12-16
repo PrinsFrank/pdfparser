@@ -12,7 +12,6 @@ use PrinsFrank\PdfParser\Document\CrossReference\Source\Section\SubSection\Entry
 use PrinsFrank\PdfParser\Document\Dictionary\Decorator\Catalog;
 use PrinsFrank\PdfParser\Document\Dictionary\Decorator\GenericDictionary;
 use PrinsFrank\PdfParser\Document\Dictionary\Dictionary;
-use PrinsFrank\PdfParser\Document\Dictionary\DictionaryEntry\DictionaryEntry;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKey;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Integer\IntegerValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\EncodingNameValue;
@@ -38,8 +37,10 @@ class H3SimpleStringTest extends TestCase {
                 new CrossReferenceSection(
                     new Dictionary(
                         null,
-                        new DictionaryEntry(DictionaryKey::SIZE, new IntegerValue(8)),
-                        new DictionaryEntry(DictionaryKey::ROOT, new ReferenceValue(1, 0)),
+                        [
+                            DictionaryKey::SIZE->value => new IntegerValue(8),
+                            DictionaryKey::ROOT->value => new ReferenceValue(1, 0),
+                        ],
                     ),
                     new CrossReferenceSubSection(
                         0,
@@ -75,9 +76,11 @@ class H3SimpleStringTest extends TestCase {
             new GenericDictionary(
                 new Dictionary(
                     $obj1,
-                    new DictionaryEntry(DictionaryKey::TYPE, TypeNameValue::CATALOG),
-                    new DictionaryEntry(DictionaryKey::OUTLINES, new ReferenceValue(2, 0)),
-                    new DictionaryEntry(DictionaryKey::PAGES, new ReferenceValue(3, 0)),
+                    [
+                        DictionaryKey::TYPE->value => TypeNameValue::CATALOG,
+                        DictionaryKey::OUTLINES->value => new ReferenceValue(2, 0),
+                        DictionaryKey::PAGES->value => new ReferenceValue(3, 0),
+                    ],
                 ),
             ),
             $obj1?->getDictionary(),
@@ -100,8 +103,10 @@ class H3SimpleStringTest extends TestCase {
             new GenericDictionary(
                 new Dictionary(
                     $obj2,
-                    new DictionaryEntry(DictionaryKey::TYPE, TypeNameValue::OUTLINES),
-                    new DictionaryEntry(DictionaryKey::COUNT, new IntegerValue(0)),
+                    [
+                        DictionaryKey::TYPE->value => TypeNameValue::OUTLINES,
+                        DictionaryKey::COUNT->value => new IntegerValue(0),
+                    ],
                 ),
             ),
             $obj2?->getDictionary(),
@@ -124,9 +129,11 @@ class H3SimpleStringTest extends TestCase {
             new GenericDictionary(
                 new Dictionary(
                     $obj3,
-                    new DictionaryEntry(DictionaryKey::TYPE, TypeNameValue::PAGES),
-                    new DictionaryEntry(DictionaryKey::KIDS, new ReferenceValueArray(new ReferenceValue(4, 0))),
-                    new DictionaryEntry(DictionaryKey::COUNT, new IntegerValue(1)),
+                    [
+                        DictionaryKey::TYPE->value => TypeNameValue::PAGES,
+                        DictionaryKey::KIDS->value => new ReferenceValueArray(new ReferenceValue(4, 0)),
+                        DictionaryKey::COUNT->value => new IntegerValue(1),
+                    ],
                 ),
             ),
             $obj3?->getDictionary(),
@@ -149,21 +156,22 @@ class H3SimpleStringTest extends TestCase {
             new GenericDictionary(
                 new Dictionary(
                     $obj4,
-                    new DictionaryEntry(DictionaryKey::TYPE, TypeNameValue::PAGE),
-                    new DictionaryEntry(DictionaryKey::PARENT, new ReferenceValue(3, 0)),
-                    new DictionaryEntry(DictionaryKey::MEDIA_BOX, new Rectangle(0.0, 0.0, 612.0, 792.0)),
-                    new DictionaryEntry(DictionaryKey::CONTENTS, new ReferenceValue(5, 0)),
-                    new DictionaryEntry(DictionaryKey::RESOURCES, new Dictionary(
-                        $obj4,
-                        new DictionaryEntry(DictionaryKey::PROC_SET, new ReferenceValue(6, 0)),
-                        new DictionaryEntry(
-                            DictionaryKey::FONT,
-                            new Dictionary(
-                                $obj4,
-                                new DictionaryEntry(new NameObjectStringValue('F1'), new ReferenceValue(7, 0)),
-                            ),
+                    [
+                        DictionaryKey::TYPE->value => TypeNameValue::PAGE,
+                        DictionaryKey::PARENT->value => new ReferenceValue(3, 0),
+                        DictionaryKey::MEDIA_BOX->value => new Rectangle(0.0, 0.0, 612.0, 792.0),
+                        DictionaryKey::CONTENTS->value => new ReferenceValue(5, 0),
+                        DictionaryKey::RESOURCES->value => new Dictionary(
+                            $obj4,
+                            [
+                                DictionaryKey::PROC_SET->value => new ReferenceValue(6, 0),
+                                DictionaryKey::FONT->value => new Dictionary(
+                                    $obj4,
+                                    [(new NameObjectStringValue('F1'))->value => new ReferenceValue(7, 0)],
+                                ),
+                            ],
                         ),
-                    )),
+                    ],
                 ),
             ),
             $obj4?->getDictionary(),
@@ -186,7 +194,7 @@ class H3SimpleStringTest extends TestCase {
             new GenericDictionary(
                 new Dictionary(
                     $obj5,
-                    new DictionaryEntry(DictionaryKey::LENGTH, new IntegerValue(46)),
+                    [DictionaryKey::LENGTH->value => new IntegerValue(46)],
                 ),
             ),
             $obj5?->getDictionary(),
@@ -206,7 +214,7 @@ class H3SimpleStringTest extends TestCase {
             $obj6,
         );
         static::assertEquals(
-            new GenericDictionary(new Dictionary($obj6)),
+            new GenericDictionary(new Dictionary($obj6, [])),
             $obj6?->getDictionary(),
         );
         $obj7 = $document->getObject(7);
@@ -227,11 +235,13 @@ class H3SimpleStringTest extends TestCase {
             new GenericDictionary(
                 new Dictionary(
                     $obj7,
-                    new DictionaryEntry(DictionaryKey::TYPE, TypeNameValue::FONT),
-                    new DictionaryEntry(DictionaryKey::SUBTYPE, SubtypeNameValue::TYPE_1),
-                    new DictionaryEntry(DictionaryKey::NAME, new NameObjectStringValue('F1')),
-                    new DictionaryEntry(DictionaryKey::BASE_FONT, new NameObjectStringValue('Helvetica')),
-                    new DictionaryEntry(DictionaryKey::ENCODING, EncodingNameValue::MacRomanEncoding),
+                    [
+                        DictionaryKey::TYPE->value => TypeNameValue::FONT,
+                        DictionaryKey::SUBTYPE->value => SubtypeNameValue::TYPE_1,
+                        DictionaryKey::NAME->value => new NameObjectStringValue('F1'),
+                        DictionaryKey::BASE_FONT->value => new NameObjectStringValue('Helvetica'),
+                        DictionaryKey::ENCODING->value => EncodingNameValue::MacRomanEncoding,
+                    ],
                 ),
             ),
             $obj7?->getDictionary(),
@@ -240,9 +250,11 @@ class H3SimpleStringTest extends TestCase {
             new Catalog(
                 new Dictionary(
                     $obj1,
-                    new DictionaryEntry(DictionaryKey::TYPE, TypeNameValue::CATALOG),
-                    new DictionaryEntry(DictionaryKey::OUTLINES, new ReferenceValue(2, 0)),
-                    new DictionaryEntry(DictionaryKey::PAGES, new ReferenceValue(3, 0)),
+                    [
+                        DictionaryKey::TYPE->value => TypeNameValue::CATALOG,
+                        DictionaryKey::OUTLINES->value => new ReferenceValue(2, 0),
+                        DictionaryKey::PAGES->value => new ReferenceValue(3, 0),
+                    ],
                 ),
             ),
             $document->getCatalog(),

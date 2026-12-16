@@ -60,11 +60,11 @@ readonly class DictionaryArrayValue implements DocumentAwareDictionaryValue {
     public function toSingleDictionary(UncompressedObject|CompressedObject|null $object): ?Dictionary {
         $dictionaryEntries = [];
         foreach ($this->dictionaries as $dictionary) {
-            foreach ($dictionary->dictionaryEntries as $dictionaryEntry) {
-                $dictionaryEntries[] = $dictionaryEntry;
+            foreach ($dictionary->dictionaryEntries as $dictionaryKey => $dictionaryValue) {
+                $dictionaryEntries[$dictionaryKey] = $dictionaryValue;
             }
         }
 
-        return new Dictionary($object, ... $dictionaryEntries);
+        return new Dictionary($object, $dictionaryEntries);
     }
 }

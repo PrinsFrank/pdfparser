@@ -22,7 +22,7 @@ class CrossReferenceTableParserTest extends TestCase {
         $stream = new InMemoryStream("xref\n28 5\ntrailer\nstartxref");
         static::assertEquals(
             new CrossReferenceSection(
-                new Dictionary(null),
+                new Dictionary(null, []),
                 new CrossReferenceSubSection(28, 5),
             ),
             CrossReferenceTableParser::parse($stream, 0, $stream->getSizeInBytes()),
@@ -33,7 +33,7 @@ class CrossReferenceTableParserTest extends TestCase {
         $stream = new InMemoryStream("xref\r28 5\rtrailer\rstartxref");
         static::assertEquals(
             new CrossReferenceSection(
-                new Dictionary(null),
+                new Dictionary(null, []),
                 new CrossReferenceSubSection(28, 5),
             ),
             CrossReferenceTableParser::parse($stream, 0, $stream->getSizeInBytes()),
@@ -44,7 +44,7 @@ class CrossReferenceTableParserTest extends TestCase {
         $stream = new InMemoryStream("xref\r\n28 5\n\rtrailer\n\rstartxref");
         static::assertEquals(
             new CrossReferenceSection(
-                new Dictionary(null),
+                new Dictionary(null, []),
                 new CrossReferenceSubSection(28, 5),
             ),
             CrossReferenceTableParser::parse($stream, 0, $stream->getSizeInBytes()),
@@ -74,7 +74,7 @@ class CrossReferenceTableParserTest extends TestCase {
         );
         static::assertEquals(
             new CrossReferenceSection(
-                new Dictionary(null),
+                new Dictionary(null, []),
                 new CrossReferenceSubSection(
                     0,
                     6,
@@ -118,7 +118,7 @@ class CrossReferenceTableParserTest extends TestCase {
         );
         static::assertEquals(
             new CrossReferenceSection(
-                new Dictionary(null),
+                new Dictionary(null, []),
                 (new CrossReferenceSubSection(
                     0,
                     1,
@@ -159,7 +159,7 @@ class CrossReferenceTableParserTest extends TestCase {
         );
         static::assertEquals(
             new CrossReferenceSection(
-                new Dictionary(null),
+                new Dictionary(null, []),
                 (new CrossReferenceSubSection(
                     0,
                     1,

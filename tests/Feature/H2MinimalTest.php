@@ -12,7 +12,6 @@ use PrinsFrank\PdfParser\Document\CrossReference\Source\Section\SubSection\Entry
 use PrinsFrank\PdfParser\Document\Dictionary\Decorator\Catalog;
 use PrinsFrank\PdfParser\Document\Dictionary\Decorator\GenericDictionary;
 use PrinsFrank\PdfParser\Document\Dictionary\Dictionary;
-use PrinsFrank\PdfParser\Document\Dictionary\DictionaryEntry\DictionaryEntry;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKey;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Integer\IntegerValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\TypeNameValue;
@@ -35,8 +34,10 @@ class H2MinimalTest extends TestCase {
                 new CrossReferenceSection(
                     new Dictionary(
                         null,
-                        new DictionaryEntry(DictionaryKey::SIZE, new IntegerValue(7)),
-                        new DictionaryEntry(DictionaryKey::ROOT, new ReferenceValue(1, 0)),
+                        [
+                            DictionaryKey::SIZE->value => new IntegerValue(7),
+                            DictionaryKey::ROOT->value => new ReferenceValue(1, 0),
+                        ],
                     ),
                     new CrossReferenceSubSection(
                         0,
@@ -71,9 +72,11 @@ class H2MinimalTest extends TestCase {
             new GenericDictionary(
                 new Dictionary(
                     $obj1,
-                    new DictionaryEntry(DictionaryKey::TYPE, TypeNameValue::CATALOG),
-                    new DictionaryEntry(DictionaryKey::OUTLINES, new ReferenceValue(2, 0)),
-                    new DictionaryEntry(DictionaryKey::PAGES, new ReferenceValue(3, 0)),
+                    [
+                        DictionaryKey::TYPE->value => TypeNameValue::CATALOG,
+                        DictionaryKey::OUTLINES->value => new ReferenceValue(2, 0),
+                        DictionaryKey::PAGES->value => new ReferenceValue(3, 0),
+                    ],
                 ),
             ),
             $obj1?->getDictionary(),
@@ -96,8 +99,10 @@ class H2MinimalTest extends TestCase {
             new GenericDictionary(
                 new Dictionary(
                     $obj2,
-                    new DictionaryEntry(DictionaryKey::TYPE, TypeNameValue::OUTLINES),
-                    new DictionaryEntry(DictionaryKey::COUNT, new IntegerValue(0)),
+                    [
+                        DictionaryKey::TYPE->value => TypeNameValue::OUTLINES,
+                        DictionaryKey::COUNT->value => new IntegerValue(0),
+                    ],
                 ),
             ),
             $obj2?->getDictionary(),
@@ -120,9 +125,11 @@ class H2MinimalTest extends TestCase {
             new GenericDictionary(
                 new Dictionary(
                     $obj3,
-                    new DictionaryEntry(DictionaryKey::TYPE, TypeNameValue::PAGES),
-                    new DictionaryEntry(DictionaryKey::KIDS, new ReferenceValueArray(new ReferenceValue(4, 0))),
-                    new DictionaryEntry(DictionaryKey::COUNT, new IntegerValue(1)),
+                    [
+                        DictionaryKey::TYPE->value => TypeNameValue::PAGES,
+                        DictionaryKey::KIDS->value => new ReferenceValueArray(new ReferenceValue(4, 0)),
+                        DictionaryKey::COUNT->value => new IntegerValue(1),
+                    ],
                 ),
             ),
             $obj3?->getDictionary(),
@@ -145,11 +152,13 @@ class H2MinimalTest extends TestCase {
             new GenericDictionary(
                 new Dictionary(
                     $obj4,
-                    new DictionaryEntry(DictionaryKey::TYPE, TypeNameValue::PAGE),
-                    new DictionaryEntry(DictionaryKey::PARENT, new ReferenceValue(3, 0)),
-                    new DictionaryEntry(DictionaryKey::MEDIA_BOX, new Rectangle(0.0, 0.0, 612.0, 792.0)),
-                    new DictionaryEntry(DictionaryKey::CONTENTS, new ReferenceValue(5, 0)),
-                    new DictionaryEntry(DictionaryKey::RESOURCES, new Dictionary($obj4, new DictionaryEntry(DictionaryKey::PROC_SET, new ReferenceValue(6, 0)))),
+                    [
+                        DictionaryKey::TYPE->value => TypeNameValue::PAGE,
+                        DictionaryKey::PARENT->value => new ReferenceValue(3, 0),
+                        DictionaryKey::MEDIA_BOX->value => new Rectangle(0.0, 0.0, 612.0, 792.0),
+                        DictionaryKey::CONTENTS->value => new ReferenceValue(5, 0),
+                        DictionaryKey::RESOURCES->value => new Dictionary($obj4, [DictionaryKey::PROC_SET->value => new ReferenceValue(6, 0)]),
+                    ],
                 ),
             ),
             $obj4?->getDictionary(),
@@ -172,7 +181,9 @@ class H2MinimalTest extends TestCase {
             new GenericDictionary(
                 new Dictionary(
                     $obj5,
-                    new DictionaryEntry(DictionaryKey::LENGTH, new IntegerValue(35)),
+                    [
+                        DictionaryKey::LENGTH->value => new IntegerValue(35),
+                    ],
                 ),
             ),
             $obj5?->getDictionary(),
@@ -192,16 +203,18 @@ class H2MinimalTest extends TestCase {
             $obj6,
         );
         static::assertEquals(
-            new GenericDictionary(new Dictionary($obj6)),
+            new GenericDictionary(new Dictionary($obj6, [])),
             $obj6?->getDictionary(),
         );
         static::assertEquals(
             new Catalog(
                 new Dictionary(
                     $obj1,
-                    new DictionaryEntry(DictionaryKey::TYPE, TypeNameValue::CATALOG),
-                    new DictionaryEntry(DictionaryKey::OUTLINES, new ReferenceValue(2, 0)),
-                    new DictionaryEntry(DictionaryKey::PAGES, new ReferenceValue(3, 0)),
+                    [
+                        DictionaryKey::TYPE->value => TypeNameValue::CATALOG,
+                        DictionaryKey::OUTLINES->value => new ReferenceValue(2, 0),
+                        DictionaryKey::PAGES->value => new ReferenceValue(3, 0),
+                    ],
                 ),
             ),
             $document->getCatalog(),

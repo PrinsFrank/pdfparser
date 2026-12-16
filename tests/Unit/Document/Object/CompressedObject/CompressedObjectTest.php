@@ -7,7 +7,6 @@ use PHPUnit\Framework\TestCase;
 use PrinsFrank\PdfParser\Document\CrossReference\Source\CrossReferenceSource;
 use PrinsFrank\PdfParser\Document\Dictionary\Decorator\GenericDictionary;
 use PrinsFrank\PdfParser\Document\Dictionary\Dictionary;
-use PrinsFrank\PdfParser\Document\Dictionary\DictionaryEntry\DictionaryEntry;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKey;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\ReferenceValue;
 use PrinsFrank\PdfParser\Document\Document;
@@ -54,7 +53,7 @@ class CompressedObjectTest extends TestCase {
             new GenericDictionary(
                 new Dictionary(
                     $compressedObject,
-                    new DictionaryEntry(DictionaryKey::PAGES, new ReferenceValue(3, 0)),
+                    [DictionaryKey::PAGES->value => new ReferenceValue(3, 0)],
                 ),
             ),
             $compressedObject->getDictionary(),

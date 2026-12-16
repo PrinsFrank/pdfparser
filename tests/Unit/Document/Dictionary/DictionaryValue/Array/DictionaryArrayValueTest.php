@@ -5,7 +5,6 @@ namespace PrinsFrank\PdfParser\Tests\Unit\Document\Dictionary\DictionaryValue\Ar
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use PrinsFrank\PdfParser\Document\Dictionary\Dictionary;
-use PrinsFrank\PdfParser\Document\Dictionary\DictionaryEntry\DictionaryEntry;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKey;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\ArrayValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\DictionaryArrayValue;
@@ -27,39 +26,41 @@ class DictionaryArrayValueTest extends TestCase {
             DictionaryArrayValue::fromValue('[null]'),
         );
         static::assertEquals(
-            new DictionaryArrayValue(new Dictionary(null)),
+            new DictionaryArrayValue(new Dictionary(null, [])),
             DictionaryArrayValue::fromValue('[<<>>]'),
         );
         static::assertEquals(
-            new DictionaryArrayValue(new Dictionary(null)),
+            new DictionaryArrayValue(new Dictionary(null, [])),
             DictionaryArrayValue::fromValue('[ <<>> ]'),
         );
         static::assertEquals(
-            new DictionaryArrayValue(new Dictionary(null), new Dictionary(null)),
+            new DictionaryArrayValue(new Dictionary(null, []), new Dictionary(null, [])),
             DictionaryArrayValue::fromValue('[<<>> <<>>]'),
         );
         static::assertEquals(
-            new DictionaryArrayValue(new Dictionary(null), new Dictionary(null)),
+            new DictionaryArrayValue(new Dictionary(null, []), new Dictionary(null, [])),
             DictionaryArrayValue::fromValue('[null <<>> <<>>]'),
         );
         static::assertEquals(
-            new DictionaryArrayValue(new Dictionary(null), new Dictionary(null)),
+            new DictionaryArrayValue(new Dictionary(null, []), new Dictionary(null, [])),
             DictionaryArrayValue::fromValue('[<<>> <<>> null]'),
         );
         static::assertEquals(
-            new DictionaryArrayValue(new Dictionary(null, new DictionaryEntry(DictionaryKey::LENGTH, new IntegerValue(106))), new Dictionary(null, new DictionaryEntry(DictionaryKey::TITLE, new LiteralStringValue('Foo')))),
+            new DictionaryArrayValue(new Dictionary(null, [DictionaryKey::LENGTH->value => new IntegerValue(106)]), new Dictionary(null, [DictionaryKey::TITLE->value => new LiteralStringValue('Foo')])),
             DictionaryArrayValue::fromValue('[<</Length 106>> <</Title(Foo)>>]'),
         );
         static::assertEquals(
             new DictionaryArrayValue(
                 new Dictionary(
                     null,
-                    new DictionaryEntry(DictionaryKey::TYPE, TypeNameValue::OUTPUT_INTENT),
-                    new DictionaryEntry(DictionaryKey::S, new NameObjectStringValue('GTS_PDFA1')),
-                    new DictionaryEntry(new NameObjectStringValue('OutputConditionIdentifier'), new LiteralStringValue('sRGB')),
-                    new DictionaryEntry(new NameObjectStringValue('RegistryName'), new LiteralStringValue('http://www.color.org')),
-                    new DictionaryEntry(DictionaryKey::INFO, new LiteralStringValue('Creator: HP     Manufacturer:IEC    Model:sRGB')),
-                    new DictionaryEntry(new NameObjectStringValue('DestOutputProfile'), new ReferenceValue(361, 0)),
+                    [
+                        DictionaryKey::TYPE->value => TypeNameValue::OUTPUT_INTENT,
+                        DictionaryKey::S->value => new NameObjectStringValue('GTS_PDFA1'),
+                        (new NameObjectStringValue('OutputConditionIdentifier'))->value => new LiteralStringValue('sRGB'),
+                        (new NameObjectStringValue('RegistryName'))->value => new LiteralStringValue('http://www.color.org'),
+                        DictionaryKey::INFO->value => new LiteralStringValue('Creator: HP     Manufacturer:IEC    Model:sRGB'),
+                        (new NameObjectStringValue('DestOutputProfile'))->value => new ReferenceValue(361, 0),
+                    ],
                 ),
             ),
             DictionaryArrayValue::fromValue('[<</Type/OutputIntent/S/GTS_PDFA1/OutputConditionIdentifier(sRGB) /RegistryName(http://www.color.org) /Info(Creator: HP     Manufacturer:IEC    Model:sRGB) /DestOutputProfile 361 0 R>>]'),
@@ -68,15 +69,19 @@ class DictionaryArrayValueTest extends TestCase {
             new DictionaryArrayValue(
                 new Dictionary(
                     null,
-                    new DictionaryEntry(DictionaryKey::CATEGORY, new ArrayValue(['/Print'])),
-                    new DictionaryEntry(DictionaryKey::EVENT, EventNameValue::Print),
-                    new DictionaryEntry(DictionaryKey::OCGS, new ReferenceValueArray(new ReferenceValue(939, 0), new ReferenceValue(419, 0))),
+                    [
+                        DictionaryKey::CATEGORY->value => new ArrayValue(['/Print']),
+                        DictionaryKey::EVENT->value => EventNameValue::Print,
+                        DictionaryKey::OCGS->value => new ReferenceValueArray(new ReferenceValue(939, 0), new ReferenceValue(419, 0)),
+                    ],
                 ),
                 new Dictionary(
                     null,
-                    new DictionaryEntry(DictionaryKey::CATEGORY, new ArrayValue(['/View'])),
-                    new DictionaryEntry(DictionaryKey::EVENT, EventNameValue::View),
-                    new DictionaryEntry(DictionaryKey::OCGS, new ReferenceValueArray(new ReferenceValue(939, 0), new ReferenceValue(419, 0))),
+                    [
+                        DictionaryKey::CATEGORY->value => new ArrayValue(['/View']),
+                        DictionaryKey::EVENT->value => EventNameValue::View,
+                        DictionaryKey::OCGS->value => new ReferenceValueArray(new ReferenceValue(939, 0), new ReferenceValue(419, 0)),
+                    ],
                 ),
             ),
             DictionaryArrayValue::fromValue(

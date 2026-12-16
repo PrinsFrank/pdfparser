@@ -7,7 +7,6 @@ use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use PrinsFrank\PdfParser\Document\Dictionary\Dictionary;
-use PrinsFrank\PdfParser\Document\Dictionary\DictionaryEntry\DictionaryEntry;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKey;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryParser;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\ArrayValue;
@@ -53,7 +52,7 @@ class DictionaryParserTest extends TestCase {
         static::assertEquals(
             new Dictionary(
                 null,
-                new DictionaryEntry(DictionaryKey::DECODE_PARMS, new Dictionary(null)),
+                [DictionaryKey::DECODE_PARMS->value => new Dictionary(null, [])],
             ),
             DictionaryParser::parse(null, null, $stream, 0, $stream->getSizeInBytes()),
         );
@@ -80,15 +79,17 @@ class DictionaryParserTest extends TestCase {
         static::assertEquals(
             new Dictionary(
                 null,
-                new DictionaryEntry(DictionaryKey::TYPE, TypeNameValue::X_REF),
-                new DictionaryEntry(DictionaryKey::INDEX, new ArrayValue([0, 16])),
-                new DictionaryEntry(DictionaryKey::SIZE, new IntegerValue(16)),
-                new DictionaryEntry(DictionaryKey::W, new CrossReferenceStreamByteSizes(1, 2, 1)),
-                new DictionaryEntry(DictionaryKey::ROOT, new ReferenceValue(13, 0)),
-                new DictionaryEntry(DictionaryKey::INFO, new ReferenceValue(14, 0)),
-                new DictionaryEntry(DictionaryKey::ID, new ArrayValue(['<F7F55EED423E47B1F3E311DE7CFCE2E5>', '<F7F55EED423E47B1F3E311DE7CFCE2E5>'])),
-                new DictionaryEntry(DictionaryKey::LENGTH, new IntegerValue(57)),
-                new DictionaryEntry(DictionaryKey::FILTER, FilterNameValue::FLATE_DECODE),
+                [
+                    DictionaryKey::TYPE->value => TypeNameValue::X_REF,
+                    DictionaryKey::INDEX->value => new ArrayValue([0, 16]),
+                    DictionaryKey::SIZE->value => new IntegerValue(16),
+                    DictionaryKey::W->value => new CrossReferenceStreamByteSizes(1, 2, 1),
+                    DictionaryKey::ROOT->value => new ReferenceValue(13, 0),
+                    DictionaryKey::INFO->value => new ReferenceValue(14, 0),
+                    DictionaryKey::ID->value => new ArrayValue(['<F7F55EED423E47B1F3E311DE7CFCE2E5>', '<F7F55EED423E47B1F3E311DE7CFCE2E5>']),
+                    DictionaryKey::LENGTH->value => new IntegerValue(57),
+                    DictionaryKey::FILTER->value => FilterNameValue::FLATE_DECODE,
+                ],
             ),
             DictionaryParser::parse(null, null, $stream, 0, $stream->getSizeInBytes()),
         );
@@ -105,7 +106,7 @@ class DictionaryParserTest extends TestCase {
         static::assertEquals(
             new Dictionary(
                 null,
-                new DictionaryEntry(DictionaryKey::INDEX, new ArrayValue([0, 16])),
+                [DictionaryKey::INDEX->value => new ArrayValue([0, 16])],
             ),
             DictionaryParser::parse(null, null, $stream, 0, $stream->getSizeInBytes()),
         );
@@ -134,21 +135,25 @@ class DictionaryParserTest extends TestCase {
         static::assertEquals(
             new Dictionary(
                 null,
-                new DictionaryEntry(DictionaryKey::DECODE_PARMS, new Dictionary(
-                    null,
-                    new DictionaryEntry(DictionaryKey::COLUMNS, new IntegerValue(5)),
-                    new DictionaryEntry(DictionaryKey::PREDICTOR, new IntegerValue(12)),
-                )),
-                new DictionaryEntry(DictionaryKey::FILTER, FilterNameValue::FLATE_DECODE),
-                new DictionaryEntry(DictionaryKey::ID, new ArrayValue(['<9A27A23F6A2546448EBB340FF38477BD>', '<C5C4714E306446ABAE40FE784477D322>'])),
-                new DictionaryEntry(DictionaryKey::INDEX, new ArrayValue([2460, 1, 4311, 1, 4317, 2, 4414, 1, 4717, 21])),
-                new DictionaryEntry(DictionaryKey::INFO, new ReferenceValue(4318, 0)),
-                new DictionaryEntry(DictionaryKey::LENGTH, new IntegerValue(106)),
-                new DictionaryEntry(DictionaryKey::PREV, new IntegerValue(46153797)),
-                new DictionaryEntry(DictionaryKey::ROOT, new ReferenceValue(4320, 0)),
-                new DictionaryEntry(DictionaryKey::SIZE, new IntegerValue(4738)),
-                new DictionaryEntry(DictionaryKey::TYPE, TypeNameValue::X_REF),
-                new DictionaryEntry(DictionaryKey::W, new CrossReferenceStreamByteSizes(1, 4, 0)),
+                [
+                    DictionaryKey::DECODE_PARMS->value => new Dictionary(
+                        null,
+                        [
+                            DictionaryKey::COLUMNS->value => new IntegerValue(5),
+                            DictionaryKey::PREDICTOR->value => new IntegerValue(12),
+                        ],
+                    ),
+                    DictionaryKey::FILTER->value => FilterNameValue::FLATE_DECODE,
+                    DictionaryKey::ID->value => new ArrayValue(['<9A27A23F6A2546448EBB340FF38477BD>', '<C5C4714E306446ABAE40FE784477D322>']),
+                    DictionaryKey::INDEX->value => new ArrayValue([2460, 1, 4311, 1, 4317, 2, 4414, 1, 4717, 21]),
+                    DictionaryKey::INFO->value => new ReferenceValue(4318, 0),
+                    DictionaryKey::LENGTH->value => new IntegerValue(106),
+                    DictionaryKey::PREV->value => new IntegerValue(46153797),
+                    DictionaryKey::ROOT->value => new ReferenceValue(4320, 0),
+                    DictionaryKey::SIZE->value => new IntegerValue(4738),
+                    DictionaryKey::TYPE->value => TypeNameValue::X_REF,
+                    DictionaryKey::W->value => new CrossReferenceStreamByteSizes(1, 4, 0),
+                ],
             ),
             DictionaryParser::parse(null, null, $stream, 0, $stream->getSizeInBytes()),
         );
@@ -159,21 +164,25 @@ class DictionaryParserTest extends TestCase {
         static::assertEquals(
             new Dictionary(
                 null,
-                new DictionaryEntry(DictionaryKey::DECODE_PARMS, new Dictionary(
-                    null,
-                    new DictionaryEntry(DictionaryKey::COLUMNS, new IntegerValue(5)),
-                    new DictionaryEntry(DictionaryKey::PREDICTOR, new IntegerValue(12)),
-                )),
-                new DictionaryEntry(DictionaryKey::FILTER, FilterNameValue::FLATE_DECODE),
-                new DictionaryEntry(DictionaryKey::ID, new ArrayValue(['<9A27A23F6A2546448EBB340FF38477BD>', '<C5C4714E306446ABAE40FE784477D322>'])),
-                new DictionaryEntry(DictionaryKey::INDEX, new ArrayValue([2460, 1, 4311, 1, 4317, 2, 4414, 1, 4717, 21])),
-                new DictionaryEntry(DictionaryKey::INFO, new ReferenceValue(4318, 0)),
-                new DictionaryEntry(DictionaryKey::LENGTH, new IntegerValue(106)),
-                new DictionaryEntry(DictionaryKey::PREV, new IntegerValue(46153797)),
-                new DictionaryEntry(DictionaryKey::ROOT, new ReferenceValue(4320, 0)),
-                new DictionaryEntry(DictionaryKey::SIZE, new IntegerValue(4738)),
-                new DictionaryEntry(DictionaryKey::TYPE, TypeNameValue::X_REF),
-                new DictionaryEntry(DictionaryKey::W, new CrossReferenceStreamByteSizes(1, 4, 0)),
+                [
+                    DictionaryKey::DECODE_PARMS->value => new Dictionary(
+                        null,
+                        [
+                            DictionaryKey::COLUMNS->value => new IntegerValue(5),
+                            DictionaryKey::PREDICTOR->value => new IntegerValue(12),
+                        ],
+                    ),
+                    DictionaryKey::FILTER->value => FilterNameValue::FLATE_DECODE,
+                    DictionaryKey::ID->value => new ArrayValue(['<9A27A23F6A2546448EBB340FF38477BD>', '<C5C4714E306446ABAE40FE784477D322>']),
+                    DictionaryKey::INDEX->value => new ArrayValue([2460, 1, 4311, 1, 4317, 2, 4414, 1, 4717, 21]),
+                    DictionaryKey::INFO->value => new ReferenceValue(4318, 0),
+                    DictionaryKey::LENGTH->value => new IntegerValue(106),
+                    DictionaryKey::PREV->value => new IntegerValue(46153797),
+                    DictionaryKey::ROOT->value => new ReferenceValue(4320, 0),
+                    DictionaryKey::SIZE->value => new IntegerValue(4738),
+                    DictionaryKey::TYPE->value => TypeNameValue::X_REF,
+                    DictionaryKey::W->value => new CrossReferenceStreamByteSizes(1, 4, 0),
+                ],
             ),
             DictionaryParser::parse(null, null, $stream, 0, $stream->getSizeInBytes()),
         );
@@ -201,18 +210,20 @@ class DictionaryParserTest extends TestCase {
         static::assertEquals(
             new Dictionary(
                 null,
-                new DictionaryEntry(DictionaryKey::TYPE, TypeNameValue::FONT_DESCRIPTOR),
-                new DictionaryEntry(DictionaryKey::FONT_NAME, new NameObjectStringValue('TAIPAH+CMR10')),
-                new DictionaryEntry(DictionaryKey::FLAGS, new IntegerValue(4)),
-                new DictionaryEntry(DictionaryKey::FONT_BBOX, new Rectangle(-40, -250, 1009, 750)),
-                new DictionaryEntry(DictionaryKey::ASCENT, new IntegerValue(694)),
-                new DictionaryEntry(DictionaryKey::CAP_HEIGHT, new IntegerValue(683)),
-                new DictionaryEntry(DictionaryKey::DESCENT, new IntegerValue(-194)),
-                new DictionaryEntry(DictionaryKey::ITALIC_ANGLE, new IntegerValue(0)),
-                new DictionaryEntry(DictionaryKey::STEM_V, new IntegerValue(69)),
-                new DictionaryEntry(DictionaryKey::XHEIGHT, new IntegerValue(431)),
-                new DictionaryEntry(DictionaryKey::CHAR_SET, new LiteralStringValue('/S/a/c/d/e/fi/g/l/n/o/one/p/r/s/t/two')),
-                new DictionaryEntry(DictionaryKey::FONT_FILE, new ReferenceValue(11, 0)),
+                [
+                    DictionaryKey::TYPE->value => TypeNameValue::FONT_DESCRIPTOR,
+                    DictionaryKey::FONT_NAME->value => new NameObjectStringValue('TAIPAH+CMR10'),
+                    DictionaryKey::FLAGS->value => new IntegerValue(4),
+                    DictionaryKey::FONT_BBOX->value => new Rectangle(-40, -250, 1009, 750),
+                    DictionaryKey::ASCENT->value => new IntegerValue(694),
+                    DictionaryKey::CAP_HEIGHT->value => new IntegerValue(683),
+                    DictionaryKey::DESCENT->value => new IntegerValue(-194),
+                    DictionaryKey::ITALIC_ANGLE->value => new IntegerValue(0),
+                    DictionaryKey::STEM_V->value => new IntegerValue(69),
+                    DictionaryKey::XHEIGHT->value => new IntegerValue(431),
+                    DictionaryKey::CHAR_SET->value => new LiteralStringValue('/S/a/c/d/e/fi/g/l/n/o/one/p/r/s/t/two'),
+                    DictionaryKey::FONT_FILE->value => new ReferenceValue(11, 0),
+                ],
             ),
             DictionaryParser::parse(null, null, $stream, 0, $stream->getSizeInBytes()),
         );
@@ -236,12 +247,14 @@ class DictionaryParserTest extends TestCase {
         static::assertEquals(
             new Dictionary(
                 null,
-                new DictionaryEntry(DictionaryKey::PRODUCER, new LiteralStringValue('pdfTeX-1.40.18')),
-                new DictionaryEntry(DictionaryKey::CREATOR, new LiteralStringValue('TeX')),
-                new DictionaryEntry(DictionaryKey::CREATION_DATE, new DateValue($creationModificationDate)),
-                new DictionaryEntry(DictionaryKey::MOD_DATE, new DateValue($creationModificationDate)),
-                new DictionaryEntry(DictionaryKey::TRAPPED, TrappedNameValue::FALSE),
-                new DictionaryEntry(DictionaryKey::PTEX_FULLBANNER, new LiteralStringValue('This is pdfTeX, Version 3.14159265-2.6-1.40.18 (TeX Live 2017/Debian) kpathsea version 6.2.3')),
+                [
+                    DictionaryKey::PRODUCER->value => new LiteralStringValue('pdfTeX-1.40.18'),
+                    DictionaryKey::CREATOR->value => new LiteralStringValue('TeX'),
+                    DictionaryKey::CREATION_DATE->value => new DateValue($creationModificationDate),
+                    DictionaryKey::MOD_DATE->value => new DateValue($creationModificationDate),
+                    DictionaryKey::TRAPPED->value => TrappedNameValue::FALSE,
+                    DictionaryKey::PTEX_FULLBANNER->value => new LiteralStringValue('This is pdfTeX, Version 3.14159265-2.6-1.40.18 (TeX Live 2017/Debian) kpathsea version 6.2.3'),
+                ],
             ),
             DictionaryParser::parse(null, null, $stream, 0, $stream->getSizeInBytes()),
         );
@@ -262,9 +275,11 @@ class DictionaryParserTest extends TestCase {
         static::assertEquals(
             new Dictionary(
                 null,
-                new DictionaryEntry(DictionaryKey::PRODUCER, new LiteralStringValue('pdfTeX-1.40.18')),
-                new DictionaryEntry(new NameObjectStringValue('Foo'), new LiteralStringValue('Bar')),
-                new DictionaryEntry(new NameObjectStringValue('Bar'), new LiteralStringValue('% this is not a comment but a string literal')),
+                [
+                    DictionaryKey::PRODUCER->value => new LiteralStringValue('pdfTeX-1.40.18'),
+                    (new NameObjectStringValue('Foo'))->value => new LiteralStringValue('Bar'),
+                    (new NameObjectStringValue('Bar'))->value => new LiteralStringValue('% this is not a comment but a string literal'),
+                ],
             ),
             DictionaryParser::parse(null, null, $stream, 0, $stream->getSizeInBytes()),
         );
@@ -287,21 +302,25 @@ class DictionaryParserTest extends TestCase {
         static::assertEquals(
             new Dictionary(
                 null,
-                new DictionaryEntry(DictionaryKey::OPEN_ACTION, new ArrayValue([3, 0, 'R', '/Fit'])),
-                new DictionaryEntry(DictionaryKey::PAGE_MODE, PageModeNameValue::USE_OUTLINES),
-                new DictionaryEntry(DictionaryKey::PAGE_LABELS, new Dictionary(
-                    null,
-                    new DictionaryEntry(DictionaryKey::NUMS, new NumberTreeArrayValue(
+                [
+                    DictionaryKey::OPEN_ACTION->value => new ArrayValue([3, 0, 'R', '/Fit']),
+                    DictionaryKey::PAGE_MODE->value => PageModeNameValue::USE_OUTLINES,
+                    DictionaryKey::PAGE_LABELS->value => new Dictionary(
+                        null,
                         [
-                            0 => new Dictionary(null, new DictionaryEntry(DictionaryKey::S, NumberingStyleNameValue::LowerCaseRomanNumerals)),
-                            12 => new Dictionary(null, new DictionaryEntry(DictionaryKey::S, NumberingStyleNameValue::DecimalArabic)),
+                            DictionaryKey::NUMS->value => new NumberTreeArrayValue(
+                                [
+                                    0 => new Dictionary(null, [DictionaryKey::S->value => NumberingStyleNameValue::LowerCaseRomanNumerals]),
+                                    12 => new Dictionary(null, [DictionaryKey::S->value => NumberingStyleNameValue::DecimalArabic]),
+                                ],
+                            ),
                         ],
-                    )),
-                )),
-                new DictionaryEntry(DictionaryKey::NAMES, new ReferenceValue(13164, 0)),
-                new DictionaryEntry(DictionaryKey::OUTLINES, new ReferenceValue(13165, 0)),
-                new DictionaryEntry(DictionaryKey::PAGES, new ReferenceValue(13221, 0)),
-                new DictionaryEntry(DictionaryKey::TYPE, TypeNameValue::CATALOG),
+                    ),
+                    DictionaryKey::NAMES->value => new ReferenceValue(13164, 0),
+                    DictionaryKey::OUTLINES->value => new ReferenceValue(13165, 0),
+                    DictionaryKey::PAGES->value => new ReferenceValue(13221, 0),
+                    DictionaryKey::TYPE->value => TypeNameValue::CATALOG,
+                ],
             ),
             DictionaryParser::parse(null, null, $stream, 0, $stream->getSizeInBytes()),
         );
@@ -326,24 +345,28 @@ class DictionaryParserTest extends TestCase {
         static::assertEquals(
             new Dictionary(
                 null,
-                new DictionaryEntry(DictionaryKey::TYPE, TypeNameValue::PAGE),
-                new DictionaryEntry(DictionaryKey::RESOURCES, new Dictionary(
-                    null,
-                    new DictionaryEntry(DictionaryKey::PROC_SET, new ArrayValue(['/PDF', '/Text', '/ImageB', '/ImageC', '/ImageI'])),
-                    new DictionaryEntry(DictionaryKey::EXT_GSTATE, new Dictionary(
+                [
+                    DictionaryKey::TYPE->value => TypeNameValue::PAGE,
+                    DictionaryKey::RESOURCES->value => new Dictionary(
                         null,
-                        new DictionaryEntry(new NameObjectStringValue('G3'), new ReferenceValue(3, 0)),
-                    )),
-                    new DictionaryEntry(DictionaryKey::FONT, new Dictionary(
-                        null,
-                        new DictionaryEntry(new NameObjectStringValue('F4'), new ReferenceValue(4, 0)),
-                    )),
-                )),
-                new DictionaryEntry(DictionaryKey::MEDIA_BOX, new Rectangle(0.0, 0.0, 596.0, 842.0)),
-                new DictionaryEntry(DictionaryKey::CONTENTS, new ReferenceValue(5, 0)),
-                new DictionaryEntry(DictionaryKey::STRUCT_PARENTS, new IntegerValue(0)),
-                new DictionaryEntry(DictionaryKey::TABS, TabsNameValue::StructureOrder),
-                new DictionaryEntry(DictionaryKey::PARENT, new ReferenceValue(6, 0)),
+                        [
+                            DictionaryKey::PROC_SET->value => new ArrayValue(['/PDF', '/Text', '/ImageB', '/ImageC', '/ImageI']),
+                            DictionaryKey::EXT_GSTATE->value => new Dictionary(
+                                null,
+                                [(new NameObjectStringValue('G3'))->value => new ReferenceValue(3, 0)],
+                            ),
+                            DictionaryKey::FONT->value => new Dictionary(
+                                null,
+                                [(new NameObjectStringValue('F4'))->value => new ReferenceValue(4, 0)],
+                            ),
+                        ],
+                    ),
+                    DictionaryKey::MEDIA_BOX->value => new Rectangle(0.0, 0.0, 596.0, 842.0),
+                    DictionaryKey::CONTENTS->value => new ReferenceValue(5, 0),
+                    DictionaryKey::STRUCT_PARENTS->value => new IntegerValue(0),
+                    DictionaryKey::TABS->value => TabsNameValue::StructureOrder,
+                    DictionaryKey::PARENT->value => new ReferenceValue(6, 0),
+                ],
             ),
             DictionaryParser::parse(null, null, $stream, 0, $stream->getSizeInBytes()),
         );
@@ -380,84 +403,52 @@ class DictionaryParserTest extends TestCase {
         static::assertEquals(
             new Dictionary(
                 null,
-                new DictionaryEntry(
-                    DictionaryKey::OCPROPERTIES,
-                    new Dictionary(
+                [
+                    DictionaryKey::OCPROPERTIES->value => new Dictionary(
                         null,
-                        new DictionaryEntry(
-                            DictionaryKey::D,
-                            new Dictionary(
+                        [
+                            DictionaryKey::D->value => new Dictionary(
                                 null,
-                                new DictionaryEntry(
-                                    DictionaryKey::AS,
-                                    new DictionaryArrayValue(
+                                [
+                                    DictionaryKey::AS->value => new DictionaryArrayValue(
                                         new Dictionary(
                                             null,
-                                            new DictionaryEntry(
-                                                DictionaryKey::CATEGORY,
-                                                new ArrayValue(['/Print']),
-                                            ),
-                                            new DictionaryEntry(
-                                                DictionaryKey::EVENT,
-                                                EventNameValue::Print,
-                                            ),
-                                            new DictionaryEntry(
-                                                DictionaryKey::OCGS,
-                                                new ReferenceValueArray(
+                                            [
+                                                DictionaryKey::CATEGORY->value => new ArrayValue(['/Print']),
+                                                DictionaryKey::EVENT->value => EventNameValue::Print,
+                                                DictionaryKey::OCGS->value => new ReferenceValueArray(
                                                     new ReferenceValue(939, 0),
                                                     new ReferenceValue(419, 0),
                                                 ),
-                                            ),
+                                            ],
                                         ),
                                         new Dictionary(
                                             null,
-                                            new DictionaryEntry(
-                                                DictionaryKey::CATEGORY,
-                                                new ArrayValue(['/View']),
-                                            ),
-                                            new DictionaryEntry(
-                                                DictionaryKey::EVENT,
-                                                EventNameValue::View,
-                                            ),
-                                            new DictionaryEntry(
-                                                DictionaryKey::OCGS,
-                                                new ReferenceValueArray(
+                                            [
+                                                DictionaryKey::CATEGORY->value => new ArrayValue(['/View']),
+                                                DictionaryKey::EVENT->value => EventNameValue::View,
+                                                DictionaryKey::OCGS->value => new ReferenceValueArray(
                                                     new ReferenceValue(939, 0),
                                                     new ReferenceValue(419, 0),
                                                 ),
-                                            ),
+                                            ],
                                         ),
                                     ),
-                                ),
-                                new DictionaryEntry(
-                                    DictionaryKey::BASE_STATE,
-                                    new NameObjectStringValue('OFF'),
-                                ),
-                                new DictionaryEntry(
-                                    DictionaryKey::ON,
-                                    new ReferenceValueArray(
+                                    DictionaryKey::BASE_STATE->value => new NameObjectStringValue('OFF'),
+                                    DictionaryKey::ON->value => new ReferenceValueArray(
                                         new ReferenceValue(419, 0),
                                     ),
-                                ),
-                                new DictionaryEntry(
-                                    DictionaryKey::ORDER,
-                                    new ArrayValue([]),
-                                ),
-                                new DictionaryEntry(
-                                    DictionaryKey::RBGROUPS,
-                                    new ArrayValue([]),
-                                ),
+                                    DictionaryKey::ORDER->value => new ArrayValue([]),
+                                    DictionaryKey::RBGROUPS->value => new ArrayValue([]),
+                                ],
                             ),
-                        ),
-                        new DictionaryEntry(
-                            DictionaryKey::OCGS,
-                            new ReferenceValueArray(
+                            DictionaryKey::OCGS->value => new ReferenceValueArray(
                                 new ReferenceValue(939, 0),
                                 new ReferenceValue(419, 0),
                             ),
-                        ),
+                        ],
                     ),
-                ),
+                ],
             ),
             DictionaryParser::parse(null, null, $stream, 0, $stream->getSizeInBytes()),
         );
@@ -473,7 +464,7 @@ class DictionaryParserTest extends TestCase {
         static::assertEquals(
             new Dictionary(
                 null,
-                new DictionaryEntry(DictionaryKey::FILTER, FilterNameValue::DCT_DECODE),
+                [DictionaryKey::FILTER->value => FilterNameValue::DCT_DECODE],
             ),
             DictionaryParser::parse(null, null, $stream, 0, $stream->getSizeInBytes()),
         );
@@ -488,7 +479,7 @@ class DictionaryParserTest extends TestCase {
         static::assertEquals(
             new Dictionary(
                 null,
-                new DictionaryEntry(DictionaryKey::FILTER, FilterNameValue::DCT_DECODE),
+                [DictionaryKey::FILTER->value => FilterNameValue::DCT_DECODE],
             ),
             DictionaryParser::parse(null, null, $stream, 0, $stream->getSizeInBytes()),
         );
@@ -507,8 +498,10 @@ class DictionaryParserTest extends TestCase {
         static::assertEquals(
             new Dictionary(
                 null,
-                new DictionaryEntry(DictionaryKey::TYPE, TypeNameValue::CATALOG),
-                new DictionaryEntry(DictionaryKey::PAGES, new ReferenceValue(3, 0)),
+                [
+                    DictionaryKey::TYPE->value => TypeNameValue::CATALOG,
+                    DictionaryKey::PAGES->value => new ReferenceValue(3, 0),
+                ],
             ),
             DictionaryParser::parse(null, null, $stream, 0, $stream->getSizeInBytes()),
         );
@@ -527,8 +520,10 @@ class DictionaryParserTest extends TestCase {
         static::assertEquals(
             new Dictionary(
                 null,
-                new DictionaryEntry(DictionaryKey::TYPE, TypeNameValue::CATALOG),
-                new DictionaryEntry(DictionaryKey::PAGES, new ReferenceValue(3, 0)),
+                [
+                    DictionaryKey::TYPE->value => TypeNameValue::CATALOG,
+                    DictionaryKey::PAGES->value => new ReferenceValue(3, 0),
+                ],
             ),
             DictionaryParser::parse(null, null, $stream, 0, $stream->getSizeInBytes()),
         );
@@ -544,132 +539,65 @@ class DictionaryParserTest extends TestCase {
         static::assertEquals(
             new Dictionary(
                 null,
-                new DictionaryEntry(
-                    DictionaryKey::ACRO_FORM,
-                    new Dictionary(
+                [
+                    DictionaryKey::ACRO_FORM->value => new Dictionary(
                         null,
-                        new DictionaryEntry(
-                            DictionaryKey::DA,
-                            new LiteralStringValue('/Helv 0 Tf 0 g '),
-                        ),
-                        new DictionaryEntry(
-                            DictionaryKey::DR,
-                            new Dictionary(
+                        [
+                            DictionaryKey::DA->value => new LiteralStringValue('/Helv 0 Tf 0 g '),
+                            DictionaryKey::DR->value => new Dictionary(
                                 null,
-                                new DictionaryEntry(
-                                    DictionaryKey::ENCODING,
-                                    new Dictionary(
+                                [
+                                    DictionaryKey::ENCODING->value => new Dictionary(
                                         null,
-                                        new DictionaryEntry(
-                                            DictionaryKey::PDFDOC_ENCODING,
-                                            new ReferenceValue(50, 0),
-                                        ),
+                                        [DictionaryKey::PDFDOC_ENCODING->value => new ReferenceValue(50, 0)],
                                     ),
-                                ),
-                                new DictionaryEntry(
-                                    DictionaryKey::FONT,
-                                    new Dictionary(
+                                    DictionaryKey::FONT->value => new Dictionary(
                                         null,
-                                        new DictionaryEntry(
-                                            DictionaryKey::HELV,
-                                            new ReferenceValue(48, 0),
-                                        ),
-                                        new DictionaryEntry(
-                                            DictionaryKey::ZA_DB,
-                                            new ReferenceValue(49, 0),
-                                        ),
+                                        [
+                                            DictionaryKey::HELV->value => new ReferenceValue(48, 0),
+                                            DictionaryKey::ZA_DB->value => new ReferenceValue(49, 0),
+                                        ],
                                     ),
-                                ),
-                                new DictionaryEntry(
-                                    DictionaryKey::PROC_SET,
-                                    new ArrayValue(['/PDF', '/Text', '/ImageB', '/ImageC', '/ImageI']),
-                                ),
-                                new DictionaryEntry(
-                                    DictionaryKey::XOBJECT,
-                                    new Dictionary(
+                                    DictionaryKey::PROC_SET->value => new ArrayValue(['/PDF', '/Text', '/ImageB', '/ImageC', '/ImageI']),
+                                    DictionaryKey::XOBJECT->value => new Dictionary(
                                         null,
-                                        new DictionaryEntry(
-                                            new NameObjectStringValue('FRM'),
-                                            new ReferenceValue(31, 0),
-                                        ),
+                                        [(new NameObjectStringValue('FRM'))->value => new ReferenceValue(31, 0)],
                                     ),
-                                ),
+                                ],
                             ),
-                        ),
-                        new DictionaryEntry(
-                            DictionaryKey::FIELDS,
-                            new ReferenceValueArray(
+                            DictionaryKey::FIELDS->value => new ReferenceValueArray(
                                 new ReferenceValue(30, 0),
                             ),
-                        ),
-                        new DictionaryEntry(
-                            DictionaryKey::SIG_FLAGS,
-                            new IntegerValue(3),
-                        ),
+                            DictionaryKey::SIG_FLAGS->value => new IntegerValue(3),
+                        ],
                     ),
-                ),
-                new DictionaryEntry(
-                    new NameObjectStringValue('DSS'),
-                    new ReferenceValue(40, 0),
-                ),
-                new DictionaryEntry(
-                    DictionaryKey::EXTENSIONS,
-                    new Dictionary(
+                    (new NameObjectStringValue('DSS'))->value => new ReferenceValue(40, 0),
+                    DictionaryKey::EXTENSIONS->value => new Dictionary(
                         null,
-                        new DictionaryEntry(
-                            new NameObjectStringValue('ADBE'),
-                            new Dictionary(
+                        [
+                            (new NameObjectStringValue('ADBE'))->value => new Dictionary(
                                 null,
-                                new DictionaryEntry(
-                                    DictionaryKey::BASE_VERSION,
-                                    Version::V1_7,
-                                ),
-                                new DictionaryEntry(
-                                    DictionaryKey::EXTENSION_LEVEL,
-                                    new IntegerValue(5),
-                                ),
+                                [
+                                    DictionaryKey::BASE_VERSION->value => Version::V1_7,
+                                    DictionaryKey::EXTENSION_LEVEL->value => new IntegerValue(5),
+                                ],
                             ),
-                        ),
+                        ],
                     ),
-                ),
-                new DictionaryEntry(
-                    DictionaryKey::LANG,
-                    new LiteralStringValue('de'),
-                ),
-                new DictionaryEntry(
-                    DictionaryKey::MARK_INFO,
-                    new Dictionary(
+                    DictionaryKey::LANG->value => new LiteralStringValue('de'),
+                    DictionaryKey::MARK_INFO->value => new Dictionary(
                         null,
-                        new DictionaryEntry(
-                            DictionaryKey::MARKED,
-                            new BooleanValue(true),
-                        ),
+                        [
+                            DictionaryKey::MARKED->value => new BooleanValue(true),
+                        ],
                     ),
-                ),
-                new DictionaryEntry(
-                    DictionaryKey::METADATA,
-                    new ReferenceValue(27, 0),
-                ),
-                new DictionaryEntry(
-                    DictionaryKey::PAGES,
-                    new ReferenceValue(2, 0),
-                ),
-                new DictionaryEntry(
-                    DictionaryKey::STRUCT_TREE_ROOT,
-                    new ReferenceValue(15, 0),
-                ),
-                new DictionaryEntry(
-                    DictionaryKey::TYPE,
-                    TypeNameValue::CATALOG,
-                ),
-                new DictionaryEntry(
-                    DictionaryKey::VERSION,
-                    Version::V1_7,
-                ),
-                new DictionaryEntry(
-                    DictionaryKey::VIEWER_PREFERENCES,
-                    new ReferenceValue(28, 0),
-                ),
+                    DictionaryKey::METADATA->value => new ReferenceValue(27, 0),
+                    DictionaryKey::PAGES->value => new ReferenceValue(2, 0),
+                    DictionaryKey::STRUCT_TREE_ROOT->value => new ReferenceValue(15, 0),
+                    DictionaryKey::TYPE->value => TypeNameValue::CATALOG,
+                    DictionaryKey::VERSION->value => Version::V1_7,
+                    DictionaryKey::VIEWER_PREFERENCES->value => new ReferenceValue(28, 0),
+                ],
             ),
             DictionaryParser::parse(null, null, $stream, 0, $stream->getSizeInBytes()),
         );
@@ -689,7 +617,7 @@ class DictionaryParserTest extends TestCase {
         static::assertEquals(
             new Dictionary(
                 null,
-                new DictionaryEntry(DictionaryKey::ROOT, new ReferenceValue(3, 0)),
+                [DictionaryKey::ROOT->value => new ReferenceValue(3, 0)],
             ),
             DictionaryParser::parse(null, null, $stream, 0, $stream->getSizeInBytes()),
         );
@@ -700,7 +628,7 @@ class DictionaryParserTest extends TestCase {
         static::assertEquals(
             new Dictionary(
                 null,
-                new DictionaryEntry(DictionaryKey::ACTUAL_TEXT, new HexadecimalStringValue('FF00FF')),
+                [DictionaryKey::ACTUAL_TEXT->value => new HexadecimalStringValue('FF00FF')],
             ),
             DictionaryParser::parse(null, null, $stream, 0, $stream->getSizeInBytes()),
         );
@@ -719,10 +647,12 @@ class DictionaryParserTest extends TestCase {
         static::assertEquals(
             new Dictionary(
                 null,
-                new DictionaryEntry(DictionaryKey::ID, new ArrayValue(['(f�hHA���AƑ��)', '(w�ie\)Dԛk�E�^y^y)'])),
-                new DictionaryEntry(DictionaryKey::INFO, new ReferenceValue(65, 0)),
-                new DictionaryEntry(DictionaryKey::ROOT, new ReferenceValue(2, 0)),
-                new DictionaryEntry(DictionaryKey::SIZE, new IntegerValue(67)),
+                [
+                    DictionaryKey::ID->value => new ArrayValue(['(f�hHA���AƑ��)', '(w�ie\)Dԛk�E�^y^y)']),
+                    DictionaryKey::INFO->value => new ReferenceValue(65, 0),
+                    DictionaryKey::ROOT->value => new ReferenceValue(2, 0),
+                    DictionaryKey::SIZE->value => new IntegerValue(67),
+                ],
             ),
             DictionaryParser::parse(null, null, $stream, 0, $stream->getSizeInBytes()),
         );
@@ -733,9 +663,11 @@ class DictionaryParserTest extends TestCase {
         static::assertEquals(
             new Dictionary(
                 null,
-                new DictionaryEntry(DictionaryKey::O, new LiteralStringValue('abc\\\\')),
-                new DictionaryEntry(DictionaryKey::P, new IntegerValue(-1340)),
-                new DictionaryEntry(DictionaryKey::U, new LiteralStringValue('def\\\\')),
+                [
+                    DictionaryKey::O->value => new LiteralStringValue('abc\\\\'),
+                    DictionaryKey::P->value => new IntegerValue(-1340),
+                    DictionaryKey::U->value => new LiteralStringValue('def\\\\'),
+                ],
             ),
             DictionaryParser::parse(null, null, $stream, 0, $stream->getSizeInBytes()),
         );

@@ -6,7 +6,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use PrinsFrank\PdfParser\Document\Dictionary\Decorator\XObject;
 use PrinsFrank\PdfParser\Document\Dictionary\Dictionary;
-use PrinsFrank\PdfParser\Document\Dictionary\DictionaryEntry\DictionaryEntry;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKey;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Integer\IntegerValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\SubtypeNameValue;
@@ -16,7 +15,7 @@ class XObjectTest extends TestCase {
     public function testIsImage(): void {
         $dictionary = new Dictionary(
             null,
-            new DictionaryEntry(DictionaryKey::SUBTYPE, SubtypeNameValue::IMAGE),
+            [DictionaryKey::SUBTYPE->value => SubtypeNameValue::IMAGE],
         );
 
         static::assertTrue(
@@ -28,7 +27,7 @@ class XObjectTest extends TestCase {
     public function testIsImageWhenIsForm(): void {
         $dictionary = new Dictionary(
             null,
-            new DictionaryEntry(DictionaryKey::SUBTYPE, SubtypeNameValue::FORM),
+            [DictionaryKey::SUBTYPE->value => SubtypeNameValue::FORM],
         );
 
         static::assertFalse(
@@ -39,7 +38,7 @@ class XObjectTest extends TestCase {
 
     public function testIsImageWithNoSubType(): void {
         static::assertFalse(
-            (new XObject(new Dictionary(null)))
+            (new XObject(new Dictionary(null, [])))
                 ->isImage(),
         );
     }
@@ -47,7 +46,7 @@ class XObjectTest extends TestCase {
     public function testIsForm(): void {
         $dictionary = new Dictionary(
             null,
-            new DictionaryEntry(DictionaryKey::SUBTYPE, SubtypeNameValue::FORM),
+            [DictionaryKey::SUBTYPE->value => SubtypeNameValue::FORM],
         );
 
         static::assertTrue(
@@ -59,7 +58,7 @@ class XObjectTest extends TestCase {
     public function testIsFormWhenIsImage(): void {
         $dictionary = new Dictionary(
             null,
-            new DictionaryEntry(DictionaryKey::SUBTYPE, SubtypeNameValue::IMAGE),
+            [DictionaryKey::SUBTYPE->value => SubtypeNameValue::IMAGE],
         );
 
         static::assertFalse(
@@ -70,13 +69,13 @@ class XObjectTest extends TestCase {
 
     public function testIsFormWithNoSubType(): void {
         static::assertFalse(
-            (new XObject(new Dictionary(null)))
+            (new XObject(new Dictionary(null, [])))
                 ->isForm(),
         );
     }
 
     public function testGetWidth(): void {
-        $dictionary = new Dictionary(null, new DictionaryEntry(DictionaryKey::WIDTH, new IntegerValue(42)));
+        $dictionary = new Dictionary(null, [DictionaryKey::WIDTH->value => new IntegerValue(42)]);
 
         static::assertSame(
             42,
@@ -87,13 +86,13 @@ class XObjectTest extends TestCase {
 
     public function testGetWidthReturnsNullWhenNoWidth(): void {
         static::assertNull(
-            (new XObject(new Dictionary(null)))
+            (new XObject(new Dictionary(null, [])))
                 ->getWidth(),
         );
     }
 
     public function testGetHeight(): void {
-        $dictionary = new Dictionary(null, new DictionaryEntry(DictionaryKey::HEIGHT, new IntegerValue(42)));
+        $dictionary = new Dictionary(null, [DictionaryKey::HEIGHT->value => new IntegerValue(42)]);
 
         static::assertSame(
             42,
@@ -104,13 +103,13 @@ class XObjectTest extends TestCase {
 
     public function testGetHeightReturnsNullWhenNoWidth(): void {
         static::assertNull(
-            (new XObject(new Dictionary(null)))
+            (new XObject(new Dictionary(null, [])))
                 ->getHeight(),
         );
     }
 
     public function testGetLength(): void {
-        $dictionary = new Dictionary(null, new DictionaryEntry(DictionaryKey::LENGTH, new IntegerValue(42)));
+        $dictionary = new Dictionary(null, [DictionaryKey::LENGTH->value => new IntegerValue(42)]);
 
         static::assertSame(
             42,
@@ -121,7 +120,7 @@ class XObjectTest extends TestCase {
 
     public function testGetLengthReturnsNullWhenNoWidth(): void {
         static::assertNull(
-            (new XObject(new Dictionary(null)))
+            (new XObject(new Dictionary(null, [])))
                 ->getLength(),
         );
     }

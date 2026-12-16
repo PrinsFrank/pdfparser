@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace PrinsFrank\PdfParser\Document\Dictionary;
 
 use PrinsFrank\PdfParser\Document\Dictionary\Decorator\DecoratedDictionary;
-use PrinsFrank\PdfParser\Document\Dictionary\DictionaryEntry\DictionaryEntry;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKey;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\ArrayValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\DictionaryArrayValue;
@@ -27,16 +26,11 @@ use PrinsFrank\PdfParser\Exception\ShouldNotHappenException;
 use PrinsFrank\PdfParser\Stream\InMemoryStream;
 
 readonly class Dictionary {
-    /** @var array<DictionaryEntry> */
-    public array $dictionaryEntries;
-
-    /** @no-named-arguments */
+    /** @param array<string, DictionaryValue|Dictionary|NameValue> $dictionaryEntries */
     public function __construct(
         public CompressedObject|UncompressedObject|null $object,
-        DictionaryEntry... $dictionaryEntries,
-    ) {
-        $this->dictionaryEntries = $dictionaryEntries;
-    }
+        public array $dictionaryEntries,
+    ) {}
 
     /**
      * @template T of DictionaryValue|NameValue|Dictionary
@@ -44,70 +38,65 @@ readonly class Dictionary {
      * @return T|null
      */
     public function getValueForKey(DictionaryKey|NameObjectStringValue $dictionaryKey, string $expectedValueType): DictionaryValue|Dictionary|NameValue|null {
-        foreach ($this->dictionaryEntries as $dictionaryEntry) {
-            if (($dictionaryKey instanceof DictionaryKey && $dictionaryEntry->key === $dictionaryKey) === false
-                && ($dictionaryKey instanceof NameObjectStringValue && $dictionaryEntry->key instanceof NameObjectStringValue && $dictionaryEntry->key->value === $dictionaryKey->value) === false) {
-                continue;
-            }
-
-            $value = $dictionaryEntry->value;
-            if ($value instanceof Dictionary && $expectedValueType !== Dictionary::class) {
-                $value = $value->getValueForKey($dictionaryKey, $expectedValueType)
-                    ?? throw new InvalidArgumentException('Value type is dictionary but subdictionary not found');
-            }
-
-            if ($value instanceof ReferenceValue && $this->object !== null && $expectedValueType !== ReferenceValue::class) {
-                $content = ($this->object->document->getObject($value->objectNumber) ?? throw new InvalidArgumentException(sprintf('Object with nr %d not found', $value->objectNumber)))
-                    ->getContent();
-                if ($expectedValueType === Dictionary::class) {
-                    $value = DictionaryParser::parse($this->object, null, $content, 0, $content->getSizeInBytes());
-                } elseif (is_a($expectedValueType, NameValue::class, true)) {
-                    $value = $expectedValueType::tryFrom($content->toString())
-                        ?? throw new ParseFailureException(sprintf('Unable to parse content of referenced object %d as %s', $value->objectNumber, $expectedValueType));
-                } elseif (is_a($expectedValueType, DocumentAwareDictionaryValue::class, true)) {
-                    $value = $expectedValueType::fromValue($content->toString(), $this->object)
-                        ?? throw new ParseFailureException(sprintf('Unable to parse content of referenced object %d as %s', $value->objectNumber, $expectedValueType));
-                } elseif (is_a($expectedValueType, DictionaryValue::class, true)) {
-                    $value = $expectedValueType::fromValue($content->toString())
-                        ?? throw new ParseFailureException(sprintf('Unable to parse content of referenced object %d as %s', $value->objectNumber, $expectedValueType));
-                }
-            }
-
-            if ($value instanceof ReferenceValueArray && $this->object !== null && $expectedValueType !== ReferenceValueArray::class) {
-                $content = '';
-                foreach ($value->referenceValues as $referenceValue) {
-                    $content .= ($this->object->document->getObject($referenceValue->objectNumber) ?? throw new InvalidArgumentException(sprintf('Object with nr %d not found', $referenceValue->objectNumber)))
-                        ->getContent()
-                        ->toString();
-                }
-
-                $content = new InMemoryStream($content);
-                if ($expectedValueType === Dictionary::class) {
-                    $value = DictionaryParser::parse($this->object, null, $content, 0, $content->getSizeInBytes());
-                } elseif (is_a($expectedValueType, NameValue::class, true)) {
-                    $value = $expectedValueType::tryFrom($content->toString())
-                        ?? throw new ParseFailureException('Unable to parse content of referenced value array');
-                } elseif (is_a($expectedValueType, DictionaryValue::class, true)) {
-                    if (in_array($expectedValueType, [Rectangle::class, ArrayValue::class], true)) {
-                        $content = new InMemoryStream('[' . $content->toString() . ']');
-                    }
-
-                    $value = (
-                        is_a($expectedValueType, DocumentAwareDictionaryValue::class, true)
-                        ? $expectedValueType::fromValue($content->toString(), $this->object)
-                        : $expectedValueType::fromValue($content->toString())
-                    ) ?? throw new ParseFailureException('Unable to parse content of referenced value array');
-                }
-            }
-
-            if (is_a($value, $expectedValueType) === false) {
-                throw new InvalidArgumentException(sprintf('Expected value to be of type %s, got %s', $expectedValueType, get_class($value)));
-            }
-
-            return $value;
+        if (isset($this->dictionaryEntries[$dictionaryKey->value]) === false) {
+            return null;
         }
 
-        return null;
+        $value = $this->dictionaryEntries[$dictionaryKey->value];
+        if ($value instanceof Dictionary && $expectedValueType !== Dictionary::class) {
+            $value = $value->getValueForKey($dictionaryKey, $expectedValueType)
+                ?? throw new InvalidArgumentException('Value type is dictionary but subdictionary not found');
+        }
+
+        if ($value instanceof ReferenceValue && $this->object !== null && $expectedValueType !== ReferenceValue::class) {
+            $content = ($this->object->document->getObject($value->objectNumber) ?? throw new InvalidArgumentException(sprintf('Object with nr %d not found', $value->objectNumber)))
+                ->getContent();
+            if ($expectedValueType === Dictionary::class) {
+                $value = DictionaryParser::parse($this->object, null, $content, 0, $content->getSizeInBytes());
+            } elseif (is_a($expectedValueType, NameValue::class, true)) {
+                $value = $expectedValueType::tryFrom($content->toString())
+                    ?? throw new ParseFailureException(sprintf('Unable to parse content of referenced object %d as %s', $value->objectNumber, $expectedValueType));
+            } elseif (is_a($expectedValueType, DocumentAwareDictionaryValue::class, true)) {
+                $value = $expectedValueType::fromValue($content->toString(), $this->object)
+                    ?? throw new ParseFailureException(sprintf('Unable to parse content of referenced object %d as %s', $value->objectNumber, $expectedValueType));
+            } elseif (is_a($expectedValueType, DictionaryValue::class, true)) {
+                $value = $expectedValueType::fromValue($content->toString())
+                    ?? throw new ParseFailureException(sprintf('Unable to parse content of referenced object %d as %s', $value->objectNumber, $expectedValueType));
+            }
+        }
+
+        if ($value instanceof ReferenceValueArray && $this->object !== null && $expectedValueType !== ReferenceValueArray::class) {
+            $content = '';
+            foreach ($value->referenceValues as $referenceValue) {
+                $content .= ($this->object->document->getObject($referenceValue->objectNumber) ?? throw new InvalidArgumentException(sprintf('Object with nr %d not found', $referenceValue->objectNumber)))
+                    ->getContent()
+                    ->toString();
+            }
+
+            $content = new InMemoryStream($content);
+            if ($expectedValueType === Dictionary::class) {
+                $value = DictionaryParser::parse($this->object, null, $content, 0, $content->getSizeInBytes());
+            } elseif (is_a($expectedValueType, NameValue::class, true)) {
+                $value = $expectedValueType::tryFrom($content->toString())
+                    ?? throw new ParseFailureException('Unable to parse content of referenced value array');
+            } elseif (is_a($expectedValueType, DictionaryValue::class, true)) {
+                if (in_array($expectedValueType, [Rectangle::class, ArrayValue::class], true)) {
+                    $content = new InMemoryStream('[' . $content->toString() . ']');
+                }
+
+                $value = (
+                    is_a($expectedValueType, DocumentAwareDictionaryValue::class, true)
+                    ? $expectedValueType::fromValue($content->toString(), $this->object)
+                    : $expectedValueType::fromValue($content->toString())
+                ) ?? throw new ParseFailureException('Unable to parse content of referenced value array');
+            }
+        }
+
+        if (is_a($value, $expectedValueType) === false) {
+            throw new InvalidArgumentException(sprintf('Expected value to be of type %s, got %s', $expectedValueType, get_class($value)));
+        }
+
+        return $value;
     }
 
     public function getStringValue(DictionaryKey|NameObjectStringValue $dictionaryKey): HexadecimalStringValue|LiteralStringValue|NameObjectStringValue|null {
@@ -132,13 +121,11 @@ readonly class Dictionary {
 
     /** @return class-string<DictionaryValue|NameValue|Dictionary> */
     public function getTypeForKey(DictionaryKey|NameObjectStringValue $dictionaryKey): ?string {
-        foreach ($this->dictionaryEntries as $dictionaryEntry) {
-            if ($dictionaryEntry->key->value === $dictionaryKey->value) {
-                return $dictionaryEntry->value::class;
-            }
+        if (isset($this->dictionaryEntries[$dictionaryKey->value]) === false) {
+            return null;
         }
 
-        return null;
+        return $this->dictionaryEntries[$dictionaryKey->value]::class;
     }
 
     public function getSubDictionary(DictionaryKey $dictionaryKey): ?Dictionary {
@@ -159,7 +146,7 @@ readonly class Dictionary {
             return $this->getObjectForReference($dictionaryKey)
                 ?->getDictionary()
                 ->dictionary
-                ?? new Dictionary(null);
+                ?? new Dictionary(null, []);
         }
 
         throw new ParseFailureException(sprintf('Invalid type "%s" for subDictionary', $subDictionaryType));
