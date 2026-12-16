@@ -8,8 +8,11 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use PrinsFrank\PdfParser\Document\Dictionary\Dictionary;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKey;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Boolean\BooleanValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Date\DateValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\DictionaryValueFactory;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Float\FloatValue;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Integer\IntegerValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\TabsNameValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\ReferenceValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\HexadecimalStringValue;
@@ -88,6 +91,31 @@ class DictionaryValueFactoryTest extends TestCase {
         static::assertEquals(
             new ReferenceValue(3, 0),
             DictionaryValueFactory::fromKeyValuePair(null, null, DictionaryKey::ROOT, '3' . PHP_EOL . '0' . PHP_EOL . 'R'),
+        );
+    }
+
+    public function testFromKeyValuePairBoolean(): void {
+        static::assertEquals(
+            new BooleanValue(true),
+            DictionaryValueFactory::fromKeyValuePair(null, null, DictionaryKey::ROOT, 'true'),
+        );
+        static::assertEquals(
+            new BooleanValue(false),
+            DictionaryValueFactory::fromKeyValuePair(null, null, DictionaryKey::ROOT, 'false'),
+        );
+    }
+
+    public function testFromKeyValuePairInteger(): void {
+        static::assertEquals(
+            new IntegerValue(42),
+            DictionaryValueFactory::fromKeyValuePair(null, null, DictionaryKey::ROOT, '42'),
+        );
+    }
+
+    public function testFromKeyValuePairFloat(): void {
+        static::assertEquals(
+            new FloatValue(42.0),
+            DictionaryValueFactory::fromKeyValuePair(null, null, DictionaryKey::ROOT, '42.0'),
         );
     }
 }

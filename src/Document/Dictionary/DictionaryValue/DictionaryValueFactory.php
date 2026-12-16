@@ -7,7 +7,10 @@ use BackedEnum;
 use PrinsFrank\PdfParser\Document\Dictionary\Dictionary;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryFactory;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKey;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Boolean\BooleanValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Date\DateValue;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Float\FloatValue;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Integer\IntegerValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\NameValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\ReferenceValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\ReferenceValueArray;
@@ -93,6 +96,9 @@ class DictionaryValueFactory {
             return $nameObjectStringValue;
         }
 
-        throw new ParseFailureException('Value for dictionary key could not be parsed to a valid value type');
+        return IntegerValue::fromValue($dictionaryValue)
+            ?? FloatValue::fromValue($dictionaryValue)
+            ?? BooleanValue::fromValue($dictionaryValue)
+            ?? throw new ParseFailureException('Value for dictionary key could not be parsed to a valid value type');
     }
 }
