@@ -77,12 +77,12 @@ readonly class Page extends DecoratedDictionary {
     public function getXObjects(): array {
         $xObjects = [];
         foreach ($this->getXObjectsDictionary()->dictionaryEntries ?? [] as $xObjectDictionaryEntry) {
-            if (!$xObjectDictionaryEntry->value instanceof ReferenceValue) {
-                throw new InvalidArgumentException(sprintf('XObjects should be references, got %s', get_class($xObjectDictionaryEntry->value)));
+            if (!$xObjectDictionaryEntry instanceof ReferenceValue) {
+                throw new InvalidArgumentException(sprintf('XObjects should be references, got %s', get_class($xObjectDictionaryEntry)));
             }
 
-            $xObjects[] = $this->dictionary->object?->document->getObject($xObjectDictionaryEntry->value->objectNumber)?->getDictionary(XObject::class)
-                ?? throw new ParseFailureException(sprintf('Unable to locate object with nr %d', $xObjectDictionaryEntry->value->objectNumber));
+            $xObjects[] = $this->dictionary->object?->document->getObject($xObjectDictionaryEntry->objectNumber)?->getDictionary(XObject::class)
+                ?? throw new ParseFailureException(sprintf('Unable to locate object with nr %d', $xObjectDictionaryEntry->objectNumber));
         }
 
         return $xObjects;
@@ -110,7 +110,7 @@ readonly class Page extends DecoratedDictionary {
         return $this->getFontDictionary()
             ?->getObjectForReference($dictionaryKey)
             ?->getDictionary(Font::class)
-            ?? new Font(new Dictionary(null));
+            ?? new Font(new Dictionary(null, []));
     }
 
     /** @return list<FileSpecification> */
