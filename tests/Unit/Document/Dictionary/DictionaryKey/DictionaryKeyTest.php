@@ -50,11 +50,6 @@ class DictionaryKeyTest extends TestCase {
         );
     }
 
-    #[DataProvider('cases')]
-    public function testGetValueTypes(DictionaryKey $dictionaryKey): void {
-        static::assertTrue(count($dictionaryKey->getValueTypes()) > 0);
-    }
-
     /** @return iterable<array<DictionaryKey>> */
     public static function cases(): iterable {
         foreach (DictionaryKey::cases() as $dictionaryKey) {

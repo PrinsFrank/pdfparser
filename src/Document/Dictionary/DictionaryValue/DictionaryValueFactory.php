@@ -7,7 +7,6 @@ use BackedEnum;
 use PrinsFrank\PdfParser\Document\Dictionary\Dictionary;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryFactory;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKey;
-use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\ArrayValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\NameValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\ReferenceValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\ReferenceValueArray;
@@ -39,20 +38,17 @@ class DictionaryValueFactory {
             return null; // @see 7.3.9, null objects as value for dictionary entry shall be equivalent to omitting the entry entirely
         }
 
-        $allowedValueTypes = $dictionaryKey->getValueTypes();
-        if ((in_array(Dictionary::class, $allowedValueTypes, true) || in_array(ArrayValue::class, $allowedValueTypes, true))
-            && is_array($dictionaryValue)) {
+        if (is_array($dictionaryValue)) {
             return DictionaryFactory::fromArray($object, $encryptionContext, $dictionaryValue);
         }
 
-        if (is_string($dictionaryValue)
-            && ($referenceValue = ReferenceValue::fromValue($dictionaryValue)) !== null) {
+        if (($referenceValue = ReferenceValue::fromValue($dictionaryValue)) !== null) {
             return $referenceValue;
         }
 
+        $allowedValueTypes = $dictionaryKey->getValueTypes();
         foreach ($allowedValueTypes as $allowedValueType) {
             if (is_a($allowedValueType, BackedEnum::class, true)
-                && is_string($dictionaryValue)
                 && ($nameObject = NameObjectStringValue::fromValue(str_starts_with($dictionaryValue, '/') ? $dictionaryValue : '/' . $dictionaryValue)) !== null
                 && ($resolvedValue = $allowedValueType::tryFrom($nameObject->getText())) !== null) {
                 return $resolvedValue;
@@ -61,10 +57,6 @@ class DictionaryValueFactory {
 
         foreach ($allowedValueTypes as $allowedValueType) {
             if (!is_a($allowedValueType, DictionaryValue::class, true)) {
-                continue;
-            }
-
-            if (!is_string($dictionaryValue)) {
                 continue;
             }
 
@@ -77,11 +69,11 @@ class DictionaryValueFactory {
             }
         }
 
-        if (is_string($dictionaryValue) && ($referenceValueArray = ReferenceValueArray::fromValue($dictionaryValue)) !== null) {
+        if (($referenceValueArray = ReferenceValueArray::fromValue($dictionaryValue)) !== null) {
             return $referenceValueArray;
         }
 
-        if (in_array(NameObjectStringValue::class, $allowedValueTypes, true) && is_string($dictionaryValue) && ($nameObjectStringValue = NameObjectStringValue::fromValue($dictionaryValue)) !== null) {
+        if (in_array(NameObjectStringValue::class, $allowedValueTypes, true) && ($nameObjectStringValue = NameObjectStringValue::fromValue($dictionaryValue)) !== null) {
             return $nameObjectStringValue;
         }
 

@@ -3,7 +3,6 @@
 namespace PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString;
 
 use Override;
-use PrinsFrank\PdfParser\Document\Dictionary\Dictionary;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKeyInterface;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\ArrayValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\DictionaryArrayValue;
@@ -34,7 +33,6 @@ readonly class NameObjectStringValue implements DictionaryKeyInterface, Dictiona
     #[Override]
     public function getValueTypes(): array {
         return [
-            Dictionary::class,
             ArrayValue::class,
             DictionaryArrayValue::class,
             BooleanValue::class,
