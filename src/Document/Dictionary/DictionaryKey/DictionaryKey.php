@@ -33,8 +33,6 @@ use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\TypeNameValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\ViewNameValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\VisibilityPolicyNameValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\NameObjectStringValue;
-use PrinsFrank\PdfParser\Document\Security\SecurityAlgorithm;
-use PrinsFrank\PdfParser\Document\Security\StandardSecurityHandlerRevision;
 use PrinsFrank\PdfParser\Document\Version\Version;
 
 /** @api */
@@ -1080,7 +1078,7 @@ enum DictionaryKey: string implements DictionaryKeyInterface {
             self::PZ => [],
             self::Q => [],
             self::QUAD_POINTS => [],
-            self::R => [StandardSecurityHandlerRevision::class, NameObjectStringValue::class],
+            self::R => [NameObjectStringValue::class],
             self::RANGE => [],
             self::RATE => [],
             self::RBGROUPS => [],
@@ -1220,7 +1218,7 @@ enum DictionaryKey: string implements DictionaryKeyInterface {
             self::USER => [],
             self::USER_PROPERTIES => [],
             self::USER_UNIT => [],
-            self::V => [SecurityAlgorithm::class, NameObjectStringValue::class],
+            self::V => [NameObjectStringValue::class],
             self::VA => [],
             self::VE => [],
             self::VERIKET_CLASSIFICATION => [NameObjectStringValue::class],
