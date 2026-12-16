@@ -16,7 +16,7 @@ use PrinsFrank\PdfParser\Stream\InMemoryStream;
  * @specification Table 352 - Marked-content operators
  */
 enum MarkedContentOperator: string implements InteractsWithMarkedContentStack {
-    case Tag = 'MD';
+    case Tag = 'MP';
     case TagProperties = 'DP';
     case BeginMarkedContent = 'BMC';
     case BeginMarkedContentWithProperties = 'BDC';

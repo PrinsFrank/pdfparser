@@ -36,7 +36,7 @@ class ContentStreamParser {
         'BI' => InlineImageOperator::Begin,
         'ID' => InlineImageOperator::BeginImageData,
         'EI' => InlineImageOperator::End,
-        'MD' => MarkedContentOperator::Tag,
+        'MP' => MarkedContentOperator::Tag,
         'DP' => MarkedContentOperator::TagProperties,
         'BT' => TextObjectOperator::BEGIN,
         'ET' => TextObjectOperator::END,
