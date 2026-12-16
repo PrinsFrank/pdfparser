@@ -12,6 +12,7 @@ use PrinsFrank\PdfParser\Document\Dictionary\Decorator\Page;
 use PrinsFrank\PdfParser\Document\Dictionary\Decorator\XObject;
 use PrinsFrank\PdfParser\Document\Dictionary\Dictionary;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKey;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\ArrayValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\ReferenceValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\ReferenceValueArray;
 use PrinsFrank\PdfParser\Document\Generic\Character\WhitespaceCharacter;
@@ -107,7 +108,9 @@ class Document {
      */
     public function getObjectsByDictionaryKey(Dictionary $dictionary, DictionaryKey $dictionaryKey): array {
         $dictionaryValueType = $dictionary->getTypeForKey($dictionaryKey);
-        if ($dictionaryValueType === ReferenceValue::class) {
+        if ($dictionaryValueType === ArrayValue::class && ($arrayValue = $dictionary->getValueForKey($dictionaryKey, ArrayValue::class)) !== null && $arrayValue->value === []) {
+            return [];
+        } if ($dictionaryValueType === ReferenceValue::class) {
             return [$this->getObject($dictionary->getValueForKey($dictionaryKey, ReferenceValue::class)->objectNumber ?? throw new ShouldNotHappenException('')) ?? throw new ParseFailureException('Unable to retrieve object')];
         } elseif ($dictionaryValueType === ReferenceValueArray::class) {
             return array_map(
