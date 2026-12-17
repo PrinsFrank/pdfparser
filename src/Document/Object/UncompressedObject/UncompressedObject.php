@@ -158,12 +158,29 @@ class UncompressedObject implements ObjectItem {
             );
         }
 
-        $streamLength = $this->endObjMarkerPos - ($this->startObjMarkerPos + Marker::OBJ->length());
+        $startContentPos = $this->startObjMarkerPos + Marker::OBJ->length();
+        if (in_array($nextChar = $this->document->stream->read($startContentPos, 1), ["\r", "\n"], true)) {
+            $startContentPos++;
+            if ($nextChar === "\r" && $this->document->stream->read($startContentPos, 1) === "\n") {
+                $startContentPos++;
+            }
+        }
+
+        $endContentPos = $this->endObjMarkerPos;
+        if ($startContentPos !== $endContentPos
+            && in_array($previousChar = $this->document->stream->read($endContentPos - 1, 1), ["\r", "\n"], true)) {
+            $endContentPos--;
+            if ($previousChar === "\n" && $startContentPos !== $endContentPos && $this->document->stream->read($endContentPos - 1, 1) === "\r") {
+                $endContentPos--;
+            }
+        }
+
+        $streamLength = $endContentPos - $startContentPos;
         if ($streamLength === 0) {
             return new InMemoryStream('');
         }
 
-        return FileStream::fromString($this->document->stream->read($this->startObjMarkerPos + Marker::OBJ->length(), $streamLength));
+        return FileStream::fromString($this->document->stream->read($startContentPos, $streamLength));
     }
 
     /**

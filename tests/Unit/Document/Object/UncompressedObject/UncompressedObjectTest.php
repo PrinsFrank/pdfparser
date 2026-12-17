@@ -15,9 +15,7 @@ class UncompressedObjectTest extends TestCase {
     public function testGetContentSimpleObject(): void {
         static::assertSame(
             <<<EOD
-
             foo
-
             EOD,
             (new UncompressedObject(
                 new Document(
@@ -49,7 +47,6 @@ class UncompressedObjectTest extends TestCase {
         static::assertSame(
             <<<EOD
              0
-
             EOD,
             (new UncompressedObject(
                 new Document(
