@@ -13,6 +13,8 @@ use PrinsFrank\PdfParser\Stream\FileStream;
 use PrinsFrank\PdfParser\Stream\InMemoryStream;
 use PrinsFrank\PdfParser\Stream\Stream;
 
+use function sprintf;
+
 /** @api */
 class PdfParser {
     /** @throws PdfParserException */

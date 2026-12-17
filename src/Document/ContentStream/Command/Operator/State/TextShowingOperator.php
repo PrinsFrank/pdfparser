@@ -18,6 +18,12 @@ use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\Hexadeci
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\LiteralStringValue;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 
+use function count;
+use function sprintf;
+use function strlen;
+
+use const PREG_UNMATCHED_AS_NULL;
+
 /** @internal */
 enum TextShowingOperator: string implements InteractsWithTextState, ProducesPositionedTextElements, InteractsWithTransformationMatrix {
     case SHOW = 'Tj';

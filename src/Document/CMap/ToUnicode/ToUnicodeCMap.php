@@ -5,6 +5,9 @@ namespace PrinsFrank\PdfParser\Document\CMap\ToUnicode;
 use PrinsFrank\PdfParser\Exception\InvalidArgumentException;
 use PrinsFrank\PdfParser\Exception\PdfParserException;
 
+use function array_key_exists;
+use function strlen;
+
 /** @see 9.10.3 */
 class ToUnicodeCMap {
     /** @var list<BFRange|BFChar> */

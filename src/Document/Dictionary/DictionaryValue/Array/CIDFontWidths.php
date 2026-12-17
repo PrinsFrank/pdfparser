@@ -7,6 +7,11 @@ use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\Item\Consecut
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\Item\RangeCIDWidth;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\DictionaryValue;
 
+use function array_key_exists;
+use function count;
+use function is_int;
+use function is_string;
+
 /** @see 9.7.4.3 Glyph metrics in CIDFonts */
 class CIDFontWidths implements DictionaryValue {
     /** @var array<int, float|null> */

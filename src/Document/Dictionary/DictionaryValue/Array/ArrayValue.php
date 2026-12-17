@@ -11,6 +11,14 @@ use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Exception\PdfParserException;
 use PrinsFrank\PdfParser\Exception\RuntimeException;
 
+use function array_key_exists;
+use function count;
+use function gettype;
+use function is_float;
+use function is_int;
+use function is_string;
+use function strlen;
+
 /** @api */
 readonly class ArrayValue implements DictionaryValue {
     /** @param list<int|string|ArrayValue|ReferenceValueArray|null> $value */

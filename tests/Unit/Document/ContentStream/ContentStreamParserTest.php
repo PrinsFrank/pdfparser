@@ -27,6 +27,9 @@ use PrinsFrank\PdfParser\Document\Object\UncompressedObject\UncompressedObject;
 use PrinsFrank\PdfParser\Exception\RuntimeException;
 use PrinsFrank\PdfParser\Stream\FileStream;
 
+use function chr;
+use function strlen;
+
 #[CoversClass(ContentStreamParser::class)]
 class ContentStreamParserTest extends TestCase {
     public function testParse(): void {

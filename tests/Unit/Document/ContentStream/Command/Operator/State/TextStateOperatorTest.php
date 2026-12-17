@@ -12,6 +12,8 @@ use PrinsFrank\PdfParser\Document\Dictionary\Decorator\Page;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\NameObjectStringValue;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 
+use function sprintf;
+
 #[CoversClass(TextStateOperator::class)]
 class TextStateOperatorTest extends TestCase {
     public function testApplyToTextState(): void {

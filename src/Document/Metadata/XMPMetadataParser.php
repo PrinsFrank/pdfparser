@@ -8,6 +8,12 @@ use PrinsFrank\PdfParser\Exception\RuntimeException;
 use PrinsFrank\PdfParser\Stream\Stream;
 use XMLParser;
 
+use function array_key_exists;
+use function extension_loaded;
+
+use const XML_OPTION_CASE_FOLDING;
+use const XML_OPTION_SKIP_WHITE;
+
 /** @phpstan-import-type XMPValue from XMPMetadata */
 class XMPMetadataParser {
     private const TAG_RDF_BAG = 'rdf:Bag';

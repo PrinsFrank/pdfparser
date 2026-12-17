@@ -8,6 +8,10 @@ use PrinsFrank\PdfParser\Document\Encoding\PDFDocEncoding;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Exception\ShouldNotHappenException;
 
+use function chr;
+use function ord;
+use function strlen;
+
 readonly class LiteralStringValue implements DictionaryValue {
     public function __construct(
         public string $value,

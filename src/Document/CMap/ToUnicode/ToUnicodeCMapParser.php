@@ -7,6 +7,12 @@ use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Exception\PdfParserException;
 use PrinsFrank\PdfParser\Stream\Stream;
 
+use function is_int;
+use function sprintf;
+use function strlen;
+
+use const PREG_SET_ORDER;
+
 /** @internal */
 class ToUnicodeCMapParser {
     /** @throws PdfParserException */

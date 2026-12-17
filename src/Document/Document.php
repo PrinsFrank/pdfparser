@@ -31,6 +31,10 @@ use PrinsFrank\PdfParser\Exception\RuntimeException;
 use PrinsFrank\PdfParser\Exception\ShouldNotHappenException;
 use PrinsFrank\PdfParser\Stream\Stream;
 
+use function array_key_exists;
+use function count;
+use function sprintf;
+
 /** @api */
 class Document {
     /** @var list<Page> */

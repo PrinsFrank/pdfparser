@@ -29,6 +29,9 @@ use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Exception\PdfParserException;
 use PrinsFrank\PdfParser\Exception\ShouldNotHappenException;
 
+use function is_array;
+use function strlen;
+
 /** @internal */
 class DictionaryValueFactory {
     /**

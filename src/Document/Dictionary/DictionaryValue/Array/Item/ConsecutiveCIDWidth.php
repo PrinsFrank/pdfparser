@@ -2,6 +2,8 @@
 
 namespace PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\Item;
 
+use function array_key_exists;
+
 readonly class ConsecutiveCIDWidth {
     /** @param list<float> $widths */
     public function __construct(

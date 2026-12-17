@@ -8,6 +8,10 @@ use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\Item\Differen
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\DictionaryValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\ReferenceValueArray;
 
+use function array_key_exists;
+use function is_int;
+use function is_string;
+
 class DifferencesArrayValue implements DictionaryValue {
     /** @var array<int, string|null> */
     private array $glyphCache = [];

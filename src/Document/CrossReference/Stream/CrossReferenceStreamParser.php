@@ -19,6 +19,12 @@ use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Exception\PdfParserException;
 use PrinsFrank\PdfParser\Stream\Stream;
 
+use function array_slice;
+use function count;
+use function gettype;
+use function is_int;
+use function sprintf;
+
 /** @internal */
 class CrossReferenceStreamParser {
     private const HEX_CHARS_IN_BYTE = 2;

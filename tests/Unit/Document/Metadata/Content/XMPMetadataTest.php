@@ -7,6 +7,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use PrinsFrank\PdfParser\Document\Metadata\Content\DocumentXMPMetadata;
 use PrinsFrank\PdfParser\Document\Metadata\Content\XMPMetadata;
+use DateTimeInterface;
 
 #[CoversClass(XMPMetadata::class)]
 class XMPMetadataTest extends TestCase {
@@ -61,7 +62,7 @@ class XMPMetadataTest extends TestCase {
     }
 
     public function testGetValueAsDate(): void {
-        static::assertNotFalse($expectedDateTime = DateTimeImmutable::createFromFormat(\DateTimeInterface::ATOM, $dateTimeString = '2026-01-01T00:00:00+00:00'));
+        static::assertNotFalse($expectedDateTime = DateTimeImmutable::createFromFormat(DateTimeInterface::ATOM, $dateTimeString = '2026-01-01T00:00:00+00:00'));
 
         static::assertNull((new DocumentXMPMetadata([]))->getDateValue('foo'));
         static::assertNull((new DocumentXMPMetadata(['foo' => 'bar']))->getDateValue('foo'));

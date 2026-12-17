@@ -6,6 +6,11 @@ use PrinsFrank\PdfParser\Exception\InvalidArgumentException;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Exception\PdfParserException;
 
+use function chr;
+use function ord;
+use function sprintf;
+use function strlen;
+
 class LZWDecode {
     private const CLEAR_TABLE = 256;
     private const END_OF_DATA = 257;

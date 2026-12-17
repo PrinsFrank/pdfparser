@@ -6,6 +6,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Integer\IntegerValue;
 
+use const PHP_INT_MAX;
+
 #[CoversClass(IntegerValue::class)]
 class IntegerValueTest extends TestCase {
     public function testFromValue(): void {

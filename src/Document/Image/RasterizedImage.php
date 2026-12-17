@@ -8,6 +8,10 @@ use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Stream\InMemoryStream;
 use PrinsFrank\PdfParser\Stream\Stream;
 
+use function is_int;
+use function ord;
+use function sprintf;
+
 class RasterizedImage {
     private const MAX_PIXELS = 25_000_000;
 

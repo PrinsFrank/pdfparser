@@ -11,6 +11,9 @@ use PrinsFrank\PdfParser\Document\Filter\Decode\LZWFlatePredictorValue;
 use PrinsFrank\PdfParser\Exception\InvalidArgumentException;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 
+use function chr;
+use function strlen;
+
 #[CoversClass(LZWDecode::class)]
 #[CoversClass(FilterNameValue::class)]
 class LZWDecodeTest extends TestCase {

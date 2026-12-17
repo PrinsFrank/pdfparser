@@ -31,6 +31,10 @@ use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Exception\PdfParserException;
 use PrinsFrank\PdfParser\Exception\ShouldNotHappenException;
 
+use function count;
+use function in_array;
+use function sprintf;
+
 /** @see 9.6 Fonts */
 readonly class Font extends DecoratedDictionary {
     /** @var list<Font> */

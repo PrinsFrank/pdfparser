@@ -14,6 +14,9 @@ use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Exception\RuntimeException;
 use PrinsFrank\PdfParser\Exception\ShouldNotHappenException;
 
+use function sprintf;
+use function strlen;
+
 /** @see 7.6.2 Application of encryption */
 readonly class EncryptDictionary extends DecoratedDictionary {
     public function getSecurityHandler(): ?SecurityHandlerNameValue {

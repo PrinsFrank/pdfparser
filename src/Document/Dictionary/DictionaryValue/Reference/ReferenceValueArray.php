@@ -7,6 +7,9 @@ use Override;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\DictionaryValue;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 
+use function count;
+use function sprintf;
+
 /** @api */
 readonly class ReferenceValueArray implements DictionaryValue {
     /** @var list<ReferenceValue> */

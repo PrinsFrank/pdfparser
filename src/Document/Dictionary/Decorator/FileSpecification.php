@@ -9,6 +9,8 @@ use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\LiteralS
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\NameObjectStringValue;
 use PrinsFrank\PdfParser\Exception\ShouldNotHappenException;
 
+use function in_array;
+
 /** @see 7.11.3 File specification dictionaries */
 readonly class FileSpecification extends DecoratedDictionary {
     public function getFileSpecificationString(): ?string {

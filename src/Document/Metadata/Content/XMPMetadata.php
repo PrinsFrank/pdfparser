@@ -5,6 +5,10 @@ namespace PrinsFrank\PdfParser\Document\Metadata\Content;
 use DateTimeImmutable;
 use DateTimeInterface;
 
+use function array_key_exists;
+use function count;
+use function is_string;
+
 /**
  * @phpstan-type XMPString string
  * @phpstan-type XMPSeq list<XMPString>

@@ -4,6 +4,10 @@ namespace PrinsFrank\PdfParser\Document\Filter\Decode;
 
 use PrinsFrank\PdfParser\Exception\RuntimeException;
 
+use function chr;
+use function is_float;
+use function strlen;
+
 class ASCIIHexDecode {
     /** @throws RuntimeException */
     public static function decodeBinary(string $content): string {

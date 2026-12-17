@@ -2,6 +2,10 @@
 
 namespace PrinsFrank\PdfParser\Document\Encryption;
 
+use function chr;
+use function ord;
+use function strlen;
+
 /** @internal NEVER USE THIS FOR SECURITY, THIS IS AN INSECURE ALGORITHM */
 class RC4 {
     public static function crypt(string $key, string $data): string {

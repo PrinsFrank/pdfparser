@@ -12,6 +12,14 @@ use PrinsFrank\PdfParser\Document\Generic\Parsing\RollingCharBuffer;
 use PrinsFrank\PdfParser\Exception\InvalidArgumentException;
 use PrinsFrank\PdfParser\Exception\RuntimeException;
 
+use function gettype;
+use function in_array;
+use function is_resource;
+use function sprintf;
+use function strlen;
+
+use const SEEK_END;
+
 class FileStream extends AbstractStream {
     /** @var resource */
     private readonly mixed $handle;

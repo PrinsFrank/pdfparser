@@ -6,6 +6,8 @@ use Override;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\DictionaryValue;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 
+use function chr;
+
 readonly class NameObjectStringValue implements DictionaryValue {
     public function __construct(
         public string $value,

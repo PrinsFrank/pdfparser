@@ -1,8 +1,8 @@
 <?php declare(strict_types=1);
 
-require_once dirname(__DIR__, 2) . '/.al-custom.php';
-require_once dirname(__DIR__, 2) . '/vendor/prinsfrank/markdown-dom/.al-custom.php';
-require_once dirname(__DIR__, 2) . '/vendor/prinsfrank/glyph-lists/src/AGlyphList.php';
+require_once \dirname(__DIR__, 2) . '/.al-custom.php';
+require_once \dirname(__DIR__, 2) . '/vendor/prinsfrank/markdown-dom/.al-custom.php';
+require_once \dirname(__DIR__, 2) . '/vendor/prinsfrank/glyph-lists/src/AGlyphList.php';
 
 spl_autoload_register(
     function (string $FQN): void {
@@ -10,7 +10,7 @@ spl_autoload_register(
             throw new RuntimeException();
         }
 
-        require_once dirname(__DIR__, 2) . '/vendor/prinsfrank/core-14-font-metrics/src/' . str_replace('\\', DIRECTORY_SEPARATOR, substr($FQN, 29)) . '.php';
+        require_once \dirname(__DIR__, 2) . '/vendor/prinsfrank/core-14-font-metrics/src/' . str_replace('\\', \DIRECTORY_SEPARATOR, substr($FQN, 29)) . '.php';
     },
 );
 

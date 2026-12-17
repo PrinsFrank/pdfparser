@@ -8,6 +8,8 @@ use PHPUnit\Framework\TestCase;
 use PrinsFrank\PdfParser\Exception\RuntimeException;
 use PrinsFrank\PdfParser\PdfParser;
 
+use function in_array;
+
 #[CoversNothing]
 class LocalSampleTest extends TestCase {
     #[DataProvider('samples')]

@@ -12,6 +12,9 @@ use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\Reference
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Exception\PdfParserException;
 
+use function in_array;
+use function sprintf;
+
 /** @see 7.7.3.2 Page tree nodes */
 readonly class Pages extends DecoratedDictionary {
     /**

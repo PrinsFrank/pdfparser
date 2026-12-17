@@ -8,6 +8,8 @@ use PrinsFrank\PdfParser\Document\Generic\Marker;
 use PrinsFrank\PdfParser\Exception\InvalidArgumentException;
 use PrinsFrank\PdfParser\Stream\FileStream;
 
+use function strlen;
+
 #[CoversClass(FileStream::class)]
 class FileStreamTest extends TestCase {
     public function testFirstPos(): void {

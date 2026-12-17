@@ -6,6 +6,7 @@ use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use PrinsFrank\PdfParser\Document\Metadata\Content\DocumentXMPMetadata;
+use DateTimeInterface;
 
 #[CoversClass(DocumentXMPMetadata::class)]
 class DocumentXMPMetadataTest extends TestCase {
@@ -44,7 +45,7 @@ class DocumentXMPMetadataTest extends TestCase {
     }
 
     public function testGetAnyCreationDate(): void {
-        static::assertNotFalse($expectedDateTime = DateTimeImmutable::createFromFormat(\DateTimeInterface::ATOM, $dateTimeString = '2026-01-01T00:00:00+00:00'));
+        static::assertNotFalse($expectedDateTime = DateTimeImmutable::createFromFormat(DateTimeInterface::ATOM, $dateTimeString = '2026-01-01T00:00:00+00:00'));
         static::assertEquals($expectedDateTime, (new DocumentXMPMetadata(['pdf:CreationDate' => $dateTimeString]))->getAnyCreationDate());
         static::assertEquals($expectedDateTime, (new DocumentXMPMetadata(['pdf:CreateDate' => $dateTimeString]))->getAnyCreationDate());
         static::assertEquals($expectedDateTime, (new DocumentXMPMetadata(['xmp:CreateDate' => $dateTimeString]))->getAnyCreationDate());
@@ -52,7 +53,7 @@ class DocumentXMPMetadataTest extends TestCase {
     }
 
     public function testGetAnyModifyDate(): void {
-        static::assertNotFalse($expectedDateTime = DateTimeImmutable::createFromFormat(\DateTimeInterface::ATOM, $dateTimeString = '2026-01-01T00:00:00+00:00'));
+        static::assertNotFalse($expectedDateTime = DateTimeImmutable::createFromFormat(DateTimeInterface::ATOM, $dateTimeString = '2026-01-01T00:00:00+00:00'));
         static::assertEquals($expectedDateTime, (new DocumentXMPMetadata(['pdf:ModifyDate' => $dateTimeString]))->getAnyModifyDate());
         static::assertEquals($expectedDateTime, (new DocumentXMPMetadata(['pdf:ModDate' => $dateTimeString]))->getAnyModifyDate());
         static::assertEquals($expectedDateTime, (new DocumentXMPMetadata(['xmp:ModifyDate' => $dateTimeString]))->getAnyModifyDate());
@@ -60,14 +61,14 @@ class DocumentXMPMetadataTest extends TestCase {
     }
 
     public function testGetAnyMetadataDate(): void {
-        static::assertNotFalse($expectedDateTime = DateTimeImmutable::createFromFormat(\DateTimeInterface::ATOM, $dateTimeString = '2026-01-01T00:00:00+00:00'));
+        static::assertNotFalse($expectedDateTime = DateTimeImmutable::createFromFormat(DateTimeInterface::ATOM, $dateTimeString = '2026-01-01T00:00:00+00:00'));
         static::assertEquals($expectedDateTime, (new DocumentXMPMetadata(['pdf:MetadataDate' => $dateTimeString]))->getAnyMetadataDate());
         static::assertEquals($expectedDateTime, (new DocumentXMPMetadata(['xmp:MetadataDate' => $dateTimeString]))->getAnyMetadataDate());
         static::assertEquals($expectedDateTime, (new DocumentXMPMetadata(['xap:MetadataDate' => $dateTimeString]))->getAnyMetadataDate());
     }
 
     public function testGetOtherData(): void {
-        static::assertNotFalse($expectedDateTime = DateTimeImmutable::createFromFormat(\DateTimeInterface::ATOM, $dateTimeString = '2026-01-01T00:00:00+00:00'));
+        static::assertNotFalse($expectedDateTime = DateTimeImmutable::createFromFormat(DateTimeInterface::ATOM, $dateTimeString = '2026-01-01T00:00:00+00:00'));
 
         static::assertSame('foo', (new DocumentXMPMetadata(['pdf:Producer' => 'foo']))->getPDFProducer());
         static::assertSame('foo', (new DocumentXMPMetadata(['pdf:Author' => 'foo']))->getPDFAuthor());

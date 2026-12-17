@@ -7,6 +7,9 @@ use PrinsFrank\PdfParser\Document\Generic\Marker;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Stream\Stream;
 
+use function sprintf;
+use function strlen;
+
 /** @internal */
 class VersionParser {
     /** @throws ParseFailureException */

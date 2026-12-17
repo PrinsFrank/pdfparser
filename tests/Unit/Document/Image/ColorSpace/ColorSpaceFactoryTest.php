@@ -14,6 +14,8 @@ use PrinsFrank\PdfParser\Document\Object\CompressedObject\CompressedObject;
 use PrinsFrank\PdfParser\Document\Object\UncompressedObject\UncompressedObject;
 use PrinsFrank\PdfParser\Stream\InMemoryStream;
 
+use function sprintf;
+
 #[CoversClass(ColorSpaceFactory::class)]
 class ColorSpaceFactoryTest extends TestCase {
     public function testFromStringNonIndexed(): void {

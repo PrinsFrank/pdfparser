@@ -13,6 +13,11 @@ use PrinsFrank\PdfParser\Exception\InvalidArgumentException;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Exception\PdfParserException;
 
+use function gettype;
+use function is_array;
+use function is_string;
+use function sprintf;
+
 /** @internal */
 class DictionaryFactory {
     /**

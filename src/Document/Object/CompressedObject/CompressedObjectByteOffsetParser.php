@@ -14,6 +14,8 @@ use PrinsFrank\PdfParser\Exception\PdfParserException;
 use PrinsFrank\PdfParser\Exception\RuntimeException;
 use PrinsFrank\PdfParser\Stream\Stream;
 
+use function sprintf;
+
 /** @internal */
 class CompressedObjectByteOffsetParser {
     /** @throws PdfParserException */
