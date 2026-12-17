@@ -10,6 +10,8 @@ use PrinsFrank\PdfParser\Exception\InvalidArgumentException;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Exception\RuntimeException;
 
+use function sprintf;
+
 #[CoversClass(FlateDecode::class)]
 class FlateDecodeTest extends TestCase {
     public function testDecodeBinary(): void {

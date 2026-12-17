@@ -16,6 +16,10 @@ use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Exception\PdfParserException;
 use PrinsFrank\PdfParser\Stream\Stream;
 
+use function in_array;
+use function sprintf;
+use function strlen;
+
 /** @internal */
 class CrossReferenceSourceParser {
     /** @throws PdfParserException */

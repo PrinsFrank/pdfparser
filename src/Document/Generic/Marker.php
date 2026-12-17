@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace PrinsFrank\PdfParser\Document\Generic;
 
+use function strlen;
+
 /** @internal */
 enum Marker: string {
     case VERSION = '%PDF-';

@@ -11,6 +11,10 @@ use PrinsFrank\PdfParser\Document\Encryption\AESV3;
 use PrinsFrank\PdfParser\Document\Encryption\RC4;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 
+use function chr;
+use function sprintf;
+use function strlen;
+
 readonly class EncryptionContext {
     private string $cachedRC4ObjectEncryptionKey;
     private string $cachedAESObjectEncryptionKey;

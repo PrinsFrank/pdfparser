@@ -15,6 +15,9 @@ use RuntimeException;
 use TypeError;
 use ValueError;
 
+use function count;
+use function sprintf;
+
 #[CoversNothing]
 class SamplesTest extends TestCase {
     /** @throws TypeError|ValueError|RuntimeException */

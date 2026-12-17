@@ -10,6 +10,9 @@ use PrinsFrank\PdfParser\Document\Generic\Character\WhitespaceCharacter;
 use PrinsFrank\PdfParser\Document\Generic\Marker;
 use PrinsFrank\PdfParser\Exception\InvalidArgumentException;
 
+use function sprintf;
+use function strlen;
+
 class InMemoryStream extends AbstractStream {
     public function __construct(
         private readonly string $content,

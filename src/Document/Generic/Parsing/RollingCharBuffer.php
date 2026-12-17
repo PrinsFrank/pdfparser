@@ -5,6 +5,9 @@ namespace PrinsFrank\PdfParser\Document\Generic\Parsing;
 
 use PrinsFrank\PdfParser\Exception\InvalidArgumentException;
 
+use function sprintf;
+use function strlen;
+
 /** @internal */
 class RollingCharBuffer {
     /** @var int<1, max> $length */

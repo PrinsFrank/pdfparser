@@ -6,6 +6,10 @@ use PrinsFrank\GlyphLists\AGlyphList;
 use PrinsFrank\PdfParser\Exception\InvalidArgumentException;
 use PrinsFrank\PdfParser\Exception\RuntimeException;
 
+use function array_key_exists;
+use function count;
+use function sprintf;
+
 class DifferenceRange {
     /** @param list<AGlyphList|null> $characters */
     public function __construct(

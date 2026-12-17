@@ -6,6 +6,11 @@ use RuntimeException;
 use Symfony\Component\Yaml\Yaml;
 use DateTimeImmutable;
 
+use function dirname;
+use function sprintf;
+
+use const DIRECTORY_SEPARATOR;
+
 class SampleProvider {
     /**
      * @throws RuntimeException

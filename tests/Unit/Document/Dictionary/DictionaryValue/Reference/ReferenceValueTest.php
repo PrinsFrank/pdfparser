@@ -6,6 +6,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\ReferenceValue;
 
+use const PHP_EOL;
+
 #[CoversClass(ReferenceValue::class)]
 class ReferenceValueTest extends TestCase {
     public function testFromValue(): void {

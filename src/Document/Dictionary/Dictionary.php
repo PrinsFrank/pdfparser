@@ -25,6 +25,11 @@ use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Exception\ShouldNotHappenException;
 use PrinsFrank\PdfParser\Stream\InMemoryStream;
 
+use function count;
+use function get_class;
+use function in_array;
+use function sprintf;
+
 readonly class Dictionary {
     /** @param array<string, DictionaryValue|Dictionary|NameValue> $dictionaryEntries */
     public function __construct(

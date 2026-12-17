@@ -4,6 +4,8 @@ namespace PrinsFrank\PdfParser\Extraction\TextGrouping\LineGrouping;
 
 use PrinsFrank\PdfParser\Document\ContentStream\PositionedText\PositionedTextElement;
 
+use function count;
+
 /**
  *    #
  *   # #

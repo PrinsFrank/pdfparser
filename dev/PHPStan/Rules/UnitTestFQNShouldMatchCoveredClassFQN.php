@@ -9,6 +9,10 @@ use PHPStan\Reflection\ReflectionProvider;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 
+use function array_key_exists;
+use function count;
+use function sprintf;
+
 /** @implements Rule<Node\Stmt\Class_> */
 class UnitTestFQNShouldMatchCoveredClassFQN implements Rule {
     private const PHPUNIT_TEST_CASE = 'PHPUnit\Framework\TestCase';

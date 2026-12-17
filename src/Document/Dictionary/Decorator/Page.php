@@ -17,6 +17,9 @@ use PrinsFrank\PdfParser\Exception\PdfParserException;
 use PrinsFrank\PdfParser\Extraction\MarkdownExtractor;
 use PrinsFrank\PdfParser\Extraction\TextExtractor;
 
+use function get_class;
+use function sprintf;
+
 /** @see 7.7.3.3 Page Objects */
 readonly class Page extends DecoratedDictionary {
     /**

@@ -20,6 +20,9 @@ return (new PhpCsFixer\Config())->setRules(
         'phpdoc_trim'                  => true,
         'concat_space'                 => ['spacing' => 'one'],
         'braces_position'              => ['classes_opening_brace' => 'same_line', 'control_structures_opening_brace' => 'same_line', 'functions_opening_brace' => 'same_line'],
+        'global_namespace_import'      => ['import_classes' => true, 'import_constants' => true, 'import_functions' => true],
+        'native_function_invocation'   => ['scope' => 'all', 'strict' => true],
+        'native_constant_invocation'   => true,
     ]
 )->setFinder(
     PhpCsFixer\Finder::create()

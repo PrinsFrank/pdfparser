@@ -24,6 +24,8 @@ use PrinsFrank\PdfParser\Stream\FileStream;
 use PrinsFrank\PdfParser\Stream\InMemoryStream;
 use PrinsFrank\PdfParser\Stream\Stream;
 
+use function in_array;
+
 /** @api */
 class UncompressedObject implements ObjectItem {
     /** @var array<class-string<DecoratedDictionary>, DecoratedDictionary> */

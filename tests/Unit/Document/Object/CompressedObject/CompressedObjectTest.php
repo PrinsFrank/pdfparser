@@ -16,6 +16,8 @@ use PrinsFrank\PdfParser\Document\Version\Version;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Stream\InMemoryStream;
 
+use function strlen;
+
 #[CoversClass(CompressedObject::class)]
 class CompressedObjectTest extends TestCase {
     public function testGetDictionary(): void {

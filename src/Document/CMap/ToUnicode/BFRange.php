@@ -4,6 +4,8 @@ namespace PrinsFrank\PdfParser\Document\CMap\ToUnicode;
 
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 
+use function count;
+
 /** @internal */
 readonly class BFRange {
     /** @param list<string> $destinationCodePoints */

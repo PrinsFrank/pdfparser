@@ -8,6 +8,9 @@ use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\SpecialColorSp
 use PrinsFrank\PdfParser\Document\Document;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 
+use function array_key_exists;
+use function sprintf;
+
 class ColorSpaceFactory {
     public static function fromString(string $string, Document $document): ColorSpace {
         if (preg_match('/^\s*\[\s*(?<indexed>\/Indexed)?\s*(?<name>\/[A-Za-z]+|([0-9]+\s+[0-9]+\s+R))(?<lut>(\s+(?<lut_count>[0-9]+))?\s+(?<lut_value><[A-Fa-f0-9]*>|((?<lut_obj_nr>[0-9]+)\s+[0-9]+\s+R)))?\s*]\s*$/', $string, $matches) !== 1) {

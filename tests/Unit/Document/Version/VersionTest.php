@@ -6,6 +6,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use PrinsFrank\PdfParser\Document\Version\Version;
 
+use function strlen;
+
 #[CoversClass(Version::class)]
 class VersionTest extends TestCase {
     public function testLength(): void {

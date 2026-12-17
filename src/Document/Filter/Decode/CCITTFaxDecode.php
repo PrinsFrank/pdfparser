@@ -4,6 +4,9 @@ namespace PrinsFrank\PdfParser\Document\Filter\Decode;
 
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 
+use function count;
+use function strlen;
+
 /** See Section 7.4.6 */
 class CCITTFaxDecode {
     private const BYTE_ORDER_LITTLE_ENDIAN = 'II';

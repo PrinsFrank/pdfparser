@@ -8,6 +8,8 @@ use PrinsFrank\PdfParser\Exception\InvalidArgumentException;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\PdfParser;
 
+use function dirname;
+
 #[CoversClass(PdfParser::class)]
 class PdfParserTest extends TestCase {
     public function testParseStringInMemory(): void {

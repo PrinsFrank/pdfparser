@@ -8,6 +8,8 @@ use PHPUnit\Framework\TestCase;
 use PrinsFrank\PdfParser\Document\Generic\Parsing\RollingCharBuffer;
 use PrinsFrank\PdfParser\Exception\InvalidArgumentException;
 
+use function strlen;
+
 #[CoversClass(RollingCharBuffer::class)]
 class RollingCharBufferTest extends TestCase {
     public function testThrowsExceptionWhenZeroLengthBuffer(): void {

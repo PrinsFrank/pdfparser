@@ -4,6 +4,10 @@ namespace PrinsFrank\PdfParser\Document\Encoding;
 
 use Override;
 
+use function chr;
+use function ord;
+use function strlen;
+
 /** @see Annex D.3 */
 class PDFDocEncoding implements Encoding {
     private const CHAR_MAP = [

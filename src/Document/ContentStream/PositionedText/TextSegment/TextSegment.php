@@ -8,6 +8,10 @@ use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\EncodingNameVa
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\HexadecimalStringValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\LiteralStringValue;
 
+use function in_array;
+use function ord;
+use function strlen;
+
 readonly class TextSegment {
     public function __construct(
         public int|float|null $offset,

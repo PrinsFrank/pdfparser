@@ -11,6 +11,9 @@ use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\LiteralS
 use PrinsFrank\PdfParser\Exception\InvalidArgumentException;
 use ValueError;
 
+use function in_array;
+use function strlen;
+
 /**
  * @api
  *

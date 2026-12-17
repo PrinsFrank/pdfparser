@@ -12,6 +12,8 @@ use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Exception\PdfParserException;
 use PrinsFrank\PdfParser\Stream\Stream;
 
+use function count;
+
 /** @internal */
 class CrossReferenceTableParser {
     /** @throws PdfParserException */

@@ -12,6 +12,8 @@ use PrinsFrank\PdfParser\Document\Object\UncompressedObject\UncompressedObject;
 use PrinsFrank\PdfParser\Exception\ShouldNotHappenException;
 use PrinsFrank\PdfParser\Stream\InMemoryStream;
 
+use const PREG_SET_ORDER;
+
 readonly class NumberTreeArrayValue implements DocumentAwareDictionaryValue {
     /** @param array<int, Dictionary|ReferenceValue> $numberTree */
     public function __construct(

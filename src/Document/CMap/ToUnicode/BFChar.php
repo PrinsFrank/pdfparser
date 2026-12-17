@@ -4,6 +4,8 @@ namespace PrinsFrank\PdfParser\Document\CMap\ToUnicode;
 
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 
+use function sprintf;
+
 /** @internal */
 readonly class BFChar {
     public function __construct(

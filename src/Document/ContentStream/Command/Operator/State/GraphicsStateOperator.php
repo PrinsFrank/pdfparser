@@ -8,6 +8,9 @@ use PrinsFrank\PdfParser\Document\ContentStream\PositionedText\TextState;
 use PrinsFrank\PdfParser\Document\ContentStream\PositionedText\TransformationMatrix;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 
+use function count;
+use function sprintf;
+
 /**
  * @internal
  *

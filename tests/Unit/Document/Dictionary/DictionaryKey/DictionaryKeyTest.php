@@ -8,6 +8,9 @@ use PHPUnit\Framework\TestCase;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKey;
 use PrinsFrank\PdfParser\Exception\RuntimeException;
 
+use function defined;
+use function sprintf;
+
 #[CoversClass(DictionaryKey::class)]
 class DictionaryKeyTest extends TestCase {
     #[DataProvider('cases')]

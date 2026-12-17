@@ -18,6 +18,9 @@ use PrinsFrank\PdfParser\Exception\ShouldNotHappenException;
 use PrinsFrank\PdfParser\Stream\InMemoryStream;
 use PrinsFrank\PdfParser\Stream\Stream;
 
+use function is_string;
+use function sprintf;
+
 /** @internal */
 class CompressedObjectContentParser {
     /**

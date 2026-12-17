@@ -9,6 +9,17 @@ use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Exception\RuntimeException;
 use SensitiveParameter;
 
+use function chr;
+use function extension_loaded;
+use function in_array;
+use function is_int;
+use function ord;
+use function sprintf;
+use function strlen;
+
+use const OPENSSL_RAW_DATA;
+use const OPENSSL_ZERO_PADDING;
+
 readonly class StandardSecurity {
     /** @see 7.6.4.3.2 a */
     public const PADDING_STRING = "\x28\xBF\x4E\x5E\x4E\x75\x8A\x41\x64\x00\x4E\x56\xFF\xFA\x01\x08\x2E\x2E\x00\xB6\xD0\x68\x3E\x80\x2F\x0C\xA9\xFE\x64\x53\x69\x7A";

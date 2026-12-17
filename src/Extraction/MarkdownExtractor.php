@@ -18,6 +18,8 @@ use PrinsFrank\PdfParser\Exception\PdfParserException;
 use PrinsFrank\PdfParser\Extraction\SpaceDetection\SpaceDetector;
 use PrinsFrank\PdfParser\Extraction\TextGrouping\ColumnGrouping\ColumnGroupingStrategy;
 
+use function strlen;
+
 class MarkdownExtractor {
     /**
      * @param list<PositionedTextElement> $positionedTextElements

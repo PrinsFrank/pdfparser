@@ -17,6 +17,8 @@ use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Exception\RuntimeException;
 use PrinsFrank\PdfParser\Stream\Stream;
 
+use function is_string;
+
 /** Can be both from a crossReferenceTable or a crossReferenceStream */
 class CrossReferenceSource {
     /** @var list<CrossReferenceSection> Where the first is the newest incremental update and the last one is the oldest */

@@ -5,6 +5,9 @@ namespace PrinsFrank\PdfParser\Document\CrossReference\RawStream;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Stream\Stream;
 
+use const PREG_OFFSET_CAPTURE;
+use const PREG_SET_ORDER;
+
 class ObjectPositionsFromRawStreamParser {
     private const CHUNK_SIZE = 1024 * 1024;
     private const CHUNK_OVERLAP = 20;

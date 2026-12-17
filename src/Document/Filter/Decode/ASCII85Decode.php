@@ -4,6 +4,9 @@ namespace PrinsFrank\PdfParser\Document\Filter\Decode;
 
 use PrinsFrank\PdfParser\Exception\RuntimeException;
 
+use function ord;
+use function strlen;
+
 class ASCII85Decode {
     /** @throws RuntimeException */
     public static function decodeBinary(string $string): string {

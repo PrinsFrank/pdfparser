@@ -21,6 +21,9 @@ use PrinsFrank\PdfParser\Exception\RuntimeException;
 use PrinsFrank\PdfParser\Stream\InMemoryStream;
 use PrinsFrank\PdfParser\Stream\Stream;
 
+use function in_array;
+use function sprintf;
+
 /** @api */
 class CompressedObject implements ObjectItem {
     /** @var array<class-string<DecoratedDictionary>, DecoratedDictionary> */

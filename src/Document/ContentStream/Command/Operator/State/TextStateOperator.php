@@ -15,6 +15,8 @@ use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\NameObje
 use PrinsFrank\PdfParser\Exception\InvalidArgumentException;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 
+use function sprintf;
+
 /** @internal */
 enum TextStateOperator: string implements InteractsWithTextState {
     case CHAR_SPACE = 'Tc';

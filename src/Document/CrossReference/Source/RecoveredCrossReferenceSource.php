@@ -9,6 +9,10 @@ use PrinsFrank\PdfParser\Document\CrossReference\Source\Section\SubSection\Entry
 use PrinsFrank\PdfParser\Document\Document;
 use Throwable;
 
+use function array_key_exists;
+use function sprintf;
+use function strlen;
+
 class RecoveredCrossReferenceSource extends CrossReferenceSource {
     /**
      * @param array<int, int> $recoveredByteOffsetMap where the key is the object nr and the value the byte offset

@@ -16,6 +16,8 @@ use PrinsFrank\PdfParser\Document\Filter\Decode\LZWFlatePredictorValue;
 use PrinsFrank\PdfParser\Document\Image\ImageType;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 
+use function sprintf;
+
 enum FilterNameValue: string implements NameValue {
     case ASCII_HEX_DECODE = 'ASCIIHexDecode';
     case ASCII_85_DECODE = 'ASCII85Decode';

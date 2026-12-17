@@ -5,6 +5,8 @@ namespace PrinsFrank\PdfParser\Document\CMap\ToUnicode;
 use PrinsFrank\PdfParser\Exception\InvalidArgumentException;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 
+use function strlen;
+
 class CodePoint {
     /** $codepoint cannot be an int as multiple concatenated single bytes can be more than PHP_INT_MAX */
     public static function toString(string $hexString): string {

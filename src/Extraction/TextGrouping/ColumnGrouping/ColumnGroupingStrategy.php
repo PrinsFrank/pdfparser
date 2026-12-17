@@ -7,6 +7,10 @@ use PrinsFrank\PdfParser\Exception\ShouldNotHappenException;
 use PrinsFrank\PdfParser\Extraction\TextGrouping\LineGrouping\TextOverlapStrategy;
 use ValueError;
 
+use function array_key_exists;
+use function array_slice;
+use function count;
+
 /**
  * Take all the left and right offsets of all positioned text elements. Exclude the leftmost and rightmost as we know
  * there is a "gutter" there. Round them down for left, up for right, and divide by the minimum gutter width to reduce

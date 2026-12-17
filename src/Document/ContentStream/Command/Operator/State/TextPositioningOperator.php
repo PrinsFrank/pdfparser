@@ -13,6 +13,9 @@ use PrinsFrank\PdfParser\Document\Dictionary\Decorator\XObject;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Exception\ShouldNotHappenException;
 
+use function count;
+use function sprintf;
+
 /** @internal */
 enum TextPositioningOperator: string implements InteractsWithTransformationMatrix, InteractsWithTextState {
     case MOVE_OFFSET = 'Td';

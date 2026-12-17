@@ -4,6 +4,11 @@ namespace PrinsFrank\PdfParser\Document\Encryption;
 
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 
+use function extension_loaded;
+use function strlen;
+
+use const OPENSSL_RAW_DATA;
+
 class AESV2 {
     public static function decrypt(string $content, string $aesObjectKey): string {
         if (extension_loaded('openssl') === false) {

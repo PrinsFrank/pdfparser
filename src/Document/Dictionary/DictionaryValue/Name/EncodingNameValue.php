@@ -6,6 +6,8 @@ use PrinsFrank\PdfParser\Document\Encoding\MacRoman;
 use PrinsFrank\PdfParser\Document\Encoding\WinAnsi;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 
+use function sprintf;
+
 enum EncodingNameValue: string implements NameValue {
     case IdentityV = 'Identity-V';
     case IdentityH = 'Identity-H';

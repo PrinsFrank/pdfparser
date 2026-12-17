@@ -8,6 +8,11 @@ use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Exception\PdfParserException;
 use PrinsFrank\PdfParser\Exception\RuntimeException;
 
+use function chr;
+use function ord;
+use function sprintf;
+use function strlen;
+
 /** @internal */
 class FlateDecode {
     public const MAX_DECODED_SIZE_IN_MEGABYTES = 64;

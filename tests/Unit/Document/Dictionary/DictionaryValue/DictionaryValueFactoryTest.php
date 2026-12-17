@@ -32,6 +32,8 @@ use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\Hexadeci
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\LiteralStringValue;
 use PrinsFrank\PdfParser\Document\Version\Version;
 
+use const PHP_EOL;
+
 #[CoversClass(DictionaryValueFactory::class)]
 class DictionaryValueFactoryTest extends TestCase {
     public function testFromKeyValuePairWithDictionary(): void {

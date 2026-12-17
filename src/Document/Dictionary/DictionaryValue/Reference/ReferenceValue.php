@@ -7,6 +7,8 @@ use Override;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\DictionaryValue;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
 
+use function count;
+
 /** @api */
 readonly class ReferenceValue implements DictionaryValue {
     public function __construct(

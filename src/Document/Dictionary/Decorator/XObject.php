@@ -27,6 +27,10 @@ use PrinsFrank\PdfParser\Exception\RuntimeException;
 use PrinsFrank\PdfParser\Exception\ShouldNotHappenException;
 use PrinsFrank\PdfParser\Stream\Stream;
 
+use function gettype;
+use function is_string;
+use function sprintf;
+
 /** @see 8.8 External objects */
 readonly class XObject extends DecoratedDictionary {
     public function isImage(): bool {
