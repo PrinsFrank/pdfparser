@@ -107,7 +107,7 @@ class ContentStreamParser {
     public static function parse(array $contentsObjects): iterable {
         $inComment = $inStringLiteral = $inResourceName = $inDictionary = $inInlineImage = false;
         $inArrayLevel = $inStringLevel = 0;
-        $previousChar = $secondToLastChar = $thirdToLastChar = $fourthToLastChar = $previousContentStream = $previousContentStreamSize = $startPreviousOperandIndex = $startOfCommentOffset = $endCommentOffset = null;
+        $previousChar = $secondToLastChar = $thirdToLastChar = $previousContentStream = $previousContentStreamSize = $startPreviousOperandIndex = $startOfCommentOffset = $endCommentOffset = null;
         foreach ($contentsObjects as $contentsObject) {
             $startCurrentOperandIndex = 0;
             $contentStream = $contentsObject->getContent();
@@ -125,7 +125,6 @@ class ContentStreamParser {
                     && ($previousChar === null || !isset(self::OPERATOR_CHARS[$previousChar]))
                     && ($fastForwardNrOfChars = strspn($rawStream, "0123456789.+- \t\r\n\f\0", $index)) !== 0) {
                     for ($skipIndex = max(0, $fastForwardNrOfChars - 4); $skipIndex < $fastForwardNrOfChars; $skipIndex++) {
-                        $fourthToLastChar = $thirdToLastChar;
                         $thirdToLastChar = $secondToLastChar;
                         $secondToLastChar = $previousChar;
                         $previousChar = $rawStream[$index + $skipIndex];
@@ -151,20 +150,20 @@ class ContentStreamParser {
                             || isset(self::OPERATOR_CHARS[$lookAheadChar]))) {
                         $inInlineImage = false;
                         $startCurrentOperandIndex = $index + 1;
-                        $previousChar = $secondToLastChar = $thirdToLastChar = $fourthToLastChar = null;
+                        $previousChar = $secondToLastChar = $thirdToLastChar = null;
                         yield new ContentStreamCommand(InlineImageOperator::End, '');
                         continue;
                     }
                 } elseif ($inStringLiteral) {
-                    if ($char === ')' && ($previousChar !== '\\' || ($secondToLastChar === '\\' && $thirdToLastChar !== '\\'))) {
+                    if ($char === ')' && self::isEscaped($rawStream, $index) === false) {
                         $inStringLiteral = false;
                     }
                 } elseif ($inResourceName) {
-                    if ($previousChar !== '\\' && ($char === ' ' || $char === '<' || $char === '(' || $char === '/' || $char === "\r" || $char === "\n")) {
+                    if (($char === ' ' || $char === '<' || $char === '(' || $char === '/' || $char === "\r" || $char === "\n") && self::isEscaped($rawStream, $index) === false) {
                         $inResourceName = false;
                     }
                 } elseif ($inDictionary) {
-                    if ($char === '>' && $previousChar === '>' && ($secondToLastChar !== '\\' || ($thirdToLastChar === '\\' && $fourthToLastChar !== '\\'))) {
+                    if ($char === '>' && $previousChar === '>' && self::isEscaped($rawStream, $index - 1) === false) {
                         $inDictionary = false;
                     }
                 } elseif ($char === '%') {
@@ -172,20 +171,20 @@ class ContentStreamParser {
                     $startOfCommentOffset = $index;
                     $previousChar = $secondToLastChar = $thirdToLastChar = null;
                     continue;
-                } elseif ($char === '[' && ($previousChar !== '\\' || ($secondToLastChar === '\\' && $thirdToLastChar !== '\\'))) {
+                } elseif ($char === '[' && self::isEscaped($rawStream, $index) === false) {
                     $inArrayLevel++;
-                } elseif ($char === '<' && $previousChar === '<' && ($secondToLastChar !== '\\' || $thirdToLastChar === '\\')) {
+                } elseif ($char === '<' && $previousChar === '<' && self::isEscaped($rawStream, $index - 1) === false) {
                     $inDictionary = true;
-                } elseif ($char === '<' && ($previousChar !== '\\' || ($secondToLastChar === '\\' && $thirdToLastChar !== '\\')) && $rawStream[$index + 1] !== '<') {
+                } elseif ($char === '<' && ($rawStream[$index + 1] ?? null) !== '<' && self::isEscaped($rawStream, $index) === false) {
                     $inStringLevel++;
-                } elseif ($char === '(' && ($previousChar !== '\\' || ($secondToLastChar === '\\' && $thirdToLastChar !== '\\'))) {
+                } elseif ($char === '(' && self::isEscaped($rawStream, $index) === false) {
                     $inStringLiteral = true;
-                } elseif ($char === '/' && ($previousChar !== '\\' || ($secondToLastChar === '\\' && $thirdToLastChar !== '\\'))) {
+                } elseif ($char === '/' && self::isEscaped($rawStream, $index) === false) {
                     $inResourceName = true;
                 } elseif ($inStringLevel > 0 || $inArrayLevel > 0) {
-                    if ($inStringLevel > 0 && $char === '>' && ($previousChar !== '\\' || ($secondToLastChar === '\\' && $thirdToLastChar !== '\\'))) {
+                    if ($inStringLevel > 0 && $char === '>' && self::isEscaped($rawStream, $index) === false) {
                         $inStringLevel--;
-                    } elseif ($inArrayLevel > 0 && $char === ']' && ($previousChar !== '\\' || ($secondToLastChar === '\\' && $thirdToLastChar !== '\\'))) {
+                    } elseif ($inArrayLevel > 0 && $char === ']' && self::isEscaped($rawStream, $index) === false) {
                         $inArrayLevel--;
                     }
                 } elseif (isset(self::OPERATOR_CHARS[$char])) {
@@ -223,7 +222,6 @@ class ContentStreamParser {
                     }
                 }
 
-                $fourthToLastChar = $thirdToLastChar;
                 $thirdToLastChar = $secondToLastChar;
                 $secondToLastChar = $previousChar;
                 $previousChar = $char;
@@ -255,5 +253,14 @@ class ContentStreamParser {
         }
 
         return null;
+    }
+
+    private static function isEscaped(string $rawStream, int $index): bool {
+        $backslashCount = 0;
+        for ($offset = $index - 1; $offset >= 0 && $rawStream[$offset] === '\\'; $offset--) {
+            $backslashCount++;
+        }
+
+        return $backslashCount % 2 === 1;
     }
 }
