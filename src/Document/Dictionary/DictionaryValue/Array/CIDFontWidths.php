@@ -67,7 +67,7 @@ class CIDFontWidths implements DictionaryValue {
                     }
                 }
 
-                $widths[] = new ConsecutiveCIDWidth($item, array_map(fn(string|int $value) => is_string($value) ? (float) $value : $value, $nextItem->value));
+                $widths[] = new ConsecutiveCIDWidth($item, array_map(static fn(string|int $value) => is_string($value) ? (float) $value : $value, $nextItem->value));
                 $i++;
             } elseif (is_int($nextItem) && (is_string($secondNextItem = $arrayValue->value[$i + 2] ?? null) || is_int($secondNextItem))) {
                 $widths[] = new RangeCIDWidth($item, $nextItem, (float) $secondNextItem);

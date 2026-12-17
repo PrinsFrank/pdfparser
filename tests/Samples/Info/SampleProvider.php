@@ -48,7 +48,7 @@ class SampleProvider {
                     $content->modificationDate,
                     array_map(
                         /** @param object{fileSpecificationString: string, embeddedFile: object{length: int, size: int, creationDate: DateTimeImmutable, modificationDate: DateTimeImmutable, path: string}} $associatedFile */
-                        fn(object $associatedFile) => new AssociatedFile(
+                        static fn(object $associatedFile) => new AssociatedFile(
                             $associatedFile->fileSpecificationString ?? null,
                             $associatedFile->embeddedFile->length ?? null,
                             $associatedFile->embeddedFile->size ?? null,
@@ -60,13 +60,13 @@ class SampleProvider {
                     ),
                     array_map(
                         /** @param object{text: string, markdown: string, images?: string[], annotations?: list<object{subType?: string, linkLocation?: string, namedDestination?: string, partialFieldName?: string, alternativeFieldName?: string, mappingName?: string, value?: string}>} $page */
-                        fn(object $page) => new Page(
+                        static fn(object $page) => new Page(
                             $page->text,
                             $page->markdown,
-                            array_values(array_map(fn(string $relativePath) => sprintf('%s/images/%s', $sampleFolder, $relativePath), $page->images ?? [])),
+                            array_values(array_map(static fn(string $relativePath) => sprintf('%s/images/%s', $sampleFolder, $relativePath), $page->images ?? [])),
                             array_map(
                                 /** @param object{subType?: string, linkLocation?: string, namedDestination?: string, partialFieldName?: string, alternativeFieldName?: string, mappingName?: string, value?: string} $annotation */
-                                fn(object $annotation) => new Annotation(
+                                static fn(object $annotation) => new Annotation(
                                     $annotation->subType ?? null,
                                     $annotation->linkLocation ?? null,
                                     $annotation->namedDestination ?? null,

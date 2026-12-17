@@ -23,6 +23,7 @@ return (new PhpCsFixer\Config())->setRules(
         'global_namespace_import'      => ['import_classes' => true, 'import_constants' => true, 'import_functions' => true],
         'native_function_invocation'   => ['scope' => 'all', 'strict' => true],
         'native_constant_invocation'   => true,
+        'static_lambda'                => true,
     ]
 )->setFinder(
     PhpCsFixer\Finder::create()

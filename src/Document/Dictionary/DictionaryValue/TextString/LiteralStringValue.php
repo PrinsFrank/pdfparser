@@ -45,7 +45,7 @@ readonly class LiteralStringValue implements DictionaryValue {
 
         $value = preg_replace_callback(
             '/(?<!\\\\)((?:\\\\\\\\)*)\\\\([0-7]{1,3})/',
-            fn(array $matches) => $matches[1] . chr((int) octdec($matches[2])),
+            static fn(array $matches) => $matches[1] . chr((int) octdec($matches[2])),
             $value,
         ) ?? throw new ShouldNotHappenException();
 

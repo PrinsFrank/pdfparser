@@ -98,7 +98,7 @@ readonly class Page extends DecoratedDictionary {
     public function getImages(): array {
         return array_values(array_filter(
             $this->getXObjects(),
-            fn(XObject $XObject) => $XObject->isImage(),
+            static fn(XObject $XObject) => $XObject->isImage(),
         ));
     }
 
