@@ -24,7 +24,11 @@ use function strlen;
 
 use const PREG_UNMATCHED_AS_NULL;
 
-/** @internal */
+/**
+ * @internal
+ *
+ * @specification Table 107 - Text-showing operators
+ */
 enum TextShowingOperator: string implements InteractsWithTextState, ProducesPositionedTextElements, InteractsWithTransformationMatrix {
     case SHOW = 'Tj';
     case MOVE_SHOW = '\'';

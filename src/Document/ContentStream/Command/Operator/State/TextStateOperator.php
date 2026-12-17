@@ -17,7 +17,11 @@ use PrinsFrank\PdfParser\Exception\ParseFailureException;
 
 use function sprintf;
 
-/** @internal */
+/**
+ * @internal
+ *
+ * @specification Table 103 - Text state operators
+ */
 enum TextStateOperator: string implements InteractsWithTextState {
     case CHAR_SPACE = 'Tc';
     case WORD_SPACE = 'Tw';

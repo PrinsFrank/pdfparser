@@ -16,7 +16,11 @@ use PrinsFrank\PdfParser\Exception\ShouldNotHappenException;
 use function count;
 use function sprintf;
 
-/** @internal */
+/**
+ * @internal
+ *
+ * @specification Table 106 - Text-positioning operators
+ */
 enum TextPositioningOperator: string implements InteractsWithTransformationMatrix, InteractsWithTextState {
     case MOVE_OFFSET = 'Td';
     case MOVE_OFFSET_LEADING = 'TD';
