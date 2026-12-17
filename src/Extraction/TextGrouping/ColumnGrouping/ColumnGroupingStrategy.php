@@ -65,7 +65,7 @@ class ColumnGroupingStrategy {
         $pageWidth = $pageRight - $pageLeft;
         $xCandidates = array_filter(
             array_unique([...$elementsLeft, ...$elementsRight]),
-            fn(float $xCandidate) => $xCandidate > $pageLeft + ($pageWidth * 0.07) && $xCandidate < $pageRight - ($pageWidth * 0.07),
+            static fn(float $xCandidate) => $xCandidate > $pageLeft + ($pageWidth * 0.07) && $xCandidate < $pageRight - ($pageWidth * 0.07),
         );
         if ($xCandidates === []) {
             return $positionedElementsGroupedByLine;
@@ -105,7 +105,7 @@ class ColumnGroupingStrategy {
             return $positionedElementsGroupedByLine;
         }
 
-        $elementMissCounts = array_filter($elementMissCounts, fn(int $missCount) => $missCount >= $maxMissCount - 2);
+        $elementMissCounts = array_filter($elementMissCounts, static fn(int $missCount) => $missCount >= $maxMissCount - 2);
         $pruneIndices = [];
         arsort($elementMissCounts);
         foreach ($elementMissCounts as $candidateXIndex => $elementMissCount) {
@@ -159,7 +159,7 @@ class ColumnGroupingStrategy {
         ksort($columns);
         return array_values(array_filter([
             ...array_slice($positionedElementsGroupedByLine, 0, $indexFirstColumnStart),
-            ...array_merge(...array_map(fn(array $column) => iterator_to_array(TextOverlapStrategy::group($column)), $columns)),
+            ...array_merge(...array_map(static fn(array $column) => iterator_to_array(TextOverlapStrategy::group($column)), $columns)),
             ...array_slice($positionedElementsGroupedByLine, $indexLastColumnEnd),
         ]));
     }

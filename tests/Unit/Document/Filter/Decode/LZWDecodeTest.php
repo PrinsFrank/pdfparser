@@ -91,7 +91,7 @@ class LZWDecodeTest extends TestCase {
         $output = '';
         $bitBuffer = $bitCount = 0;
         $codeLength = 9;
-        $emit = function (int $code) use (&$output, &$bitBuffer, &$bitCount, &$codeLength): void {
+        $emit = static function (int $code) use (&$output, &$bitBuffer, &$bitCount, &$codeLength): void {
             $bitBuffer = ($bitBuffer << $codeLength) | $code;
             $bitCount += $codeLength;
             while ($bitCount >= 8) {

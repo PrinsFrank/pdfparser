@@ -28,7 +28,7 @@ class TextOverlapStrategy {
     public static function group(array $positionedTextElements): iterable {
         usort(
             $positionedTextElements,
-            fn(PositionedTextElement $a, PositionedTextElement $b): int => $b->absoluteMatrix->offsetY <=> $a->absoluteMatrix->offsetY,
+            static fn(PositionedTextElement $a, PositionedTextElement $b): int => $b->absoluteMatrix->offsetY <=> $a->absoluteMatrix->offsetY,
         );
 
         /** @var array<int, true> $processedIndices */

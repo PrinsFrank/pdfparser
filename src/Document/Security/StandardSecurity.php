@@ -80,7 +80,7 @@ readonly class StandardSecurity {
             for ($i = 1; $i <= 19; $i++) {
                 $encryptedHash = RC4::crypt(
                     implode('', array_map(
-                        fn($c) => chr(ord($c) ^ $i),
+                        static fn($c) => chr(ord($c) ^ $i),
                         str_split($fileEncryptionKey->value),
                     )),
                     $encryptedHash,
@@ -130,7 +130,7 @@ readonly class StandardSecurity {
             for ($i = 19; $i >= 0; $i--) {
                 $paddedUserPassword = RC4::crypt(
                     implode('', array_map(
-                        fn($c) => chr(ord($c) ^ $i),
+                        static fn($c) => chr(ord($c) ^ $i),
                         str_split($ownerPasswordDecryptionKey),
                     )),
                     $paddedUserPassword,

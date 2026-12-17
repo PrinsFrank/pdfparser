@@ -27,7 +27,7 @@ class MarkdownExtractor {
      * @throws PdfParserException
      */
     public static function extractContent(array $positionedTextElements, array $annotations): Document {
-        $linkAnnotations = array_values(array_filter($annotations, fn(Annotation $annotation) => $annotation->isLink() && $annotation->getLinkLocation() !== null));
+        $linkAnnotations = array_values(array_filter($annotations, static fn(Annotation $annotation) => $annotation->isLink() && $annotation->getLinkLocation() !== null));
 
         $blockNodes = $inLineNodes = [];
         $textBuffer = '';

@@ -302,10 +302,10 @@ readonly class Font extends DecoratedDictionary {
             $firstChar,
             array_values(
                 array_map(
-                    fn(mixed $width): float => is_numeric($width) ? (float) $width : throw new InvalidArgumentException('value is not a valid width'),
+                    static fn(mixed $width): float => is_numeric($width) ? (float) $width : throw new InvalidArgumentException('value is not a valid width'),
                     array_filter(
                         $widthsArray,
-                        fn(mixed $item) => $item !== '',
+                        static fn(mixed $item) => $item !== '',
                     ),
                 ),
             ),

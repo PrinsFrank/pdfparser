@@ -79,7 +79,7 @@ class ToUnicodeCMapParser {
                 $targetString = trim($matchBFRange['targetString']);
                 if (str_starts_with($targetString, '[') && str_ends_with($targetString, ']')) {
                     preg_match_all('/<\s*([^>]+)>/', $targetString, $hexMatches);
-                    $targetValues = array_map(fn(string $string) => str_replace(WhitespaceCharacter::values(), '', $string), $hexMatches[1]);
+                    $targetValues = array_map(static fn(string $string) => str_replace(WhitespaceCharacter::values(), '', $string), $hexMatches[1]);
                 } else {
                     $targetValues = [str_replace(WhitespaceCharacter::values(), '', rtrim(ltrim($targetString, '<'), '>'))];
                 }
