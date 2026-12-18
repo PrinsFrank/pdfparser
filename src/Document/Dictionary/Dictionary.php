@@ -31,6 +31,8 @@ use function in_array;
 use function sprintf;
 
 readonly class Dictionary {
+    public const MAX_OBJECT_RESOLUTION_COUNT_PER_VALUE = 10;
+
     /** @param array<string, DictionaryValue|Dictionary|NameValue> $dictionaryEntries */
     public function __construct(
         public CompressedObject|UncompressedObject|null $object,
@@ -53,15 +55,31 @@ readonly class Dictionary {
                 ?? throw new InvalidArgumentException('Value type is dictionary but subdictionary not found');
         }
 
-        if ($value instanceof ReferenceValue && $this->object !== null && $expectedValueType !== ReferenceValue::class
-            || $value instanceof ReferenceValueArray && $this->object !== null && $expectedValueType !== ReferenceValueArray::class) {
+        $visitedObjectIds = $this->object === null ? [] : [$this->object->objectNumber];
+        while ((($value instanceof ReferenceValue && $expectedValueType !== ReferenceValue::class) || ($value instanceof ReferenceValueArray && $expectedValueType !== ReferenceValueArray::class)) && $this->object !== null) {
+            if (count($visitedObjectIds) >= self::MAX_OBJECT_RESOLUTION_COUNT_PER_VALUE) {
+                throw new ParseFailureException(sprintf('Maximum object resolution count %d for value exceeded', self::MAX_OBJECT_RESOLUTION_COUNT_PER_VALUE));
+            }
+
             $content = '';
             foreach ($value instanceof ReferenceValue ? [$value] : $value->referenceValues as $referenceValue) {
-                $content .= ($this->object->document->getObject($referenceValue->objectNumber) ?? throw new InvalidArgumentException(sprintf('Object with nr %d not found', $referenceValue->objectNumber)))
+                if (in_array($referenceValue->objectNumber, $visitedObjectIds, true)) {
+                    throw new ParseFailureException('Circular reference detected in dictionary value resolution, exiting to prevent OOM');
+                }
+
+                $visitedObjectIds[] = $referenceValue->objectNumber;
+                $content .= ' ' . ($this->object->document->getObject($referenceValue->objectNumber) ?? throw new InvalidArgumentException(sprintf('Object with nr %d not found', $referenceValue->objectNumber)))
                     ->getContent()
                     ->toString();
             }
             $content = new InMemoryStream($content);
+            $childReference = ReferenceValueArray::fromValue($content->toString())
+                ?? ReferenceValue::fromValue($content->toString());
+            if ($childReference !== null) {
+                $value = $childReference;
+                continue;
+            }
+
             if ($expectedValueType === Dictionary::class) {
                 $value = DictionaryParser::parse($this->object, null, $content, 0, $content->getSizeInBytes());
             } elseif (is_a($expectedValueType, NameValue::class, true)) {
