@@ -114,7 +114,7 @@ readonly class XObject extends DecoratedDictionary {
         }
 
         if ($type === DeviceColorSpaceNameValue::class || $type === CIEColorSpaceNameValue::class || $type === SpecialColorSpaceNameValue::class) {
-            return new ColorSpace(false, $this->getValueForKey(DictionaryKey::COLOR_SPACE, $type) ?? throw new ShouldNotHappenException(), null, null, null);
+            return new ColorSpace(false, $this->getValueForKey(DictionaryKey::COLOR_SPACE, $type) ?? throw new ShouldNotHappenException(), null, null, null, null);
         }
 
         if ($type === ArrayValue::class) {
