@@ -21,6 +21,7 @@ readonly class ColorSpace {
         public CompressedObject|UncompressedObject|null $LUTObj,
         public ?string $fallbackLUT,
         public ?int $maxIndexLUT,
+        public CompressedObject|UncompressedObject|null $ICCBasedObj,
     ) {}
 
     public function getComponents(): Components {
@@ -32,9 +33,10 @@ readonly class ColorSpace {
             return $this->components = $this->nameValue->getComponents();
         }
 
-        if ($this->LUTObj?->getDictionary()->getTypeForKey(DictionaryKey::N) !== null) {
+        $componentCountObject = $this->ICCBasedObj ?? $this->LUTObj;
+        if ($componentCountObject?->getDictionary()->getTypeForKey(DictionaryKey::N) !== null) {
             return $this->components = Components::tryFrom(
-                $this->LUTObj
+                $componentCountObject
                     ->getDictionary()
                     ->getValueForKey(DictionaryKey::N, IntegerValue::class)
                     ->value ?? throw new RuntimeException('Unable to determine number of components for color space'),
