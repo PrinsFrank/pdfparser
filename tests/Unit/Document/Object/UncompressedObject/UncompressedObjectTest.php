@@ -100,6 +100,98 @@ class UncompressedObjectTest extends TestCase {
         );
     }
 
+    public function testGetContentStreamWithSpaceBeforeCarriageReturnLineFeed(): void {
+        static::assertSame(
+            'foo',
+            (new UncompressedObject(
+                new Document(
+                    new InMemoryStream("42 0 obj\n<< /Filter /FlateDecode >>\nstream \r\n" . gzcompress('foo') . "\r\nendstream\nendobj"),
+                    Version::V1_0,
+                    new CrossReferenceSource(),
+                    null,
+                ),
+                42,
+                0,
+                0,
+                5,
+                36,
+                58,
+                68,
+            ))
+                ->getContent()
+                ->toString(),
+        );
+    }
+
+    public function testGetContentStreamWithSpaceBeforeLineFeed(): void {
+        static::assertSame(
+            'foo',
+            (new UncompressedObject(
+                new Document(
+                    new InMemoryStream("42 0 obj\nstream \nfoo\nendstream\nendobj"),
+                    Version::V1_0,
+                    new CrossReferenceSource(),
+                    null,
+                ),
+                42,
+                0,
+                0,
+                5,
+                9,
+                21,
+                31,
+            ))
+                ->getContent()
+                ->toString(),
+        );
+    }
+
+    public function testGetContentStreamStartingWithSpace(): void {
+        static::assertSame(
+            ' foo',
+            (new UncompressedObject(
+                new Document(
+                    new InMemoryStream("42 0 obj\nstream\n foo\nendstream\nendobj"),
+                    Version::V1_0,
+                    new CrossReferenceSource(),
+                    null,
+                ),
+                42,
+                0,
+                0,
+                5,
+                9,
+                21,
+                31,
+            ))
+                ->getContent()
+                ->toString(),
+        );
+    }
+
+    public function testGetContentStreamStartingWithSpacesOnSameLine(): void {
+        static::assertSame(
+            '  foo',
+            (new UncompressedObject(
+                new Document(
+                    new InMemoryStream("42 0 obj\nstream  foo\nendstream\nendobj"),
+                    Version::V1_0,
+                    new CrossReferenceSource(),
+                    null,
+                ),
+                42,
+                0,
+                0,
+                5,
+                9,
+                21,
+                31,
+            ))
+                ->getContent()
+                ->toString(),
+        );
+    }
+
     public function testDebugInfo(): void {
         static::assertSame(
             [
