@@ -97,6 +97,25 @@ class InMemoryStreamTest extends TestCase {
         static::assertSame('', (new InMemoryStream(''))->toString());
     }
 
+    public function testGetFirstNonWhiteSpaceCharPos(): void {
+        static::assertNull((new InMemoryStream(''))->firstNonWhiteSpaceCharPos(0, 0));
+        static::assertNull((new InMemoryStream('    a'))->firstNonWhiteSpaceCharPos(0, 0));
+        static::assertSame(0, (new InMemoryStream('a'))->firstNonWhiteSpaceCharPos(0, 5));
+        static::assertSame(1, (new InMemoryStream(' a'))->firstNonWhiteSpaceCharPos(0, 5));
+        static::assertSame(2, (new InMemoryStream('  a'))->firstNonWhiteSpaceCharPos(0, 5));
+        static::assertSame(3, (new InMemoryStream('   a'))->firstNonWhiteSpaceCharPos(0, 5));
+        static::assertSame(4, (new InMemoryStream('    a'))->firstNonWhiteSpaceCharPos(0, 5));
+        static::assertSame(5, (new InMemoryStream('     a'))->firstNonWhiteSpaceCharPos(0, 5));
+        static::assertNull((new InMemoryStream('      a'))->firstNonWhiteSpaceCharPos(0, 5));
+    }
+
+    public function testGetPreviousNonWhiteSpaceCharPos(): void {
+        static::assertNull((new InMemoryStream(''))->getStartOfPrecedingWhiteSpacePos(0, 0));
+        static::assertNull((new InMemoryStream('b  '))->getStartOfPrecedingWhiteSpacePos(3, 1));
+        static::assertSame(0, (new InMemoryStream('b  '))->getStartOfPrecedingWhiteSpacePos(3, 0));
+        static::assertSame(1, (new InMemoryStream('ab  '))->getStartOfPrecedingWhiteSpacePos(3, 0));
+    }
+
     public function testGetDebugInfo(): void {
         static::assertSame(
             ['size' => 3],

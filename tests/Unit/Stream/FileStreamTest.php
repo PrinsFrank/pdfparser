@@ -97,6 +97,25 @@ class FileStreamTest extends TestCase {
         static::assertSame('1234', $stream->read($byteOffsetPos, $byteOffsetEndPos - $byteOffsetPos));
     }
 
+    public function testGetFirstNonWhiteSpaceCharPos(): void {
+        static::assertNull(FileStream::fromString('')->firstNonWhiteSpaceCharPos(0, 0));
+        static::assertNull(FileStream::fromString('    a')->firstNonWhiteSpaceCharPos(0, 0));
+        static::assertSame(0, FileStream::fromString('a')->firstNonWhiteSpaceCharPos(0, 5));
+        static::assertSame(1, FileStream::fromString(' a')->firstNonWhiteSpaceCharPos(0, 5));
+        static::assertSame(2, FileStream::fromString('  a')->firstNonWhiteSpaceCharPos(0, 5));
+        static::assertSame(3, FileStream::fromString('   a')->firstNonWhiteSpaceCharPos(0, 5));
+        static::assertSame(4, FileStream::fromString('    a')->firstNonWhiteSpaceCharPos(0, 5));
+        static::assertSame(5, FileStream::fromString('     a')->firstNonWhiteSpaceCharPos(0, 5));
+        static::assertNull(FileStream::fromString('      a')->firstNonWhiteSpaceCharPos(0, 5));
+    }
+
+    public function testGetPreviousNonWhiteSpaceCharPos(): void {
+        static::assertNull(FileStream::fromString('')->getStartOfPrecedingWhiteSpacePos(0, 0));
+        static::assertNull(FileStream::fromString('b  ')->getStartOfPrecedingWhiteSpacePos(3, 1));
+        static::assertSame(0, FileStream::fromString('b  ')->getStartOfPrecedingWhiteSpacePos(3, 0));
+        static::assertSame(1, FileStream::fromString('ab  ')->getStartOfPrecedingWhiteSpacePos(3, 0));
+    }
+
     public function testToString(): void {
         static::assertSame('42', FileStream::fromString('42')->toString());
         static::assertSame('', FileStream::fromString('')->toString());

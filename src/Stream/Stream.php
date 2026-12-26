@@ -39,4 +39,8 @@ interface Stream {
     public function getStartOfNextLine(int $byteOffset, int $before): ?int;
 
     public function getEndOfCurrentLine(int $byteOffset, int $before): ?int;
+
+    public function firstNonWhiteSpaceCharPos(int $afterIncl, int $beforeIncl): ?int;
+
+    public function getStartOfPrecedingWhiteSpacePos(int $beforeExcl, int $afterIncl): ?int;
 }

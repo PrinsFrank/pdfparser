@@ -12,6 +12,7 @@ use PrinsFrank\PdfParser\Exception\InvalidArgumentException;
 
 use function sprintf;
 use function strlen;
+use function in_array;
 
 class InMemoryStream extends AbstractStream {
     public function __construct(
@@ -82,6 +83,37 @@ class InMemoryStream extends AbstractStream {
         }
 
         return $pos;
+    }
+
+    #[Override]
+    public function firstNonWhiteSpaceCharPos(int $afterIncl, int $beforeIncl): ?int {
+        $sizeInBytes = $this->getSizeInBytes();
+        for ($currentByteOffset = $afterIncl; $currentByteOffset <= $beforeIncl; $currentByteOffset++) {
+            if ($currentByteOffset >= $sizeInBytes) {
+                return null;
+            }
+
+            if (in_array($this->content[$currentByteOffset], ["\0", "\t", "\n", "\r", "\f", ' '], true) === false) {
+                return $currentByteOffset;
+            }
+        }
+
+        return null;
+    }
+
+    #[Override]
+    public function getStartOfPrecedingWhiteSpacePos(int $beforeExcl, int $afterIncl): ?int {
+        for ($currentByteOffset = $beforeExcl - 1; $currentByteOffset >= $afterIncl; $currentByteOffset--) {
+            if ($currentByteOffset < 0) {
+                return null;
+            }
+
+            if (in_array($this->content[$currentByteOffset], ["\0", "\t", "\n", "\r", "\f", ' '], true) === false) {
+                return $currentByteOffset + 1;
+            }
+        }
+
+        return null;
     }
 
     /**

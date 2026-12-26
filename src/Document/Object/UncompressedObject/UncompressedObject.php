@@ -24,8 +24,6 @@ use PrinsFrank\PdfParser\Stream\FileStream;
 use PrinsFrank\PdfParser\Stream\InMemoryStream;
 use PrinsFrank\PdfParser\Stream\Stream;
 
-use function in_array;
-
 /** @api */
 class UncompressedObject implements ObjectItem {
     /** @var array<class-string<DecoratedDictionary>, DecoratedDictionary> */
@@ -39,8 +37,12 @@ class UncompressedObject implements ObjectItem {
         public readonly int $generationNumber,
         public readonly int $startOffset,
         public readonly int $startObjMarkerPos,
+        public readonly int $startContentPos,
         public readonly ?int $startStreamMarkerPos,
+        public readonly ?int $startStream,
+        public readonly ?int $endStream,
         public readonly ?int $endStreamMarkerPos,
+        public readonly int $endContentPos,
         public readonly int $endObjMarkerPos,
     ) {}
 
@@ -63,7 +65,7 @@ class UncompressedObject implements ObjectItem {
             return $this->decoratorCache[$decoratorFQN] = new $decoratorFQN($this->dictionary);
         }
 
-        if (($startDictionaryPos = $this->document->stream->firstPos(DelimiterCharacter::LESS_THAN_SIGN, $this->startObjMarkerPos + Marker::OBJ->length(), $this->startStreamMarkerPos ?? $this->endObjMarkerPos)) === null) {
+        if (($startDictionaryPos = $this->document->stream->firstPos(DelimiterCharacter::LESS_THAN_SIGN, $this->startObjMarkerPos + Marker::OBJ->length(), $this->startStream ?? $this->endContentPos)) === null) {
             return $this->decoratorCache[$decoratorFQN] = new $decoratorFQN($this->dictionary = new Dictionary($this, []));
         }
 
@@ -72,7 +74,7 @@ class UncompressedObject implements ObjectItem {
             $this->getEncryptionContext(),
             $this->document->stream,
             $startDictionaryPos,
-            ($this->startStreamMarkerPos ?? $this->endObjMarkerPos) - $startDictionaryPos,
+            ($this->startStreamMarkerPos ?? $this->endContentPos) - $startDictionaryPos,
         );
 
         return $this->decoratorCache[$decoratorFQN] = new $decoratorFQN($this->dictionary);
@@ -127,60 +129,26 @@ class UncompressedObject implements ObjectItem {
 
     #[Override]
     public function getContent(array $recursionObjectNrsStack = []): Stream {
-        if ($this->endStreamMarkerPos !== null && $this->startStreamMarkerPos !== null) {
-            $startStreamPos = $this->startStreamMarkerPos + Marker::STREAM->length();
-            if (in_array($nextChar = $this->document->stream->read($startStreamPos, 1), ["\r", "\n"], true)) {
-                $startStreamPos++;
-                if ($nextChar === "\r" && $this->document->stream->read($startStreamPos, 1) === "\n") {
-                    $startStreamPos++;
-                }
-            }
-
-            $endStreamPos = $this->endStreamMarkerPos;
-            if ($startStreamPos !== $endStreamPos
-                && in_array($previousChar = $this->document->stream->read($endStreamPos - 1, 1), ["\r", "\n"], true)) {
-                $endStreamPos--;
-                if ($previousChar === "\n" && $this->document->stream->read($endStreamPos - 1, 1) === "\r") {
-                    $endStreamPos--;
-                }
-            }
-
-            if ($startStreamPos === $endStreamPos) {
+        if ($this->endStream !== null && $this->startStream !== null) {
+            if ($this->startStream === $this->endStream) {
                 return new InMemoryStream('');
             }
 
             return CompressedObjectContentParser::parseBinary(
                 $this->getEncryptionContext(),
                 $this->document,
-                $startStreamPos,
-                $endStreamPos - $startStreamPos,
+                $this->startStream,
+                $this->endStream - $this->startStream,
                 $this->getDictionary()->dictionary,
             );
         }
 
-        $startContentPos = $this->startObjMarkerPos + Marker::OBJ->length();
-        if (in_array($nextChar = $this->document->stream->read($startContentPos, 1), ["\r", "\n"], true)) {
-            $startContentPos++;
-            if ($nextChar === "\r" && $this->document->stream->read($startContentPos, 1) === "\n") {
-                $startContentPos++;
-            }
-        }
-
-        $endContentPos = $this->endObjMarkerPos;
-        if ($startContentPos !== $endContentPos
-            && in_array($previousChar = $this->document->stream->read($endContentPos - 1, 1), ["\r", "\n"], true)) {
-            $endContentPos--;
-            if ($previousChar === "\n" && $startContentPos !== $endContentPos && $this->document->stream->read($endContentPos - 1, 1) === "\r") {
-                $endContentPos--;
-            }
-        }
-
-        $streamLength = $endContentPos - $startContentPos;
+        $streamLength = $this->endContentPos - $this->startContentPos;
         if ($streamLength === 0) {
             return new InMemoryStream('');
         }
 
-        return FileStream::fromString($this->document->stream->read($startContentPos, $streamLength));
+        return FileStream::fromString($this->document->stream->read($this->startContentPos, $streamLength));
     }
 
     /**
@@ -194,8 +162,8 @@ class UncompressedObject implements ObjectItem {
             'generationNumber' => $this->generationNumber,
             'startOffset' => $this->startOffset,
             'startObjMarkerPos' => $this->startObjMarkerPos,
-            'startStreamMarkerPos' => $this->startStreamMarkerPos,
-            'endStreamMarkerPos' => $this->endStreamMarkerPos,
+            'startStreamMarkerPos' => $this->startStream,
+            'endStreamMarkerPos' => $this->endStream,
             'endObjMarkerPos' => $this->endObjMarkerPos,
         ];
     }
