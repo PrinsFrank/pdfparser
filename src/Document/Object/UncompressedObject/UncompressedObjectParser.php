@@ -10,6 +10,7 @@ use PrinsFrank\PdfParser\Document\Document;
 use PrinsFrank\PdfParser\Document\Generic\Character\WhitespaceCharacter;
 use PrinsFrank\PdfParser\Document\Generic\Marker;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
+use PrinsFrank\PdfParser\Stream\Stream;
 
 use function count;
 use function sprintf;
@@ -23,7 +24,7 @@ class UncompressedObjectParser {
             ?? throw new ParseFailureException('Unable to locate end of object');
         $endStream = $startStream = null;
         if (($startStreamMarkerPos = $document->stream->firstPos(Marker::STREAM, $startObj, $endObj)) !== null
-            && $document->stream->getStartOfNextLine($startStreamMarkerPos + Marker::STREAM->length(), $startStreamMarkerPos + Marker::STREAM->length() + 1) !== null) {
+            && self::getStartOfStreamContent($document->stream, $startStreamMarkerPos) !== null) {
             $startStream = $startStreamMarkerPos;
             $streamDictionary = DictionaryParser::parse(null, null, $document->stream, $startObj + Marker::OBJ->length(), $startStream - $startObj - Marker::OBJ->length());
             if ($streamDictionary->getTypeForKey(DictionaryKey::LENGTH) === IntegerValue::class) {
@@ -53,5 +54,21 @@ class UncompressedObjectParser {
             $endStream,
             $endObj,
         );
+    }
+
+    public static function getStartOfStreamContent(Stream $stream, int $startStreamMarkerPos): ?int {
+        $startStreamPos = $startStreamMarkerPos + Marker::STREAM->length();
+        while (($whitespaceCharacter = WhitespaceCharacter::tryFrom($stream->read($startStreamPos, 1))) !== null) {
+            $startStreamPos++;
+            if ($whitespaceCharacter === WhitespaceCharacter::LINE_FEED) {
+                return $startStreamPos;
+            }
+
+            if ($whitespaceCharacter === WhitespaceCharacter::CARRIAGE_RETURN) {
+                return $stream->read($startStreamPos, 1) === WhitespaceCharacter::LINE_FEED->value ? $startStreamPos + 1 : $startStreamPos;
+            }
+        }
+
+        return null;
     }
 }
