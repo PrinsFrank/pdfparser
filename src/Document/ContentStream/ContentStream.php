@@ -11,6 +11,7 @@ use PrinsFrank\PdfParser\Document\ContentStream\Command\Operator\State\Interacti
 use PrinsFrank\PdfParser\Document\ContentStream\Command\Operator\State\Interaction\InteractsWithTextState;
 use PrinsFrank\PdfParser\Document\ContentStream\Command\Operator\State\Interaction\InteractsWithTransformationMatrix;
 use PrinsFrank\PdfParser\Document\ContentStream\Command\Operator\State\Interaction\ProducesPositionedTextElements;
+use PrinsFrank\PdfParser\Document\ContentStream\Command\Operator\State\XObjectOperator;
 use PrinsFrank\PdfParser\Document\ContentStream\PositionedText\ColorState;
 use PrinsFrank\PdfParser\Document\ContentStream\PositionedText\MarkedContent;
 use PrinsFrank\PdfParser\Document\ContentStream\PositionedText\PositionedTextElement;
@@ -18,6 +19,7 @@ use PrinsFrank\PdfParser\Document\ContentStream\PositionedText\TextState;
 use PrinsFrank\PdfParser\Document\ContentStream\PositionedText\TransformationMatrix;
 use PrinsFrank\PdfParser\Document\Dictionary\Decorator\Page;
 use PrinsFrank\PdfParser\Document\Dictionary\Decorator\XObject;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\NameObjectStringValue;
 use PrinsFrank\PdfParser\Document\Object\CompressedObject\CompressedObject;
 use PrinsFrank\PdfParser\Document\Object\UncompressedObject\UncompressedObject;
 use PrinsFrank\PdfParser\Exception\ParseFailureException;
@@ -106,5 +108,20 @@ readonly class ContentStream {
         }
 
         return $positionedTextElements;
+    }
+
+    /** @return list<NameObjectStringValue> */
+    public function getImageReferences(): array {
+        $imageReferences = [];
+        foreach (ContentStreamParser::parse($this->content) as $content) {
+            if ($content->operator === XObjectOperator::Paint) {
+                $imageReferences[] = NameObjectStringValue::fromValue($content->operands);
+            }
+        }
+
+        return array_values(array_filter(
+            $imageReferences,
+            static fn(?NameObjectStringValue $nameObjectStringValue) => $nameObjectStringValue !== null,
+        ));
     }
 }

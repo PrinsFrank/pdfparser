@@ -96,10 +96,21 @@ readonly class Page extends DecoratedDictionary {
      * @return list<XObject>
      */
     public function getImages(): array {
-        return array_values(array_filter(
-            $this->getXObjects(),
-            static fn(XObject $XObject) => $XObject->isImage(),
-        ));
+        if (($contentStream = $this->getContentStream()) === null
+            || ($xObjectDictionary = $this->getXObjectsDictionary()) === null) {
+            return [];
+        }
+
+        $imageXObjects = [];
+        foreach ($contentStream->getImageReferences() as $imageReference) {
+            $xObject = $xObjectDictionary->getObjectForReference($imageReference)
+                ?->getDictionary(XObject::class);
+            if ($xObject !== null && $xObject->isImage()) {
+                $imageXObjects[] = $xObject;
+            }
+        }
+
+        return $imageXObjects;
     }
 
     /** @throws PdfParserException */

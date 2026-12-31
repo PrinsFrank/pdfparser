@@ -158,11 +158,6 @@ pages:
       [Conference name, place and date]. Organized by [organizer in here]. Conference Proceedings published by 
       Linköping University Electronic Press at [Link to webpage where published]. © The Author(s). This work is licensed 
       under the Choose licence.
-    images:
-      - page_0_image_0.jpg
-      - page_0_image_1.jpg
-      - page_0_image_2.png
-      - page_0_image_3.png
     annotations:
       -
         subType: Link
@@ -366,11 +361,6 @@ pages:
       *x* +*y* =56
       (1)
       [Conference name, place and date].
-    images:
-      - page_1_image_0.jpg
-      - page_1_image_1.jpg
-      - page_1_image_2.png
-      - page_1_image_3.png
   -
     text: |-
       For equation font sizes, use 9 point for full size, 7 
@@ -534,7 +524,6 @@ pages:
       - page_2_image_0.jpg
       - page_2_image_1.jpg
       - page_2_image_2.png
-      - page_2_image_3.png
   -
     text: |-
       Figure 3 is an example of a figure with the 
@@ -669,10 +658,7 @@ pages:
       the support, research and writing the paper.
       [Conference name, place and date].
     images:
-      - page_3_image_0.jpg
-      - page_3_image_1.jpg
-      - page_3_image_2.png
-      - page_3_image_3.png
+      - page_3_image_0.png
   -
     text: |-
       HEADING 1 Heading 2 9.1.1 Heading 3
@@ -702,8 +688,3 @@ pages:
       return before
       **Table 2**: Example of table centred across two columns.
       [Conference name, place and date]. 5
-    images:
-      - page_4_image_0.jpg
-      - page_4_image_1.jpg
-      - page_4_image_2.png
-      - page_4_image_3.png

@@ -72,6 +72,11 @@ readonly class Dictionary {
                     ->getContent()
                     ->toString();
             }
+
+            if (trim($content) === '') {
+                return null;
+            }
+
             $content = new InMemoryStream($content);
             $childReference = ReferenceValueArray::fromValue($content->toString())
                 ?? ReferenceValue::fromValue($content->toString());
