@@ -33,6 +33,7 @@ class ColorSpaceFactoryTest extends TestCase {
                 $lutObject,
                 null,
                 null,
+                null,
             ),
             ColorSpaceFactory::fromString('[/DeviceRGB 4 0 R]', $document),
         );
@@ -53,6 +54,7 @@ class ColorSpaceFactoryTest extends TestCase {
                 $lutObject,
                 null,
                 255,
+                null,
             ),
             ColorSpaceFactory::fromString('[/Indexed/DeviceRGB 255 16 0 R]', $document),
         );
@@ -73,6 +75,7 @@ class ColorSpaceFactoryTest extends TestCase {
                 $lutObject,
                 null,
                 255,
+                null,
             ),
             ColorSpaceFactory::fromString('[/Indexed /DeviceRGB 255 16 0 R]', $document),
         );
@@ -85,12 +88,14 @@ class ColorSpaceFactoryTest extends TestCase {
             ->willReturn(new InMemoryStream('[ /ICCBased 15 0 R ]'));
 
         $lutObject = $this->createMock(CompressedObject::class);
+        $iccBasedObject = $this->createMock(CompressedObject::class);
 
         $document = $this->createMock(Document::class);
-        $document->expects(self::exactly(2))
+        $document->expects(self::exactly(3))
             ->method('getObject')
             ->willReturnCallback(static fn(int $id) => match ($id) {
                 14 => $colorSpaceObject,
+                15 => $iccBasedObject,
                 18 => $lutObject,
                 default => throw new Exception(sprintf('Unexpected id %d', $id)),
             });
@@ -102,6 +107,7 @@ class ColorSpaceFactoryTest extends TestCase {
                 $lutObject,
                 null,
                 77,
+                $iccBasedObject,
             ),
             ColorSpaceFactory::fromString('[ /Indexed 14 0 R 77 18 0 R ]', $document),
         );
@@ -128,6 +134,7 @@ class ColorSpaceFactoryTest extends TestCase {
                 null,
                 '<fffffffdfefffdf8f6fcedeaf9e3daf9e0d7f9e2dbf8ded7fbece6fbf4f3fdfbfafdfeff>',
                 11,
+                null,
             ),
             ColorSpaceFactory::fromString('[ /Indexed 41 0 R 11 <fffffffdfefffdf8f6fcedeaf9e3daf9e0d7f9e2dbf8ded7fbece6fbf4f3fdfbfafdfeff>]', $document),
         );

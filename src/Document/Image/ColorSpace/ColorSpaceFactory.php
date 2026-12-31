@@ -17,6 +17,7 @@ class ColorSpaceFactory {
             throw new ParseFailureException('Invalid color space string');
         }
 
+        $iccBasedObjectNumber = null;
         if (preg_match('/^(?<objectNr>[0-9]+)\s+[0-9]+\s+R$/', $matches['name'], $nameObjectMatches) === 1) {
             $colorSpaceObject = $document->getObject((int) $nameObjectMatches['objectNr'])
                 ?? throw new ParseFailureException(sprintf('Unable to locate object with number %d', (int) $nameObjectMatches['objectNr']));
@@ -28,6 +29,9 @@ class ColorSpaceFactory {
                 ?? SpecialColorSpaceNameValue::tryFrom($colorSpaceObjectMatches['name'])
                 ?? CIEColorSpaceNameValue::tryFrom($colorSpaceObjectMatches['name'])
                 ?? throw new ParseFailureException('Unsupported color space name');
+            if ($colorSpaceName === CIEColorSpaceNameValue::ICCBased) {
+                $iccBasedObjectNumber = (int) $colorSpaceObjectMatches['objectNr'];
+            }
         } else {
             $colorSpaceName = DeviceColorSpaceNameValue::tryFrom($nameString = substr($matches['name'], 1))
                 ?? SpecialColorSpaceNameValue::tryFrom($nameString)
@@ -35,12 +39,23 @@ class ColorSpaceFactory {
                 ?? throw new ParseFailureException('Unsupported color space name');
         }
 
+        $isIndexed = $matches['indexed'] !== '' && SpecialColorSpaceNameValue::tryFrom(substr($matches['indexed'], 1)) === SpecialColorSpaceNameValue::Indexed;
+        $LUTObj = array_key_exists('lut_obj_nr', $matches) ? $document->getObject((int) $matches['lut_obj_nr']) : null;
+        $ICCBasedObj = null;
+        if ($iccBasedObjectNumber !== null) {
+            $ICCBasedObj = $document->getObject($iccBasedObjectNumber)
+                ?? throw new ParseFailureException(sprintf('Unable to locate object with number %d', $iccBasedObjectNumber));
+        } elseif ($colorSpaceName === CIEColorSpaceNameValue::ICCBased && $isIndexed === false) {
+            $ICCBasedObj = $LUTObj;
+        }
+
         return new ColorSpace(
-            $matches['indexed'] !== '' && SpecialColorSpaceNameValue::tryFrom(substr($matches['indexed'], 1)) === SpecialColorSpaceNameValue::Indexed,
+            $isIndexed,
             $colorSpaceName,
-            array_key_exists('lut_obj_nr', $matches) ? $document->getObject((int) $matches['lut_obj_nr']) : null,
+            $LUTObj,
             $matches['lut_value'] !== '' && preg_match('/^(?<objectNr>[0-9]+)\s+[0-9]+\s+R$/', $matches['lut_value']) === 0 ? $matches['lut_value'] : null,
             $matches['lut_count'] !== '' ? (int) $matches['lut_count'] : null,
+            $ICCBasedObj,
         );
     }
 }
