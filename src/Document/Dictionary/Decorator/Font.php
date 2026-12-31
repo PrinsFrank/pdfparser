@@ -21,6 +21,7 @@ use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\SubtypeNameVal
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\ToUnicodeCMapNameValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Reference\ReferenceValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\TextString\NameObjectStringValue;
+use PrinsFrank\PdfParser\Document\Font\CalibriLigatures;
 use PrinsFrank\PdfParser\Document\Font\Core14FontWidths;
 use PrinsFrank\PdfParser\Document\Font\FontWidths;
 use PrinsFrank\PdfParser\Document\Metadata\Content\FontXMPMetadata;
@@ -125,7 +126,8 @@ readonly class Font extends DecoratedDictionary {
         }
 
         $stream = $toUnicodeObject->getContent();
-        return $this->toUnicodeCMap = ToUnicodeCMapParser::parse($stream, 0, $stream->getSizeInBytes());
+        return $this->toUnicodeCMap = ToUnicodeCMapParser::parse($stream, 0, $stream->getSizeInBytes())
+            ->setUnknownCharacterReplacements(CalibriLigatures::fromBaseFont($this->getBaseFont()));
     }
 
     private function getToUnicodeCMapDescendantFont(): ?ToUnicodeCMap {

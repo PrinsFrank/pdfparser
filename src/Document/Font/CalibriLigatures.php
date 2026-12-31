@@ -1,0 +1,83 @@
+<?php declare(strict_types=1);
+
+namespace PrinsFrank\PdfParser\Document\Font;
+
+class CalibriLigatures {
+    private const LETTERS_BY_GLYPH_NUMBER = [
+        278 => 'ch',
+        279 => 'ck',
+        280 => 'ct',
+        281 => 'çt',
+        297 => 'fb',
+        298 => 'ffb',
+        299 => 'ff',
+        300 => 'fh',
+        301 => 'ffh',
+        302 => 'fi',
+        303 => 'fì',
+        304 => 'fí',
+        305 => 'fî',
+        306 => 'fĩ',
+        307 => 'fï',
+        308 => 'fī',
+        309 => 'fĭ',
+        310 => 'fį',
+        311 => 'fı',
+        312 => 'ffi',
+        313 => 'ffì',
+        314 => 'ffí',
+        315 => 'ffî',
+        316 => 'ffĩ',
+        317 => 'ffï',
+        318 => 'ffī',
+        319 => 'ffĭ',
+        320 => 'ffį',
+        321 => 'ffı',
+        322 => 'fj',
+        323 => 'fĵ',
+        324 => 'ffj',
+        325 => 'fk',
+        326 => 'ffk',
+        327 => 'fl',
+        328 => 'fĺ',
+        329 => 'fľ',
+        330 => 'fļ',
+        331 => 'ffl',
+        332 => 'ft',
+        333 => 'fț',
+        334 => 'fť',
+        335 => 'fft',
+        360 => 'ij',
+        406 => 'st',
+        414 => 'tf',
+        415 => 'ti',
+        416 => 'tì',
+        417 => 'tí',
+        418 => 'tî',
+        419 => 'tï',
+        420 => 'tī',
+        421 => 'tĩ',
+        422 => 'tĭ',
+        423 => 'tį',
+        424 => 'tı',
+        425 => 'tt',
+        426 => 'ttf',
+        427 => 'tti',
+        428 => 'ttì',
+        429 => 'ttí',
+        430 => 'ttî',
+        431 => 'ttï',
+        432 => 'ttī',
+        433 => 'ttĩ',
+        434 => 'ttĭ',
+        435 => 'ttį',
+        436 => 'ttı',
+    ];
+
+    /** @return array<int, string> */
+    public static function fromBaseFont(?string $baseFont): array {
+        return $baseFont !== null && preg_match('/^([A-Z]{6}\+)?Calibri\b/', $baseFont) === 1
+            ? self::LETTERS_BY_GLYPH_NUMBER
+            : [];
+    }
+}

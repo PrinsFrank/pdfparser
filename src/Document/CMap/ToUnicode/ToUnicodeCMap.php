@@ -16,6 +16,9 @@ class ToUnicodeCMap {
     /** @var array<int, string|null> */
     private array $charCache = [];
 
+    /** @var array<int, string> */
+    private array $unknownCharacterReplacements = [];
+
     /**
      * @no-named-arguments
      *
@@ -32,6 +35,13 @@ class ToUnicodeCMap {
         if ($this->byteSize < 1) {
             throw new InvalidArgumentException('Byte size should not be less than 1');
         }
+    }
+
+    /** @param array<int, string> $unknownCharacterReplacements */
+    public function setUnknownCharacterReplacements(array $unknownCharacterReplacements): self {
+        $this->unknownCharacterReplacements = $unknownCharacterReplacements;
+
+        return $this;
     }
 
     /** @throws PdfParserException */
@@ -59,7 +69,11 @@ class ToUnicodeCMap {
                 continue;
             }
 
-            if (($char = $bfCharRangeInfo->toUnicode($characterCode)) !== "\0") { // Some characters map to NULL in one BFRange and to an actual character in another
+            if (($char = $bfCharRangeInfo->toUnicode($characterCode)) === "\u{FFFD}") {
+                return $this->charCache[$characterCode] = $this->unknownCharacterReplacements[$characterCode] ?? $char;
+            }
+
+            if ($char !== "\0") { // Some characters map to NULL in one BFRange and to an actual character in another
                 return $this->charCache[$characterCode] = $char;
             }
         }
