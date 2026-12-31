@@ -3,6 +3,7 @@
 namespace PrinsFrank\PdfParser\Tests\Unit\Document\Object\UncompressedObject;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use PrinsFrank\PdfParser\Document\CrossReference\Source\CrossReferenceSource;
 use PrinsFrank\PdfParser\Document\CrossReference\Source\Section\SubSection\Entry\CrossReferenceEntryInUseObject;
@@ -10,6 +11,7 @@ use PrinsFrank\PdfParser\Document\Document;
 use PrinsFrank\PdfParser\Document\Object\UncompressedObject\UncompressedObject;
 use PrinsFrank\PdfParser\Document\Object\UncompressedObject\UncompressedObjectParser;
 use PrinsFrank\PdfParser\Document\Version\Version;
+use PrinsFrank\PdfParser\Stream\FileStream;
 use PrinsFrank\PdfParser\Stream\InMemoryStream;
 
 #[CoversClass(UncompressedObjectParser::class)]
@@ -217,6 +219,43 @@ class UncompressedObjectParserTest extends TestCase {
             ),
             UncompressedObjectParser::parseObject(new CrossReferenceEntryInUseObject(0, 0), 42, $document),
         );
+    }
+
+    #[DataProvider('provideWhitespaceAndEndOfLineAfterStreamKeyword')]
+    public function testParseObjectWithWhitespaceAfterStreamKeyword(string $whitespaceAndEndOfLine): void {
+        $compressedContent = gzcompress('foo');
+        static::assertIsString($compressedContent);
+        $content = "42 0 obj\n<< /Length 11 /Filter /FlateDecode >>\nstream" . $whitespaceAndEndOfLine . $compressedContent . "\r\nendstream\nendobj";
+        foreach ([new InMemoryStream($content), FileStream::fromString($content)] as $stream) {
+            $document = new Document($stream, Version::V1_0, new CrossReferenceSource(), null);
+            static::assertSame(
+                'foo',
+                UncompressedObjectParser::parseObject(new CrossReferenceEntryInUseObject(0, 0), 42, $document)->getContent()->toString(),
+            );
+        }
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function provideWhitespaceAndEndOfLineAfterStreamKeyword(): iterable {
+        yield 'line feed' => ["\n"];
+        yield 'carriage return and line feed' => ["\r\n"];
+        yield 'one space' => [" \r\n"];
+        yield 'two spaces' => ["  \r\n"];
+        yield 'many spaces before line feed' => [str_repeat(' ', 50) . "\n"];
+        yield 'many spaces before carriage return' => [str_repeat(' ', 50) . "\r"];
+        yield 'tab' => ["\t\r\n"];
+        yield 'mixed whitespace' => [" \t \f\x00 \r\n"];
+    }
+
+    public function testParseObjectPreservesWhitespaceAtStartOfStreamContent(): void {
+        $content = "42 0 obj\n<< /Length 6 >>\nstream  \n \n foo\nendstream\nendobj";
+        foreach ([new InMemoryStream($content), FileStream::fromString($content)] as $stream) {
+            $document = new Document($stream, Version::V1_0, new CrossReferenceSource(), null);
+            static::assertSame(
+                " \n foo",
+                UncompressedObjectParser::parseObject(new CrossReferenceEntryInUseObject(0, 0), 42, $document)->getContent()->toString(),
+            );
+        }
     }
 
     public function testParseWithEmbeddedPDF(): void {
