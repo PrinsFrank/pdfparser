@@ -11,6 +11,7 @@ use PrinsFrank\PdfParser\Exception\ParseFailureException;
 use PrinsFrank\PdfParser\Exception\RuntimeException;
 
 use function sprintf;
+use function strlen;
 
 #[CoversClass(FlateDecode::class)]
 class FlateDecodeTest extends TestCase {
@@ -60,6 +61,26 @@ class FlateDecodeTest extends TestCase {
         );
     }
 
+    public function testDecodeBinaryWithMissingChecksum(): void {
+        $compressedData = gzcompress('foobar');
+        static::assertNotFalse($compressedData);
+
+        static::assertSame(
+            'foobar',
+            FlateDecode::decodeBinary(substr($compressedData, 0, -4), LZWFlatePredictorValue::None),
+        );
+    }
+
+    public function testDecodeBinaryWithInvalidChecksum(): void {
+        $compressedData = gzcompress('foobar');
+        static::assertNotFalse($compressedData);
+
+        static::assertSame(
+            'foobar',
+            FlateDecode::decodeBinary(substr($compressedData, 0, -4) . "\x00\x00\x00\x00", LZWFlatePredictorValue::None),
+        );
+    }
+
     public function testDecodeBinaryThrowsExceptionForInvalidData(): void {
         $this->expectException(ParseFailureException::class);
         $this->expectExceptionMessage('Unable to gzuncompress value');
@@ -73,6 +94,24 @@ class FlateDecodeTest extends TestCase {
         $this->expectException(ParseFailureException::class);
         $this->expectExceptionMessage(sprintf('Unable to gzuncompress value as the resulting decoded value was larger than %d megabytes', FlateDecode::MAX_DECODED_SIZE_IN_MEGABYTES));
         FlateDecode::decodeBinary($compressedData, LZWFlatePredictorValue::None);
+    }
+
+    public function testDecodeBinaryWithMissingChecksumWhenDecodedValueIsMaxSize(): void {
+        $compressedData = gzcompress(str_repeat("\0", FlateDecode::MAX_DECODED_SIZE_IN_BYTES));
+        static::assertNotFalse($compressedData);
+
+        static::assertSame(
+            FlateDecode::MAX_DECODED_SIZE_IN_BYTES,
+            strlen(FlateDecode::decodeBinary(substr($compressedData, 0, -4), LZWFlatePredictorValue::None)),
+        );
+    }
+
+    public function testDecodeBinaryWithMissingChecksumThrowsExceptionWhenDecodedValueIsTooLarge(): void {
+        $compressedData = gzcompress(str_repeat("\0", FlateDecode::MAX_DECODED_SIZE_IN_BYTES + 1));
+        static::assertNotFalse($compressedData);
+
+        $this->expectException(ParseFailureException::class);
+        FlateDecode::decodeBinary(substr($compressedData, 0, -4), LZWFlatePredictorValue::None);
     }
 
     public function testDecodeBinaryWithPNGPredictor(): void {
